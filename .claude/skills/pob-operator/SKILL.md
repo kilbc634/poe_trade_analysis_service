@@ -97,6 +97,7 @@ python slot.py list                                   # 先看有哪些 slot（�
 python slot.py new --name <你取的名字> --load "…\Builds\x.xml"   # 印出自動產生的 id（pob-xxxx）
 python slot.py -s <id或名字> eval "return tostring(build.calcsTab.mainOutput.Dex)"
 python slot.py -s <id或名字> eval --file change.lua    # Lua 較長或引號麻煩時寫成檔案
+python slot.py -s <id或名字> eval "…" --out result.txt # 回傳值寫進檔案（UTF-8）而不是印出來
 python slot.py -s <id或名字> load other.xml            # xml 或存著分享碼的檔案都可以
 python slot.py -s <id或名字> recalc | export [--out f] | snapshot | sleep | close
 ```
@@ -125,6 +126,30 @@ python slot.py -s <id或名字> recalc | export [--out f] | snapshot | sleep | c
 `.pob-operator/` 的位置固定在入口資料夾裡（不是當前工作目錄），所以整台機器的 agent 看到同一份清單。
 `slots/` 是每個 slot 的狀態、`logs/` 是引擎輸出（喚醒失敗時看這裡）、`*.code` 是快照（每個 slot 留最近 20 份，
 要找回舊狀態就 `load` 那個檔）。
+
+## 先看全貌：儀表板（Calcs 與 Configuration 整頁）
+
+玩家打開 PoB 就看到整個面板；你只看得到自己問的那幾個數字，**沒問的東西對你來說不存在**。
+只讀 `mainOutput` 的總數很容易把有條件的加成當真（實例：設定只覆寫了空綠洞，裝備上的白洞仍被算成 +36% 全抗）。
+
+```bash
+python slot.py -s <slot> eval --file "<skill 目錄>/scripts/dashboard.lua"   # 每個引擎載入一次
+python slot.py -s <slot> eval "return Dash.calcs()"                         # Calcs 整頁數值＋側邊欄警告（約 8,000 字元）
+python slot.py -s <slot> eval "return Dash.config()"                        # 設定頁目前顯示的選項、值、為什麼出現（約 5,000 字元）
+python slot.py -s <slot> eval "return Dash.calcs{sections={'Resists'}, breakdown={'Resists'}}"   # 指定區塊＋來源表
+python slot.py -s <slot> eval "return Dash.all()" --out .pob-operator/dash/<slot>-before.txt   # 改動前存一份
+python slot.py -s <slot> eval "return Dash.all()" --out .pob-operator/dash/<slot>-after.txt    # 改動後再存一份
+git -c core.autocrlf=false diff --no-index -U0 .pob-operator/dash/<slot>-before.txt .pob-operator/dash/<slot>-after.txt
+```
+
+- **載入 build、開始分析前**：`Dash.calcs()` 與 `Dash.config()` 各讀一次。
+- **分配任何數值預算前**（補抗性、屬性、命中…）：展開該區塊的來源表，Notes 欄有字的列是有條件的來源，先確認成立。
+- **每組改動前後**：各存一份 `Dash.all()`，用 `git diff --no-index` 列出差異。腳本只列差異、不替你判斷；
+  差異對流派有什麼影響由你自己想（存檔用 `--out`，不要用 shell 的 `>`）。
+- **調整過程中時不時請 subagent 做一次整頁檢查**，只把結論拿回來。違和感要反覆看才看得出來，
+  但整頁內容在主對話裡讀幾輪就會塞滿上下文；slot 是常駐的，subagent 用同一個 slot 名字就看得到你當下的狀態。
+
+怎麼讀輸出、什麼時候看、怎麼交代 subagent → [`references/dashboard.md`](references/dashboard.md)
 
 ## 直接開引擎（`PoB()`）
 
@@ -221,6 +246,7 @@ grep -rn "Manaforged" "$APPDATA/Path of Building Community/Modules/CalcTriggers.
 
 - 首次安裝 → [`references/install.md`](references/install.md)
 - API 速查 → [`references/api.md`](references/api.md)
+- **儀表板：整頁看 Calcs 與 Configuration、偵測改動前後的變化、請 subagent 檢查** → [`references/dashboard.md`](references/dashboard.md)
 - **自己挖沒記載的用法** → [`references/exploring.md`](references/exploring.md)
 - 星團珠寶（天賦排位機制、程式化建立與配點） → [`references/cluster-jewels.md`](references/cluster-jewels.md)
 - **把遊戲內的角色同步進 PoB**（登入匯入優先、公開角色匯入當退路） → [`references/character-sync.md`](references/character-sync.md)

@@ -14,6 +14,7 @@ engine and restores the snapshot (one more ~13 s wait).
     python slot.py new --name flicker --load "C:\\...\\Builds\\x.xml"
     python slot.py -s flicker eval "return tostring(build.calcsTab.mainOutput.Dex)"
     python slot.py -s flicker eval --file change.lua
+    python slot.py -s flicker eval "return Dash.all()" --out .pob-operator/dash/before.txt
     python slot.py -s flicker load other.xml        (xml file or share-code file)
     python slot.py -s flicker recalc | export | snapshot | sleep | close
 
@@ -581,6 +582,7 @@ def main(argv=None):
     p = sub.add_parser("eval", help="run a Lua chunk; prints what it returns")
     p.add_argument("code", nargs="?")
     p.add_argument("--file", help="read the Lua chunk from a file ('-' for stdin)")
+    p.add_argument("--out", help="write what it returns to this file (UTF-8) instead of printing it")
     sub.add_parser("recalc", help="recalculate after changes made with eval")
     p = sub.add_parser("export", help="print (or --out) the build's share code")
     p.add_argument("--out")
@@ -615,7 +617,14 @@ def main(argv=None):
             else:
                 raise SlotError("eval needs a Lua chunk or --file")
             out = call(sel, "eval", code=code)
-            if out is not None:
+            if args.out:
+                # a file the shell did not touch: PowerShell's ">" would re-encode it as UTF-16
+                path = os.path.abspath(args.out)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write((out or "") + "\n")
+                print("wrote %s (%d lines)" % (path, (out or "").count("\n") + 1))
+            elif out is not None:
                 print(out)
         elif args.cmd == "recalc":
             print(call(sel, "recalc"))
