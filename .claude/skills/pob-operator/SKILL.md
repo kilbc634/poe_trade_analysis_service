@@ -44,7 +44,21 @@ allowed-tools: Bash(python:*) Bash(py:*) Read Grep Glob Write Edit AskUserQuesti
 cd <入口>/pob-headless && python slot.py list
 ```
 
-入口裡沒有 `slot.py`（舊安裝）→ 從這個 skill 的 `template/slot.py` 複製過去即可，不必重裝。
+### 入口的程式以 `template/` 為準（每個 session 第一次使用時比對一次）
+
+入口根目錄的 `pob.py`、`slot.py`、`make_boot.py`、`README.md` 是這個 skill `template/` 的**副本**；
+正本在 skill 裡（有版控）。改動一律改正本，入口那份不要直接改。每個 session 第一次用之前比對，不同或缺少就用正本覆蓋：
+
+```bash
+T="<skill 目錄>/template"; E="<入口>/pob-headless"
+for f in pob.py slot.py make_boot.py README.md; do
+  cmp -s "$T/$f" "$E/$f" || { cp "$T/$f" "$E/$f" && echo "updated $f"; }
+done
+```
+
+覆蓋 `slot.py` 時已經在跑的 slot 仍是舊程式（要等它休眠或 `sleep` 後重新喚醒才換新）；
+指令行為怪怪的就先 `python slot.py -s <slot> sleep` 再試。
+`headless_boot.lua` 不在此列——它是 `make_boot.py` 依 PoB 版本產生的，不是副本。
 
 ---
 
@@ -197,6 +211,10 @@ from pob import PoB
 ```
 
 `output/` 可以隨時清空，裡面沒有運作所需的東西。
+
+**你自己寫的腳本（Python 或 Lua）一律是一次性產出，放 `output/`，不要放進 skill。**
+skill 的 `scripts/` 只收**使用者指定要長期維護**的常用功能（目前只有 `dashboard.lua`）；
+哪些值得留由使用者決定，不由你判斷。覺得某支腳本反覆用得到，可以向使用者提議，由他決定要不要收進來。
 
 ---
 
