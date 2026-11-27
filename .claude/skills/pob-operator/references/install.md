@@ -75,11 +75,11 @@ cp "<skill 目錄>/template/pob.py"        "$D/"
 cp "<skill 目錄>/template/slot.py"       "$D/"
 cp "<skill 目錄>/template/make_boot.py"  "$D/"
 cp "<skill 目錄>/template/README.md"     "$D/"
-cp "<skill 目錄>/template/output_README.md" "$D/output/README.md"
 ```
 
 `README.md` 是給**人**看的——使用者之後打開這個資料夾，要知道它是什麼、
-會不會動到 PoB、能不能刪。`output/` 則是產出的落腳處，見 Step 3 之後的說明。
+會不會動到 PoB、能不能刪。整個入口只有這一份說明，`output/` 等子資料夾不另外放 README。
+`output/` 是產出的落腳處（一次性的腳本與結果，可隨時清空）。
 
 `pob.py` 會自己找 PoB 安裝位置，依序是：`POB_INSTALL` 環境變數 →
 預設的 `%APPDATA%\Path of Building Community` → 解除安裝登錄檔
