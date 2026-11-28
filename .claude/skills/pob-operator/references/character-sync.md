@@ -116,7 +116,7 @@ User-Agent: Path of Building/<launch.versionNumber>
 ```
 
 - User-Agent 照 PoB 自己的寫法（`Launch.lua` 裡是 `Path of Building/` 加版本號），
-  版本號用 `p.eval("return tostring(launch.versionNumber)")` 取。這支 API 跟交易站不同，
+  版本號在引擎裡是 `launch.versionNumber`（`slot.py eval "return tostring(launch.versionNumber)"`）。這支 API 跟交易站不同，
   **不要**套用 `.poe_cookies.json` 的瀏覽器 User-Agent。
 - 主機版在路徑插入平台：`/character/xbox/<名稱>`、`/character/sony/<名稱>`。
 - 列出帳號下所有角色：`GET /character`。

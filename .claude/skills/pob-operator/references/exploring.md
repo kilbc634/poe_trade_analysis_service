@@ -16,7 +16,7 @@ P="$APPDATA/Path of Building Community"
 
 | 手法 | 什麼時候用 | 成本 |
 |---|---|---|
-| **1. runtime 列舉** | 「有沒有某個欄位／方法？」 | 最低，開機後隨便查 |
+| **1. runtime 列舉** | 「有沒有某個欄位／方法？」 | 最低，slot 開著就隨便查 |
 | **2. grep 原始碼** | 「這個數字怎麼算出來的？」「設定變數叫什麼？」 | 低 |
 | **3. 差分比對** | 「改了 X 會影響什麼？」「這個效果反映在哪個欄位？」 | 中，要跑兩次計算 |
 
@@ -58,10 +58,12 @@ CalcSections.lua:2291:     { label = "Effective Hit Pool",{ format = "{0:output:
 
 ## Recipe 2：runtime 列舉
 
+下面都是**純 Lua**，送進已經載好 build 的 slot 執行：短的直接 `python slot.py -s <slot> eval "…"`，
+長的存成檔用 `eval --file x.lua`。不需要另外寫 Python、也不需要自己開一個 PoB。
+
 **找欄位**（`mainOutput` 有 740 個，用關鍵字篩）：
 
-```python
-p.eval(r"""
+```lua
 local hits = {}
 for k, v in pairs(build.calcsTab.mainOutput) do
   if k:lower():find("reserv") and type(v) ~= "table" then
@@ -70,7 +72,6 @@ for k, v in pairs(build.calcsTab.mainOutput) do
 end
 table.sort(hits)
 return table.concat(hits, "\n")
-""")
 ```
 
 實測輸出（會找到 `api.md` 沒收的欄位，例如 `LifeCancellableReservation`）：
@@ -86,29 +87,26 @@ LifeUnreserved                 2051
 
 **找方法**（PoB 的類別把方法放在 metatable 的 `__index`）：
 
-```python
-p.eval(r"""
+```lua
 local m = {}
 for k, v in pairs(getmetatable(build.skillsTab).__index or {}) do
   if type(v) == "function" then m[#m+1] = k end
 end
 table.sort(m)
 return table.concat(m, ", ")
-""")
 ```
 
 **看某個物件有哪些欄位**（含型別，用來摸索陌生結構）：
 
-```python
-p.eval(r"""
+```lua
 local ks = {}
 for k, v in pairs(build.calcsTab) do ks[#ks+1] = k .. ":" .. type(v) end
 table.sort(ks)
 return table.concat(ks, "  ")
-""")
 ```
 
-要結構化資料就 `require("dkjson").encode(...)`，Python 端 `json.loads`。
+`eval` 只會傳回一個字串，所以結果要在 Lua 裡自己排成文字（像上面這樣一行一項）；
+真的需要結構化資料才 `return require("dkjson").encode(...)`。
 
 ---
 
@@ -116,28 +114,49 @@ return table.concat(ks, "  ")
 
 **問「改了 X 會影響什麼」時最有效**，因為它不需要你事先知道欄位名。
 
-```python
-import json
-SNAP = ("local t = {} for k,v in pairs(build.calcsTab.mainOutput) do "
-        "if type(v)=='number' then t[k]=v end end return require('dkjson').encode(t)")
+做法跟儀表板的比對一樣：**把所有輸出欄位一行一個存成檔，改動後再存一份，用 `git diff` 比**。
+差別在範圍——儀表板（[`dashboard.md`](dashboard.md)）只有 Calcs 分頁上看得到的列；這裡是 `mainOutput` 的全部欄位
+（含 `MainHand.*`、`OffHand.*` 這類下一層，實測約 960 行），用來找「這個效果到底反映在哪個欄位」。
 
-before = json.loads(p.eval(SNAP))
-p.eval("...改動...; build.buildFlag = true; runCallback('OnFrame')")
-after = json.loads(p.eval(SNAP))
+把下面存成 `all_output.lua`：
 
-diff = [(k, before[k], after[k]) for k in before if k in after and before[k] != after[k]]
-diff.sort(key=lambda r: -abs((r[2] - r[1]) / (abs(r[1]) or 1)))   # 依相對變化排序
+```lua
+local t = {}
+local function add(prefix, tbl, depth)
+  for k, v in pairs(tbl) do
+    if type(k) == "string" then
+      if type(v) == "number" or type(v) == "boolean" then
+        t[#t + 1] = prefix .. k .. " = " .. tostring(v)
+      elseif type(v) == "table" and depth == 0 then
+        add(k .. ".", v, 1)          -- 往下一層：MainHand.*、OffHand.*、Minion.* …
+      end
+    end
+  end
+end
+add("", build.calcsTab.mainOutput, 0)
+table.sort(t)
+return table.concat(t, "\n")
 ```
 
-實測（關掉 Arrogance Support）→ 54 個欄位變動，排序後第一眼就看得出重點：
+```bash
+python slot.py -s <slot> eval --file all_output.lua --out .pob-operator/dash/<slot>-out-a.txt
+python slot.py -s <slot> eval "…改動…; build.buildFlag = true; runCallback('OnFrame'); return 'ok'"
+python slot.py -s <slot> eval --file all_output.lua --out .pob-operator/dash/<slot>-out-b.txt
+git -c core.autocrlf=false diff --no-index -U0 .pob-operator/dash/<slot>-out-a.txt .pob-operator/dash/<slot>-out-b.txt
+```
 
+輸出是排序過的，同一狀態連抓兩次比對結果是 0 行。實測（關掉 Precision）→ 103 行變動，其中：
+
+```diff
+-MainHand.Accuracy = 54416
++MainHand.Accuracy = 51050
+-ManaReserved = 605
++ManaReserved = 419
+-ManaUnreserved = 232
++ManaUnreserved = 418
 ```
-ManaUnreservedPercent      8.992 -> -12.72
-ManaUnreserved                99 -> -140
-LifeReserved                1587 -> 0
-LifeReservedPercent        43.62 -> 0
-ChaosManaEffectiveLife      2051 -> 3638
-```
+
+變動的行很多時，用 `grep` 篩關鍵字，或先看 `--stat` 知道總量。
 
 **這也是找「是誰造成某個效果」的最快辦法**：把嫌疑寶石／裝備逐一停用重算，
 看哪一次讓目標欄位歸零。保留量就是這樣查出來的——它不會標在個別技能的

@@ -25,7 +25,6 @@ python slot.py list                                  # 有哪些 slot、各佔�
 python slot.py new --name my --load "路徑\某個build.xml"
 python slot.py -s my eval "return tostring(build.calcsTab.mainOutput.Dex)"   # 讀數值
 python slot.py -s my close                           # 用完關掉
-python pob.py "路徑\某個build.xml"                    # 不用 slot，一次性檢查一份 build
 ```
 
 每個 slot 是一個常駐的 PoB 行程（約 300~400 MB）。**閒置 10 分鐘會自動休眠**：
@@ -34,16 +33,18 @@ python pob.py "路徑\某個build.xml"                    # 不用 slot，一次
 `.pob-operator/` 整個刪掉也沒關係（先確認 `slot.py list` 沒有執行中的 slot），
 失去的只是休眠快照。
 
+腳本裡要用的話連到同一個 slot，不要另外開一個 PoB：
+
 ```python
-from pob import PoB
-p = PoB()
+from slot import Slot
+p = Slot("my")
 p.load_build(r"...\Builds\某個build.xml")
-p.load_build_code(code)      # poe.ninja / pobb.in / 論壇的 import code
 p.eval("return tostring(build.calcsTab.mainOutput.TotalDPS)")
 p.recalc()                   # 改完任何東西都要重算
 ```
 
-完整的 API 與坑：見 `pob-operator` skill 的 `references/api.md`。
+`pob.py` 是 slot 內部用的底層；`python pob.py ["某個build.xml"]` 只用來確認安裝正常。
+完整的用法與坑：見 `pob-operator` skill。
 
 ## 它會不會動到我的 PoB？
 

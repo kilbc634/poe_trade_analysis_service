@@ -165,35 +165,18 @@ git -c core.autocrlf=false diff --no-index -U0 .pob-operator/dash/<slot>-before.
 
 怎麼讀輸出、什麼時候看、怎麼交代 subagent → [`references/dashboard.md`](references/dashboard.md)
 
-## 直接開引擎（`PoB()`）
+## `pob.py` 是底層，不要直接用
 
-只有在不想留常駐行程、或要平行開很多個引擎時才用。
+`pob.py` 裡的 `PoB()` 是 slot 引擎行程內部在用的東西：每呼叫一次就開一個新的 PoB（5~13 秒、300~400 MB）。
+**查值、載入、改動、寫腳本，一律經過 slot**（上面的指令，或腳本裡的 `Slot("<名字>")`）。
 
-```python
-from pob import PoB
-p = PoB()                        # 開機（約 5~13 秒，載天賦樹與物品資料）
+只有一種情況才直接用 `PoB()`：要同時開很多個引擎做平行計算，而且開很多個 slot 不合用。
+那種情況先跟使用者確認（記憶體會成倍佔用），不要自己決定。
 
-# 三種載入方式
-p.load_build(r"C:\...\Documents\Path of Building\Builds\某個build.xml")
-p.load_build_code(code)          # poe.ninja / pobb.in / 論壇的 import code
-p.eval("newBuild()")             # 空白 build
-
-# 讀值：mainOutput 裡有幾百個欄位
-p.eval("return tostring(build.calcsTab.mainOutput.TotalDPS)")
-
-# 改東西 → 一定要 recalc
-p.recalc()
-
-code = p.export_code()           # 產生分享碼
-```
-
-命令列快速檢查一份 build：
-
-```bash
-python pob.py "路徑\某個build.xml"
-```
+`python pob.py ["路徑\某個build.xml"]` 這個命令列只用在安裝後的驗證（見 `references/install.md`）。
 
 **欄位名、怎麼換寶石、怎麼改設定、怎麼選技能 part** → [`references/api.md`](references/api.md)
+（裡面的範例都是純 Lua，直接送進 `slot.py eval`。）
 
 ### 產出寫哪裡
 
@@ -202,12 +185,13 @@ python pob.py "路徑\某個build.xml"
 `pob.py`、`slot.py`、`make_boot.py`、`headless_boot.lua`、`README.md`、`cache/`、`output/`、
 `.pob-operator/`（外加 Python 自己產生的 `__pycache__/`）。
 
-在 `output/` 裡跑腳本要 import `pob`，記得把上層加進路徑：
+在 `output/` 裡的腳本要連引擎時，把上層加進路徑後用 `Slot`（不是 `PoB`）：
 
 ```python
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pob import PoB
+from slot import Slot
+p = Slot("<slot 名字>")          # 連到已經開著的 slot；p.eval / p.load_build / p.recalc / p.export_code
 ```
 
 `output/` 可以隨時清空，裡面沒有運作所需的東西。

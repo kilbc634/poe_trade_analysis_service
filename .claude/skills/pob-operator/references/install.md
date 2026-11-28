@@ -170,21 +170,26 @@ PY
 
 > 要不要我記住這個位置？這樣之後新的對話就不用重新找入口資料夾。
 
-答應的話寫一條 `reference` 型 memory：
+答應的話寫一條 `reference` 型 memory。**只記位置，並明講要先載入 skill**——
+不要列入口裡有哪些檔案、不要寫 PoB 版本號、不要寫任何操作方式：這些寫進記憶就會過時，
+而且讀到的人會拿著路徑直接進資料夾，繞過 skill（實際發生過）。
 
 ```markdown
 ---
 name: pob-headless-entry
-description: pob-headless 入口資料夾的位置（headless 驅動本機 PoB GUI）
+description: pob-headless 入口資料夾的位置；只是位置，用 PoB 前要先載入 pob-operator skill
 metadata:
   type: reference
 ---
 
-pob-headless 入口在 `<實際路徑>`。用 `pob-operator` skill 時直接從這裡起手，
-不用再掃檔案系統。它驅動的是 `%APPDATA%\Path of Building Community` 的 PoB GUI 安裝。
+pob-headless 入口在 `<實際路徑>`。
+
+**這條記憶只記位置。** 要用 PoB（查數值、載入 build、同步角色、試算）一律先載入 `pob-operator` skill，
+操作方式以 skill 為準；不要拿到路徑就直接進資料夾找腳本來跑。
+這條記憶的用途只是讓 skill 的「先確認入口在哪」那一步不必再掃檔案系統。
 ```
 
-別忘了在 `MEMORY.md` 加一行指標。
+別忘了在 `MEMORY.md` 加一行指標，那一行同樣要帶「用 PoB 前先載入 pob-operator skill」。
 
 ---
 

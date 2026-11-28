@@ -6,8 +6,9 @@
 > 這裡收的遠不到零頭。查不到要的東西是正常的，用
 > [`exploring.md`](exploring.md) 的手法自己挖，**挖到了寫回這裡**。
 
-`p.eval(chunk)` 執行一段 Lua，`return` 的東西會被轉成字串傳回 Python。
-要結構化資料就在 Lua 裡 `require("dkjson").encode(...)`，Python 端再 `json.loads`。
+這裡的範例都是**純 Lua**，送進 slot 執行：`python slot.py -s <slot> eval "…"`，長的用 `eval --file x.lua`
+（腳本裡是 `Slot("<名字>").eval(…)`）。`return` 的東西會被轉成一個字串傳回來，所以結果要在 Lua 裡自己排成文字；
+要結構化資料就 `return require("dkjson").encode(...)`。
 
 ---
 
@@ -623,6 +624,6 @@ end
   （加了 Grace 卻沒有保留魔力、閃避沒變，就是這個狀況）。
 - **疊層感電（Oath of Spring）**：設定頁 `conditionShockEffect = 2`、`ShockStacks = 層數`。層數是手填的。
 - **Kalandra's Touch** 有支援：放 Ring 1 會複製 Ring 2（含隱性）。催化劑不要另外寫在物品文字裡，直接寫已放大的數值。
-- **`PoB()` 建構後工作目錄會變**。腳本裡的相對路徑、`os.path.abspath(__file__)` 都要在建構之前算好，
-  否則輸出檔會寫到 PoB 的安裝目錄。
+- **引擎行程的工作目錄是 PoB 的安裝目錄**（開機時切過去的）。在 Lua 裡開檔案、或傳路徑給 slot 時一律用絕對路徑，
+  相對路徑會被解讀成相對於 PoB 安裝目錄。用 `Slot` 的腳本自己的工作目錄不受影響。
 - **登入匯入的權杖約 10 小時過期**；過期後只能請使用者在 PoB 匯入分頁按一次匯入。公開匯入拿不到臟器。
