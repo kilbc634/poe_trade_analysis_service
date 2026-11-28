@@ -5,6 +5,12 @@
 # 個案：銳眼命中堆疊閃現打擊（Accuracy-stack Deadeye Flicker Strike）
 
 流派出處：Ten_Frenzy_Flicker（十狂怒）3.29 的兩份 PoB（Day-2 版、後期版）與倫哥的五份分級 PoB。
+
+- **十狂怒（YouTube 頻道 Ten_Frenzy_Flicker）是這個流派的開發者。** 來源影片（2026-07-29，3.29 後期更新）：
+  <https://www.youtube.com/watch?v=nC49VH4N6ls>，他的最終版 PoB 連結在影片說明欄（<https://pobb.in/-PE6uqIUK5xL>）。
+- **倫哥（頻道 Lunge_games）是模仿十狂怒的創作者之一**，同一個流派。來源影片（2026-08-08）：
+  <https://www.youtube.com/watch?v=R17QkLUbBTk>，五份分級 PoB 的連結在影片說明欄。
+
 使用者最後採用的是「Day-2 的天賦樹當骨架＋3.30 才有的幾樣東西」，不是照抄任何一份。
 
 ## 1. 這個流派靠什麼運轉
