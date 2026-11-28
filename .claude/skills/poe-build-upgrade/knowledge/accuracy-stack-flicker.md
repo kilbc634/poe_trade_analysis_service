@@ -64,7 +64,7 @@ PoB 實測（相對「稀有腰帶＋Focus 暴擊幸運工藝」）：
 |---|---|---|---|
 | Echoing | +69% | 攻速 ×2、多重複一次 | 數百 div |
 | Acceleration | +26% | 行動速度 +50% | 鏡子級 |
-| **Resonating** | +2% | **+1 狂怒／暴擊／耐力球上限；擊中 20% 機率獲得其中一顆** | 數 div |
+| **Resonating** | +2% | **+1 狂怒／暴擊／耐力球上限；擊中 20%、擊殺 60% 機率獲得其中一顆** | 數 div |
 | Diamond | −2% | 必定暴擊 | 鏡子級 |
 | Massive | −12% | 生命 +40% | 幾十 c |
 | Resistance | −12% | 三抗 +50、上限 +10% | 數十 div |
@@ -81,6 +81,8 @@ PoB 實測（相對「稀有腰帶＋Focus 暴擊幸運工藝」）：
 - Vaal Flicker Strike 是例外（資料帶「一次動作可獲得多顆」），打 26 下、每下 30%＋品質，等於一次補滿。
 - 來源：Flicker Strike 自身 15%＋品質每 1% 0.5%（20 品質＝25%）、印記專精 10%（Oskarm 會自動上印記）、
   劍專精 8%（只對傳奇敵人）、Disciple of the Slaughter 擊殺 8%、Avidity 移動時每秒 1 顆。
+  Resonating 神殿另有擊殺 60% 機率獲得三種球之一（狂怒球約 20%），所以 The Writhing Jar 的蟲是有效的補球手段
+  （使用者 2026-11-28 指正；poewiki Shrine 頁確認）。
 - **冷卻好的那一下不耗球**，所以永動門檻不是 100%，但折扣跟攻速成反比：攻速 40 時 2 秒內約 27 次施放只有 1 次免費，門檻仍是 96%。
 
 模擬結果（攻速 40、打被印記的王、從滿球開始；模擬腳本只算擊中、不算擊殺）：
@@ -169,6 +171,80 @@ PoB 實測（相對「稀有腰帶＋Focus 暴擊幸運工藝」）：
 
 ## 7. 沒有解決的問題
 
-- Viscera「近戰擊中獲得怒氣」能否取代 Bloodscent。
-- poe.ninja 個別角色頁被 Cloudflare 擋住（無頭瀏覽器過不了），只讀到彙總面板；其他玩家用哪種神殿不知道。
+- Viscera「近戰擊中獲得怒氣」能否取代 Bloodscent。poe.ninja 上後期玩家 69% 這樣做，但沒有在這隻角色上量過。
 - Runegraft of the Sinistral 在不同天賦樹上量到 +5% 和 0%，原因沒有查。
+- 「Elegant Hubris 把 Supreme Ego 換掉之後，Impossible Escape（Supreme Ego）仍然有效」只有參考玩家的間接證據。
+- Kalandra's Touch 複製出來的「滿球機率」能不能跟本體相加（15%＋15%），沒有遊戲內驗證。
+
+## 8. 啟動版之後：Tincture、臟器、後期轉換（2026-11-27～28）
+
+啟動版買齊後接著做的事。數字是在使用者實際角色上量的，條件是打巔峰王、滿狂怒球、感電算到自洽。
+**絕對數字比第 2 節低**，因為這一輪才發現 PoB 把 Tincture 放大了兩次、手填的感電值也偏高（見 pitfalls 第 17、18 條）。
+
+### 便宜的升級
+
+- **Tincture 的後綴要選暴擊加成，不是攻速。** 攻速來自命中，增加攻速的池子已經很大，再加 28% 只值約 1%；
+  暴擊加成頂階（基底 29–33%）比攻速頂階多約 8–10%。基底 Prismatic 是對的：暴擊率已封頂，Rosethorn 沒用。
+  頂階要物品等級 85。前綴三種名字都是 35% 效果，差別只在魔力燃燒速率。
+- **臟器（3.30 Viscera）**：全部 437 個逐一掛上去量過。
+  - 沒有滿球戒指時：Head＝Eater of Worlds' Head（暴擊擊中 10–15% 獲得狂怒球，續航從平均 6 顆拉到 7.5 顆以上，2c）。
+  - 有滿球戒指之後：Head 換 Greater Totemic Visage（+10%）或帶「位移寶石 +1＋每顆暴擊球 1% 閃電轉混沌」的 Coven Queen's Crown（+8%，便宜很多）。
+  - Lower Limb＝Greater Skeleton Wheel（位移寶石 +1，Flicker Strike 是位移技能，+4.3%，2c）。
+  - Torso＝Greater Searing Exarch's Descry（護體上限 +3–5）或 Greater Templar Banner（+3.6%）。
+  - Upper Limb＝Greater Ancestor's Club（打擊多打一隻）或 Greater Warden's Arm（5–7% 更多生命，貴）。
+  - **會害人的**：「鞋子加成 +8–12%」會連 Stormrider Boots 的「25% 更少命中」一起放大（−7%）；「手套 +、鞋子 −」是 −24%。
+  - Coven Queen's Crown（Head）會帶其他部位的 Greater 詞綴，可以跟原部位那件疊加；要用 `count` 群組指定詞綴去搜。
+- **命中專精的「近距離 50% 更多命中」沒用**：PoB 把它當成「對敵命中」，不進面板命中，而面板命中才是攻速／暴擊／點傷的來源。近距離＝2 公尺。
+
+### 後期轉換（實際買齊的 P4）
+
+配置：Kalandra's Touch＋Precursor's Emblem（Sapphire Ring、命中／狂怒球＋15% 滿球）＋保留一顆稀有戒；
+Elegant Hubris（Caspiro）＋Impossible Escape（Supreme Ego）；火電抗＋生命＋法壓的 Stormrider Boots；幾張抗性刺青。
+約 135 div，傷害 +51%（8255 萬 → 1.249 億），生命 −9%，法壓 49% → 61%。
+
+- **第二顆 Precursor's Emblem 不值得。** 第三格換回自己的稀有戒只少 6%，但抗性多一大截；
+  三顆全換反而要多洗白洞、換掉傷害臟器去補抗性，淨傷害沒有比較高。
+- **Elegant Hubris 的種子要自己掃，不要照抄。** 參考玩家都用 5100（當時全站一顆、90 div）。
+  把 7900 顆種子全掃過、再對市場，找到 3 div 的 148240：傷害相同，還多一個 +50% 火抗。
+  這個位置各大天賦的實測價值：Brutal Execution（+40% 暴擊加成）、Chitus' Heart（80% 閃電）、Eternal Bloodlust（每球 10% 傷害）各約 +11%；
+  War Games（25% 命中）只有 +5.5%；Voll's Coup（15% 攻速）+1%；+50% 單抗大天賦等於省一整件補抗性的裝備。
+- **天賦要多 11 點，不是 6 點。** Impossible Escape 只能隔空點範圍內的 4 個大天賦；
+  核心（Supreme Ostentation）和 Elegant Hubris 的珠寶槽要正常走 5 個小點接過去，Impossible Escape 自己還要一個原生槽。
+  參考玩家的樹也是這樣（他們多點的兩個「Price of Glory」小點就是那條路）。
+- **有範圍效果的珠寶和 Impossible Escape 都不能放星團給的槽。** Transcendent Spirit、Foulborn The Blue Nightmare、Elegant Hubris、Impossible Escape 都要原生槽；
+  Sublime Vision、Forbidden Flesh／Flame、稀有珠寶沒有範圍效果，放星團槽沒問題。
+- **抗性的做法**：Sapphire 基底的 Emblem 被複製後冰抗 60；鞋子只出火、電；Elegant Hubris 給火抗 50；
+  剩下用刺青補。刺青有屬性限制：Ngamahu Firewalker（火抗）貼力量小點、Valako Stormrider（電抗）貼智慧小點、
+  Arohongui Moonwarden（冰抗）貼**敏捷**小點（會佔掉一張 Ramako Archer，約 −1.2%）。
+- **拔點**：先拔 Wisdom of the Glade、Primeval Force、武器元素傷害小點、Dismembering 那一串。
+  留著的：Clever Thief（偷取）、Tribal Fury（清怪）、Primal Spirit（擊中回魔）。
+- **使用者定的成本規則**：未腐化物品的隱性用 Blessed Orb 洗，成本不計；鞋子插槽顏色自己洗，不計；
+  這個流派不需要移動速度；魔力不會缺（吸魔＋擊中回魔＋瞬間吸取），不要當成風險；Tincture 的魔力燃燒可忽略（實戰不會開超過 6 秒）。
+
+### 狂怒球續航（接第 4 節）
+
+- 戒指的「15% 機率改為直接滿球」讓續航問題消失：模擬平均 7.8／8 顆、不會卡。
+  沒有這條時同樣的獲得率一分鐘內會掉到 3 顆以下。
+- 拿掉印記專精的 10%：平均 7.54 顆，約 −5% 傷害，換一般傷害點不划算。印記專精和劍專精的 8% 最多只能拿掉一個。
+- 轉換後更吃球數：每少一顆約 −20%（啟動版是 −12%）。
+- **使用者的判讀方式：平均球數 7.5 以上就當滿球算**，因為實戰可以用 The Writhing Jar、Doedre's Elixir 補。
+  Doedre's Elixir 的「獲得 3 顆」也會判滿球機率。
+- Unholy Trinity：每一下只給「不是最高的那兩種」共鳴，所以閃電共鳴只在混沌骰贏閃電時才拿得到。
+  Foulborn The Blue Nightmare 留在原生槽時混沌約佔閃電的 23%，約 11% 的擊中是混沌最高，足以維持三種共鳴。
+  參考玩家把 Blue 珠寶放星團槽（只剩 9–10% 額外混沌），可見那樣也撐得住，但這隻角色沒有這樣測過。
+
+### 再往上的選項（都在 P4 上量過）
+
+| 項目 | 增幅 | 當時價位 | 備註 |
+|---|---|---|---|
+| 多 2 點開一個原生珠寶槽放稀有珠寶 | +9.4%、+73 生命 | 幾 c | 每點效益最高 |
+| Sublime Vision（Grace） | 約 +24% | 約 125 div | 狂怒球上限 +1；三顆光環換成一顆 Grace，空綠槽 10 → 12（沒有這兩個綠槽只剩 +9.5%）；失去 Flesh and Stone |
+| Forbidden Flesh＋Flame（Oath of Spring） | 約 +30% | 約 153 div（Flame 佔 143） | 感電上限 2% 但可疊 50 層＝100%；佔兩個珠寶槽，數字已扣掉兩顆稀有珠寶；30 層以上才開始賺，跑圖幾乎沒用 |
+| Oskarm 瓦詞「+1 狂怒球上限」 | 啟動版量約 +12% | 約 25 div | 在 P4 上沒有重量過 |
+
+### 參考玩家長什麼樣（poe.ninja，Lv97 以上且用 Elegant Hubris 的 42 人，2026-11-27）
+
+武器／頭盔／項鍊／手套跟啟動版完全一樣。差別在：Precursor's Emblem 95%＋Kalandra's Touch 93%；
+珠寶 Impossible Escape 98%、The Light of Meaning 95%、Sublime Vision 86%、Forbidden 對 81%、Watcher's Eye 64%；
+第六顆輔助 Increased Critical Damage 71%（Fortify 只有 24%）；Grace 95%；塗油 Tribal Fury 71%。
+拉兩位的 PoB 拆抗性來源，做法一致：戒指全用 Sapphire 基底、鞋子只出火電、其餘靠樹和刺青。

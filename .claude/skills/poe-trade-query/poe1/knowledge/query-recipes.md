@@ -1,4 +1,4 @@
-> ⛔ **POE1 ONLY**｜聯盟：**Covens**（3.30）｜實測：**2026-11-20～25**
+> ⛔ **POE1 ONLY**｜聯盟：**Covens**（3.30）｜實測：**2026-11-20～28**
 > 若 `REALM=poe2`，停止並改讀 `../../poe2/`。stat id 一律以 `../references/stats.tsv` 為準，這裡只記「怎麼組」。
 
 # 查詢寫法與回傳欄位的實測筆記
@@ -53,3 +53,40 @@
 - 價格遞增只抓前 N 筆會全部落在最便宜的一端（實測一池 30 筆全是 1c）。
   要看得到整條價格階梯，從回傳的 100 個 hash 裡**取前半便宜的＋後段等距取樣**。
 - 同時跑兩支會打交易站的程式會撞限流（實測吃到 257 秒）。一次只跑一支，其他工作排在它後面。
+
+## 補充（2026-11-27～28）
+
+### 珠寶
+
+- **軍團珠寶的種子**：`explicit.pseudo_timeless_jewel_caspiro`（各征服者一個 id），`value.min = max = 種子`。
+  要一次問很多顆種子在不在架，把它們放進同一個 `count` 群組（`min: 1`），每個 filter 一顆種子；
+  一個查詢放 35 顆實測可行。回傳的詞綴文字裡有種子數字，本地再對回去。
+  **好種子要自己算出來再拿去問市場**，不是從掛單裡挑（見 `poe-build-upgrade` 的 pitfalls 第 22 條）。
+- **Impossible Escape 指定核心**：`explicit.stat_2422708892`，`value.option` 是核心的節點編號（`stats.tsv` 裡寫成 `id|編號`）。
+- **Forbidden Flesh／Flame 指定昇華**：同樣是 `id|節點編號`。注意兩顆的 stat 是交叉的：
+  Flesh 上的詞綴文字寫「…matching modifier on Forbidden Flame」。兩顆價格可以差十幾倍，要分開查。
+- **`stats.tsv` 沒有的變體用排除法**：Sublime Vision 的 Grace 版在表裡找不到 id，
+  改用 `not` 群組把其他 16 種「Aura Skills other than X are Disabled」全部排除。
+- 珠寶買來之後能不能生效還要看插在哪種槽（原生／星團），那是遊戲規則，見 `pob-operator` 的 api.md。
+
+### 3.30 臟器（Viscera）
+
+- 臟器的基底名不在 `items.tsv`，`type` 會回 `Unknown item base type`；**用 `term` 搜名稱**。
+- 詞綴在 `implicit.` 群組。要某個 id 時，抓一筆該臟器回來讀 `item.extended.hashes.implicit`。
+- Coven Queen's Crown 帶 2–3 條別的臟器的詞綴：`term` 搜名稱，加一個 `count` 群組放想要的 implicit id。
+  全站一萬多筆，不加條件看不出東西。
+
+### Tincture
+
+- 掛單上的數值是**顯示值**，已乘過 `(1 + 效果%) × (1 + 品質%)`。比較不同掛單要先除回基底值，
+  品質在 `item.properties` 的 `Quality`；用 stat 的 `min` 篩選時也要用放大後的數字。
+- 頂階後綴要物品等級 85（`misc_filters.ilvl`）。相關 id：`explicit.stat_605218169`（近戰武器暴擊加成）、
+  `explicit.stat_2038105340`（近戰武器攻速）、效果前綴是 `explicit.stat_2448920197` 或 `explicit.stat_3529940209`（兩個都放進 `count`）。
+
+### 其他
+
+- **法術壓制**有兩個 explicit id（`stat_3680664274`、`stat_492027537`），放進 `count` 群組兩個都收。
+- **鎖定賣家的連結**：在原查詢加 `filters.trade_filters.filters.account.input = "帳號#1234"` 再搜一次，用回傳的查詢 id 組網址。
+  每件多一次搜尋，五六件還在限流範圍內。
+- **`/api/trade/data/stats` 這類資料端點的回應沒有帳號限流規則**，用「標頭裡有沒有 Account 規則」判斷登入的檢查會誤報未登入。
+- **價格會在幾小時內變**：規劃時 99 div 的戒指到給連結時已經賣掉，剩 115 div。交付連結前一律重查。

@@ -8,6 +8,8 @@ description: End-to-end workflow for upgrading or converting a Path of Exile 1 c
 > PoB 預估結合秒傷 18 萬 → 718 萬（這個數字還含三樣當時尚未購買的佔位物品）。
 > 第二次實戰：**2026-11-20～25**（同聯盟第 2 週）。同一隻銳眼從零改組成命中堆疊閃現打擊，
 > 啟動版實際買齊並跑圖驗證，打王約 7000 萬；個案見 [knowledge/accuracy-stack-flicker.md](knowledge/accuracy-stack-flicker.md)。
+> 同一隻角色的後期轉換：**2026-11-27～28**。換戒指組、軍團珠寶與 Impossible Escape，約 135 div，傷害 +51%；
+> 過程與數字在個案檔第 8 節，踩的坑是 pitfalls 第 17–25 條。
 > POE2 沒有實測過，不得直接套用。
 
 # 預算內升級／轉型一隻角色
@@ -113,9 +115,13 @@ description: End-to-end workflow for upgrading or converting a Path of Exile 1 c
 
 1. **把選出來的整套連同工藝詞綴真的放進 PoB 重算**，確認每個條件都過。
 2. **存檔之後重新載入檢查一次**（見 pitfalls，這一步這次救回了兩個版本的錯）。
-3. **交付前逐件確認還在架、價格沒變。**
-4. 清單照 `poe-trade-query/common/delivery.md` 的格式寫成檔案；每件都附「為什麼是這件」和備選。
-5. 講清楚哪些是實測、哪些是假設、哪些沒查。
+   動到天賦或珠寶槽的方案，重載是合法性測試：接不上的點會被剪掉（pitfalls 第 21 條）。
+   珠寶放的槽是原生的還是星團給的，要另外確認（第 20 條）。
+3. **大方案請一個獨立的 subagent 複核**：把現況檔、方案檔和 [audit-checklist.md](audit-checklist.md) 交給它，不給結論。
+   怎麼發任務寫在那份清單的開頭；清單的項目由使用者維護（緣由見 pitfalls 第 25 條）。
+4. **交付前逐件確認還在架、價格沒變。**
+5. 清單照 `poe-trade-query/common/delivery.md` 的格式寫成檔案；每件都附「為什麼是這件」和備選。
+6. 講清楚哪些是實測、哪些是假設、哪些沒查。
 
 ### 8. 採買
 
@@ -143,6 +149,7 @@ description: End-to-end workflow for upgrading or converting a Path of Exile 1 c
 
 ## 知識庫
 
+- [audit-checklist.md](audit-checklist.md) — 交給獨立 subagent 的方案複核清單（使用者維護）
 - [knowledge/INDEX.md](knowledge/INDEX.md) — 先 grep 這份
 - [knowledge/fast-solve.md](knowledge/fast-solve.md) — 快速解的做法、實測規模與耗時、弱點
 - [knowledge/pitfalls.md](knowledge/pitfalls.md) — 串接 PoB 與交易站時踩過的坑

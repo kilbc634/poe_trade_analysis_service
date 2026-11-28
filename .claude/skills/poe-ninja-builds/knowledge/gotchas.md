@@ -134,3 +134,16 @@ Cloudflare 實際靠哪一項判斷不公開，也沒測過「無頭但改 UA」
 - 一律 `--headed` 開；讀完就 `playwright-cli close`，除非使用者要求留著視窗。
 - 判斷有沒有被擋：`document.title` 是 `請稍候...`／`Just a moment...`，或內文有 `security verification`。
 - headed 也被擋時不要繞，請使用者在視窗裡手動過，或請他貼內容。
+
+## 12. 角色頁：裝備文字讀不到，改拿 PoB 匯入碼（2026-11-27，Covens）
+
+- 角色頁的 `innerText` 只有數值面板、天賦、刺青、寶石；**裝備的詞綴在懸浮提示裡，讀不到**。
+- 要看裝備就拿頁面上的 PoB 匯入碼：它在一個 `input`／`textarea` 的 `value` 裡，
+  `[...document.querySelectorAll('input, textarea')].map(e => e.value).filter(v => v.length > 500)[0]`。
+  拿到之後交給 headless PoB（`load_build_code`），就能列每件裝備的文字、珠寶放在哪個槽、
+  軍團珠寶的種子、抗性各來自哪裡。**要回答「他們怎麼配的」，兩三個角色的匯入碼比面板百分比有用得多。**
+- 從結果表取角色連結：`a[href*="/character/"]`，同一列的文字有名字、等級、生命、DPS。`sort=dps` 可以讓前幾名排前面。
+- 用 shell 迴圈等頁面載入時，**不要用 grep 比對整段輸出**：`playwright-cli eval` 會把你送進去的程式碼原樣印回來，
+  裡面本來就有要找的字（例如 `Found`），第一圈就會誤判成載好了。讓頁內程式回傳 `READY`／`WAIT` 再比對帶引號的 `"READY"`。
+- 逐部位讀使用率也可以直接用 `playwright-cli select <ref> "<部位>"`（ref 從 `snapshot` 輸出裡找
+  `combobox "Only show items of type"` 的第一個），每換一次重抓 ref。

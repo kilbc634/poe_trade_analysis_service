@@ -44,6 +44,11 @@ poedb 和 poewiki 是並列的兩個權威來源（見 `poe-wiki`）：查資料
 
 看到抓回來的頁面沒有詞綴表時，**那不是「poedb 沒有這份資料」，是抓法不對**。不要就此回報查不到，更不要改拿 PoB 的資料頂替。
 
+## 沒有詞綴表的基底
+
+Tincture 的基底頁（例：`Prismatic_Tincture`）沒有「Modifiers Calc」區塊，腳本會回報 `groups=0`（2026-11-27 實測）。
+這類基底的前後綴清單改讀 poewiki 的 `List of modifiers for tinctures`（`poe-wiki` 的 `wiki.py page`），那一頁有每一階的數值和物品等級，但沒有權重。
+
 ## 用法
 
 腳本在這個 skill 的目錄裡：`.claude/skills/poedb-mods/poedb_mods.py`（Python 3.8+，只用標準函式庫；需要 `playwright-cli` 指令）。

@@ -581,3 +581,48 @@ end
 - 要讓 GUI 的清單看得到，存到 `文件\Path of Building\Builds\`；存完重新 `load_build` 一次核對。
 - 多個腳本各自把 `sys.stdout` 包一層 `TextIOWrapper` 時，後包的會把前一個關掉，出現 `I/O operation on closed file`。
   只在最先被匯入的那個模組包一次。
+- **酊劑（Tincture）匯入後會被重複放大（2026-11-27 實測）**：官方資料與交易站給的是遊戲內**顯示值**，
+  已經乘過物品自己的「% increased effect」和品質（例：基底 97% 元素傷害、35% 效果、20 品質顯示成 157%）。
+  PoB 的 `CalcPerform` 會把物品上寫的數字再乘一次 `(1 + 效果) × (1 + 品質)`。
+  判斷方法：顯示值超過該詞綴的骰值上限就是已放大的（Prismatic Tincture 隱性上限 100%、攻速後綴上限 29%）。
+  修法：把物品文字改回基底值，顯示值 ÷ `1.35 × (1 + 品質%)`（有 35% 效果前綴時）。
+  這次一隻命中堆疊閃現打擊因此高估約 16%。作者的 PoB 檔若也是匯入來的，同樣帶著這個誤差。
+  通用換算：顯示值＝`floor(基底 × (1 + 效果%) × (1 + 品質%))`，反推時取「乘回去不超過顯示值」的最大整數。
+
+## 珠寶槽、Impossible Escape、軍團珠寶（2026-11-27～28 實測）
+
+- **分辨原生槽和星團槽**：兩者的節點編號都小於 65536，不能用編號判斷。
+  `node.expansionJewel == nil` 是一般原生槽；`expansionJewel.parent == nil` 是外圈可放大型星團的原生槽；
+  `expansionJewel.parent ~= nil`（顯示名 Medium／Small Jewel Socket）是**星團珠寶給的槽**。
+- **PoB 不會因為珠寶放在星團槽就關掉它的範圍效果**（Blue Nightmare 移過去只少 0.1%），遊戲裡是無效的。合法性要自己判斷。
+  唯一的例外是 Impossible Escape：放在星團槽時，靠它點的節點在**重新載入時會被剪掉**（記憶體裡不會），跟遊戲規則一致。
+- **Impossible Escape 的節點怎麼點**：範圍內的節點 `#node.intuitiveLeapLikesAffecting > 0`，
+  對它呼叫 `spec:AllocNode(node)` 只會點那一個。**其他節點的 `node.path` 不會因為旁邊有隔空點的節點而變短**，
+  呼叫 `AllocNode` 會沿正常路徑一路點過去——這也是遊戲的規則（它不能點珠寶槽，核心本身也不在自己的範圍內）。
+  `AllocNode(node, { node })` 可以硬點單一節點，但那樣點出來的東西重載後會消失，不要用。
+- **放珠寶進樹上的槽**：`AddItem(ni, true)` 之後，對 `slot.nodeId == 槽編號` 的那個 slot `SetSelItemId`，
+  再設 `spec.jewels[槽編號] = ni.id`，最後 `spec:BuildAllDependsAndPaths()`。順序是先點到槽、再放珠寶、再點受它影響的節點。
+- **軍團珠寶掃種子**：放好一顆之後直接改 `item.jewelData.conqueredBy.id = 種子`，`spec:BuildAllDependsAndPaths()`，
+  讀範圍內各節點的 `spec.nodes[id].dn` 就是換出來的名字。Elegant Hubris 7900 顆種子幾分鐘掃完。
+  範圍內有哪些節點：`spec.nodes[槽].nodesInRadius[item.jewelRadiusIndex]`；
+  Impossible Escape 的範圍：`spec.tree.keystoneMap["supreme ego"].nodesInRadius[item.jewelRadiusIndex]`（核心名稱小寫）。
+  各大天賦的價值用設定頁的自訂詞綴（`configTab.input.customMods`）一條一條加上去量。
+- **試拔天賦點**：`local s = spec:CreateUndoState()` → `spec:DeallocNode(node)` → 量 → `spec:RestoreUndoState(s)`。
+  比「拔掉再點回去」可靠（專精的選擇會跟著還原）。副作用：還原後存檔的 `secondaryAscendClassId` 會變成字串 `"nil"`
+  （血脈昇華仍然載得進來、數值不變），存檔時用原檔的值替換回去。
+- **點數**：`spec:CountAllocNodes()` 的第一個回傳值就是已用點數，**專精也算一點**。自己數 `allocNodes` 很容易漏掉這件事。
+- **刺青**：`local nn = copyTable(spec.tree.tattoo.nodes[名稱], true); nn.id = id; spec.hashOverrides[id] = nn;
+  spec:ReplaceNode(spec.nodes[id], nn); spec:BuildAllDependsAndPaths()`。
+  **headless 不會檢查刺青能不能貼在那種小點上**，限制寫在 `Data/TattooPassives.lua` 的 `targetType`
+  （例：Valako Stormrider 是 `Small Intelligence`，Arohongui Moonwarden 是 `Small Dexterity`）。
+- **新增一組技能寶石**：寶石表要帶 `enableGlobal1 = true, enableGlobal2 = true`，插進 `socketGroupList` 後
+  `ProcessSocketGroup`、`SetDisplayGroup(新組)`，再跑兩次 `OnFrame`。少了這些，寶石在清單裡但不生效
+  （加了 Grace 卻沒有保留魔力、閃避沒變，就是這個狀況）。
+- **疊層感電（Oath of Spring）**：設定頁 `conditionShockEffect = 2`、`ShockStacks = 層數`。層數是手填的。
+- **感電自洽的迴圈**要先 `calcsTab.input.skill_number = build.mainSocketGroup`，否則 breakdown 可能是別的技能。
+  做好的函式在入口的 `output/shock_lib.py`。
+- **Kalandra's Touch** 有支援：放 Ring 1 會複製 Ring 2（含隱性）。催化劑不要另外寫在物品文字裡，直接寫已放大的數值。
+- **`PoB()` 建構後工作目錄會變**。腳本裡的相對路徑、`os.path.abspath(__file__)` 都要在建構之前算好，
+  否則輸出檔會寫到 PoB 的安裝目錄。
+- **登入匯入的權杖約 10 小時過期**；過期後只能請使用者在 PoB 匯入分頁按一次匯入。公開匯入拿不到臟器。
+  匯入之後固定要做的修正寫成了 `output/fix_import.py`（項鍊文字、Tincture 換算、主技能、空插槽數）。
