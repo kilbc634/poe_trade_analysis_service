@@ -213,7 +213,8 @@ from pob import PoB
 `output/` 可以隨時清空，裡面沒有運作所需的東西。
 
 **你自己寫的腳本（Python 或 Lua）一律是一次性產出，放 `output/`，不要放進 skill。**
-skill 的 `scripts/` 只收**使用者指定要長期維護**的常用功能（目前只有 `dashboard.lua`）；
+skill 的 `scripts/` 只收**使用者指定要長期維護**的常用功能
+（目前是 `dashboard.lua` 儀表板、`sync_character.py` 同步遊戲內角色）；
 哪些值得留由使用者決定，不由你判斷。覺得某支腳本反覆用得到，可以向使用者提議，由他決定要不要收進來。
 
 **任何文件都不得引用 `output/` 裡的檔案。** 這包含所有 skill 的 `SKILL.md`、`references/`、`knowledge/`、
@@ -277,6 +278,7 @@ grep -rn "Manaforged" "$APPDATA/Path of Building Community/Modules/CalcTriggers.
 - **儀表板：整頁看 Calcs 與 Configuration、偵測改動前後的變化、請 subagent 檢查** → [`references/dashboard.md`](references/dashboard.md)
 - **自己挖沒記載的用法** → [`references/exploring.md`](references/exploring.md)
 - 星團珠寶（天賦排位機制、程式化建立與配點） → [`references/cluster-jewels.md`](references/cluster-jewels.md)
-- **把遊戲內的角色同步進 PoB**（登入匯入優先、公開角色匯入當退路） → [`references/character-sync.md`](references/character-sync.md)
+- **把遊戲內的角色同步進 PoB**：用 `scripts/sync_character.py`（走 slot；登入匯入優先、公開角色匯入當退路），
+  **同步完的數字不能直接信，要照文件檢查** → [`references/character-sync.md`](references/character-sync.md)
 - 抓 poe.ninja 角色的 import code → `poe-ninja-builds` skill（角色頁上有個
   `<input>`，值以 `eN` 開頭就是），配 `playwright-cli` 取值

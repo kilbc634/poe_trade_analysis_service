@@ -458,6 +458,9 @@ tab:ImportItemsAndSkills(cd2, true, true, true)
 - 感電效果加成：`output.MainHand.ShockEffectMod`。
 - **算出來的值會被目前填的值影響**（被感電的敵人受到更多傷害，感電傷害跟著變）。
   要把結果填回去重算，重複到不變為止；從一個低的起點（例如 15）開始，實測幾輪內就收斂（迴圈上限設 8 就夠）。
+- 迴圈每一輪：填值 → `configTab:BuildModList()` → 重算 → `calcsTab:BuildOutput()` → 讀 breakdown。
+  **開始前先設 `calcsTab.input.skill_number = build.mainSocketGroup`**，否則 breakdown 可能是別的技能的。
+  前後兩輪差不到 0.05 就停，結果取到小數一位再填回去。
 - 驗證過：作者影片裡口述的 44%，用這個算法在他的原檔上重現為 44.4%。
 
 ## 雜項
@@ -576,18 +579,18 @@ end
 
 ## 匯入角色與存檔
 
-- 匯入腳本在入口的 `output/import_my_character.py`。**不指定角色名時會挑到等級最高的**（可能是標準聯盟的角色），要明確傳角色名。
-- 第四個參數給一份現有的 build 檔當底，設定頁會保留；但保留下來的勾選是那份檔的假設，匯入後要重新檢查。
+- 同步角色的腳本、做法與**匯入後要檢查的事**（物品文字讀不懂、主技能跑掉、沿用的設定）
+  都在 [`character-sync.md`](character-sync.md)，這裡不重複。
 - 要讓 GUI 的清單看得到，存到 `文件\Path of Building\Builds\`；存完重新 `load_build` 一次核對。
 - 多個腳本各自把 `sys.stdout` 包一層 `TextIOWrapper` 時，後包的會把前一個關掉，出現 `I/O operation on closed file`。
   只在最先被匯入的那個模組包一次。
-- **酊劑（Tincture）匯入後會被重複放大（2026-11-27 實測）**：官方資料與交易站給的是遊戲內**顯示值**，
-  已經乘過物品自己的「% increased effect」和品質（例：基底 97% 元素傷害、35% 效果、20 品質顯示成 157%）。
+- **酊劑（Tincture）放進 PoB 會被重複放大（2026-11-27 實測）**：這是配裝時的通則，跟物品從哪裡來無關——
+  遊戲內、官方資料與交易站顯示的都是**顯示值**，已經乘過物品自己的「% increased effect」和品質
+  （例：基底 97% 元素傷害、35% 效果、20 品質顯示成 157%）。
   PoB 的 `CalcPerform` 會把物品上寫的數字再乘一次 `(1 + 效果) × (1 + 品質)`。
-  判斷方法：顯示值超過該詞綴的骰值上限就是已放大的（Prismatic Tincture 隱性上限 100%、攻速後綴上限 29%）。
-  修法：把物品文字改回基底值，顯示值 ÷ `1.35 × (1 + 品質%)`（有 35% 效果前綴時）。
-  這次一隻命中堆疊閃現打擊因此高估約 16%。作者的 PoB 檔若也是匯入來的，同樣帶著這個誤差。
-  通用換算：顯示值＝`floor(基底 × (1 + 效果%) × (1 + 品質%))`，反推時取「乘回去不超過顯示值」的最大整數。
+  判斷方法：數值超過該詞綴的骰值上限就是已放大的（Prismatic Tincture 隱性上限 100%、攻速後綴上限 29%）。
+  修法：把物品文字改回基底值。顯示值＝`floor(基底 × (1 + 效果%) × (1 + 品質%))`，反推時取「乘回去不超過顯示值」的最大整數。
+  一隻命中堆疊閃現打擊曾因此高估約 16%；別人的 PoB 檔裡的酊劑也可能帶著這個誤差。
 
 ## 珠寶槽、Impossible Escape、軍團珠寶（2026-11-27～28 實測）
 
@@ -619,10 +622,7 @@ end
   `ProcessSocketGroup`、`SetDisplayGroup(新組)`，再跑兩次 `OnFrame`。少了這些，寶石在清單裡但不生效
   （加了 Grace 卻沒有保留魔力、閃避沒變，就是這個狀況）。
 - **疊層感電（Oath of Spring）**：設定頁 `conditionShockEffect = 2`、`ShockStacks = 層數`。層數是手填的。
-- **感電自洽的迴圈**要先 `calcsTab.input.skill_number = build.mainSocketGroup`，否則 breakdown 可能是別的技能。
-  做好的函式在入口的 `output/shock_lib.py`。
 - **Kalandra's Touch** 有支援：放 Ring 1 會複製 Ring 2（含隱性）。催化劑不要另外寫在物品文字裡，直接寫已放大的數值。
 - **`PoB()` 建構後工作目錄會變**。腳本裡的相對路徑、`os.path.abspath(__file__)` 都要在建構之前算好，
   否則輸出檔會寫到 PoB 的安裝目錄。
 - **登入匯入的權杖約 10 小時過期**；過期後只能請使用者在 PoB 匯入分頁按一次匯入。公開匯入拿不到臟器。
-  匯入之後固定要做的修正寫成了 `output/fix_import.py`（項鍊文字、Tincture 換算、主技能、空插槽數）。

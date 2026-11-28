@@ -70,11 +70,19 @@ def _rec_path(slot_id):
 
 
 def _read_rec(slot_id):
-    try:
-        with open(_rec_path(slot_id), encoding="utf-8") as fh:
-            return json.load(fh)
-    except (OSError, ValueError):
-        return None
+    # The engine rewrites its record after every request. On Windows a read that lands on
+    # that instant fails with a permission error; without the retry a script that sends
+    # requests back to back would see the slot vanish ("no slot ...").
+    path = _rec_path(slot_id)
+    for _ in range(40):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                return json.load(fh)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            time.sleep(0.05)
+    return None
 
 
 def _write_rec(rec):
