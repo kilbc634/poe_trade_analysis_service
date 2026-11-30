@@ -43,6 +43,7 @@ LOGS = os.path.join(STATE, "logs")
 
 IDLE_SEC = float(os.environ.get("POB_SLOT_IDLE_SEC", "600"))
 MEM_CAP_MB = float(os.environ.get("POB_SLOT_MEM_MB", "800"))
+GC_STEP_MB = float(os.environ.get("POB_SLOT_GC_STEP_MB", "80"))   # collect once the Lua heap grew this much
 KEEP_SNAPSHOTS = 20
 BOOT_TIMEOUT = 120
 DIGEST_KEYS = ("TotalDPS", "CombinedDPS", "FullDPS", "Life", "Mana", "EnergyShield",
@@ -232,6 +233,13 @@ class _Server:
         path = os.path.join(STATE, "%s-%s.code" % (self.id, _stamp()))
         with open(path, "w", encoding="ascii") as fh:
             fh.write(code)
+        # The numbers on screen can be stale (a script may have restored an undo state or changed
+        # something without recalculating). Recalculate so the digest describes the build that
+        # was just saved; otherwise the wake-up comparison raises false alarms.
+        try:
+            self.pob.recalc()
+        except Exception as exc:                       # noqa: BLE001
+            self.log("recalc before digest failed: %s" % exc)
         self.save(snapshot=path, snapshot_at=time.time(), snapshot_reason=reason,
                   digest=self.digest())
         mine = sorted(f for f in os.listdir(STATE)
@@ -332,6 +340,7 @@ class _Server:
                   hibernate_reason=None)
         self.log("running on port %d after %.1fs" % (self.rec["port"], now - t0))
         last = now
+        gc_base = 0.0                                   # Lua heap (MB) right after the last collection
         while True:
             try:
                 conn, _ = srv.accept()
@@ -349,6 +358,20 @@ class _Server:
                 conn.close()
             last = time.time()
             mem = _mem_mb()
+            # PoB leaves a lot of garbage per load / recalculation and LuaJIT does not collect it
+            # fast enough: measured 320 -> 875 MB over 13 loads, yet only 170 MB was live. Memory
+            # the process has grabbed is never handed back, so collect BEFORE the Lua heap grows.
+            # The trigger is the Lua heap, not the process size: the process size never comes
+            # back down, so a threshold on it would only ratchet upwards.
+            # A full collection takes about 0.25 s and keeps the same workload flat at ~310 MB.
+            try:
+                heap = float(self.pob.eval("return tostring(collectgarbage('count'))")) / 1024
+                if heap - gc_base > GC_STEP_MB:
+                    self.pob.eval("collectgarbage()")
+                    gc_base = float(self.pob.eval("return tostring(collectgarbage('count'))")) / 1024
+                    mem = _mem_mb()
+            except Exception as exc:                   # noqa: BLE001
+                self.log("gc failed: %s" % exc)
             if self.stop == "close":
                 srv.close()
                 self.write_snapshot("close")
@@ -387,9 +410,20 @@ def _spawn(slot_id):
 def _refresh(rec):
     """Notice an engine that died without hibernating (crash, reboot, kill)."""
     if rec.get("state") in ("running", "starting") and not _pid_alive(rec.get("pid")):
-        rec.update(state="hibernated", pid=None, port=None,
-                   hibernate_reason="engine died; changes after the last snapshot are lost")
-        _write_rec(rec)
+        # The copy in hand may predate the engine's own last write: an engine that hibernates
+        # records its new snapshot and "hibernated" just before it exits. Judging from the
+        # stale copy would overwrite that with "engine died" and the PREVIOUS snapshot, and
+        # the slot would come back in an old state. Read again and decide from that.
+        dead_pid = rec.get("pid")
+        time.sleep(0.2)
+        fresh = _read_rec(rec["id"])
+        if fresh is None:
+            return rec                                   # closed meanwhile
+        rec = fresh
+        if rec.get("state") in ("running", "starting") and rec.get("pid") == dead_pid:
+            rec.update(state="hibernated", pid=None, port=None,
+                       hibernate_reason="engine died; changes after the last snapshot are lost")
+            _write_rec(rec)
     return rec
 
 
@@ -434,11 +468,13 @@ def _wake(rec, quiet=False):
             if cur and cur.get("state") == "running":
                 if not quiet and cur.get("restored_from") and cur.get("started_at", 0) >= t0 - 1:
                     diffs = cur.get("restore_diffs") or []
-                    print("restored %s%s" % (
-                        os.path.basename(cur["restored_from"]),
-                        "" if not diffs else
-                        "  WARNING numbers differ from before hibernation: " + "; ".join(diffs)),
-                        file=sys.stderr)
+                    print("restored %s" % os.path.basename(cur["restored_from"]), file=sys.stderr)
+                    if diffs:
+                        # its own line, so filtering the routine wake-up lines does not hide it
+                        print("WARNING: slot %s came back different from before it hibernated (%s). "
+                              "Anything measured after this point is on the restored build; "
+                              "Lua globals defined with eval are gone." % (slot_id, "; ".join(diffs)),
+                              file=sys.stderr)
                 return cur
             if cur and cur.get("state") == "starting" and cur.get("pid") \
                     and not _pid_alive(cur["pid"]):
@@ -454,12 +490,15 @@ def _wake(rec, quiet=False):
 
 def call(sel, op, timeout=600, **params):
     rec = resolve(sel)
-    for attempt in (1, 2, 3):
+    deadline = time.time() + 60
+    while time.time() < deadline:
         rec = _wake(rec)
         try:
             conn = socket.create_connection(("127.0.0.1", rec["port"]), timeout=5)
         except OSError:
-            time.sleep(0.5)                            # went to sleep under us; wake again
+            # The engine closed its socket to hibernate and is still writing the snapshot
+            # (it shows as running until that is done). Wait for it, then wake it again.
+            time.sleep(0.3)
             rec = _read_rec(rec["id"]) or rec
             continue
         with conn:

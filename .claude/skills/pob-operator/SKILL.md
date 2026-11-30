@@ -131,7 +131,10 @@ python slot.py -s <id或名字> recalc | export [--out f] | snapshot | sleep | c
   記憶體超過 800 MB 也會在請求做完後走同一條路。
 - **休眠只保存 build 本身**（PoB 存檔會存的東西：天賦、裝備、寶石、設定）。
   用 `eval` 定義的 Lua 全域變數、直接塞進 modDB 的東西**不會**跟著回來。
-  喚醒時若主要數值與休眠前不同，會印 `WARNING numbers differ…`，看到就要查。
+  喚醒時若主要數值與休眠前不同，會另起一行印 `WARNING: slot … came back different…`，看到就要查。
+- **不要把 slot 印在 stderr 的訊息濾掉**（`grep -v`、`2>/dev/null`）。`slot … booting PoB`、`restored …`、`WARNING: …`
+  代表引擎在你的腳本跑到一半時重啟過：之前用 `eval` 定義的 Lua 函式與全域變數（含 `Dash`）都沒了，
+  要重新載入。長腳本裡把自訂的 Lua 函式寫成「每次用之前先確認存在、不在就重新定義」。
 - **工作結束、不會再用就 `close`**（會留最後一份快照）。只是暫時不用就放著讓它自己休眠。
 - 要大量量測（幾十上百個候選）仍然可以寫腳本，但在腳本裡用
   `from slot import Slot; p = Slot("<名字>")`——介面與 `PoB()` 相同
