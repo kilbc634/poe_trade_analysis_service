@@ -578,6 +578,46 @@ end
 - **Elegant Hubris**：小天賦會變成 `Price of Glory`（沒有效果），核心依征服者變化（Caspiro → Supreme Ostentation）。
   headless 能模擬，第一次會載入 `ElegantHubris.bin`。
 
+## 內建的假設計算器：不改 build 就算出「如果…會怎樣」
+
+PoB 介面上滑鼠停在天賦點、沒裝備的物品、寶石選單、藥劑上時，提示框裡那段「點了／裝上這個會給你…」的數字，
+都來自同一個內部函式。它接受一組「假設的變動」，回傳一整份輸出，**build 本身完全不動，不必還原**。
+無視窗模式下可直接呼叫（2026-11-30 實測，v2.67.2）。
+
+```lua
+local ct = build.calcsTab
+ct:BuildOutput()                                   -- build 剛改過的話先重算，計算器是以當下狀態為基準
+local calcFunc, base = ct:GetMiscCalculator()      -- base = 目前的輸出（欄位同 mainOutput）
+local out = calcFunc({ repSlotName = "Ring 2", repItem = new("Item"):Item(rawText) })
+return string.format("%.0f -> %.0f", base.TotalDPS, out.TotalDPS)
+```
+
+可以假設的變動（傳給 `calcFunc` 的表）：
+
+| 寫法 | 意思 |
+|---|---|
+| `{ repSlotName = "部位", repItem = item }` | 把那個部位換成這件物品（`item` 用 `new("Item"):Item(原文)` 建，不必加進物品清單） |
+| `{ addNodes = { [node] = true, … } }` | 多點這些天賦（`node` 是 `spec.nodes[id]`） |
+| `{ removeNodes = { [node] = true, … } }` | 拿掉這些天賦 |
+| `{ toggleFlask = item }`／`{ toggleTincture = item }` | 把那瓶藥劑／酊劑的開關反過來 |
+| `{ addNodes = { [{ id = 991001, modList = ml }] = true } }` | **任意詞綴**：做一個帶著 mod 的假節點。`local ml = new("ModList"):ModList(); ml:NewMod("Life", "BASE", 50, "Probe"); ml:NewMod("Speed", "INC", 10, "Probe", ModFlag.Attack)` |
+
+第二個參數 `calcFunc(override, useFullDPS)` 傳 `false` 可以跳過 Full DPS 的彙總，比較快。
+
+實測（同一份 build，假設值與「真的改了再重算」逐一比對）：
+
+| 假設 | 計算器 | 真的改 |
+|---|---|---|
+| Ring 2 換成多兩行詞綴的同一顆戒指 | 生命 3615、火抗 137 | 生命 3615、火抗 137 |
+| 假節點：+50 生命、10% 攻速 | 擊中傷害 +0.78%、生命 3295 | 同（用 Custom Modifiers 加同樣兩行） |
+| 5 個未點天賦（含 3～4 點路徑） | — | 全部吻合（見下一節） |
+
+- **很快**：每次約 5～10 毫秒，連算 20 次 0.1 秒。要比幾十個候選、或算「每 +1 單位值多少」這類靈敏度時，用它比逐一改 build 划算得多。
+- **基準是呼叫 `GetMiscCalculator()` 當下的 build**。之後又改了 build，要重新取一次。
+- **回傳的只有輸出數值**，沒有來源表（breakdown）。要看來源還是得真的改了再讀儀表板。
+- **一次拿掉一串相依的天賦時不可靠**（下一節有 +2.73% 對 −23% 的反例）。拔點的評估仍然實際拔掉重算。
+- **下結論前，最後選定的那個方案真的套用一次、重算、讀儀表板**——計算器用來篩選與比較，定案的數字以實際狀態為準。
+
 ## 內建的天賦點評分（天賦樹的 Show Node Power）
 
 PoB 介面上天賦樹的「Show Node Power」在無視窗模式下可以直接呼叫（2026-11-30 實測，v2.67.2）。
