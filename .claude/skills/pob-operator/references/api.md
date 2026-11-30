@@ -611,6 +611,10 @@ end
   範圍內有哪些節點：`spec.nodes[槽].nodesInRadius[item.jewelRadiusIndex]`；
   Impossible Escape 的範圍：`spec.tree.keystoneMap["supreme ego"].nodesInRadius[item.jewelRadiusIndex]`（核心名稱小寫）。
   各大天賦的價值用設定頁的自訂詞綴（`configTab.input.customMods`）一條一條加上去量。
+  **把各大點的價值相加只是篩選，不是結論。** 加總假設每個大點的價值互不影響，實際上傷害加成會互相放大或稀釋、
+  抗性超過上限就沒用。排出名次後，**前幾名（至少前 5，加上打算買的那顆）要真的放進 build**：
+  設 `conqueredBy.id`、`BuildAllDependsAndPaths()`、照那顆種子的大點配好點、重算，用實算的數字排最後的名次。
+  實算與加總的名次對不上時以實算為準，並回頭看是哪個大點被高估。
 - **試拔天賦點**：`local s = spec:CreateUndoState()` → `spec:DeallocNode(node)` → 量 → `spec:RestoreUndoState(s)`。
   比「拔掉再點回去」可靠（專精的選擇會跟著還原）。副作用：還原後存檔的 `secondaryAscendClassId` 會變成字串 `"nil"`
   （血脈昇華仍然載得進來、數值不變），存檔時用原檔的值替換回去。
