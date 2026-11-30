@@ -44,6 +44,7 @@ LOGS = os.path.join(STATE, "logs")
 IDLE_SEC = float(os.environ.get("POB_SLOT_IDLE_SEC", "600"))
 MEM_CAP_MB = float(os.environ.get("POB_SLOT_MEM_MB", "800"))
 GC_STEP_MB = float(os.environ.get("POB_SLOT_GC_STEP_MB", "80"))   # collect once the Lua heap grew this much
+GC_PAUSE = int(os.environ.get("POB_SLOT_GC_PAUSE", "150"))        # Lua collector pause; PoB itself uses 400
 KEEP_SNAPSHOTS = 20
 BOOT_TIMEOUT = 120
 DIGEST_KEYS = ("TotalDPS", "CombinedDPS", "FullDPS", "Life", "Mana", "EnergyShield",
@@ -329,6 +330,14 @@ class _Server:
         t0 = time.time()
         self.save(state="starting", pid=os.getpid(), port=None)
         self.pob = PoB()
+        # PoB's Launch.lua sets the collector's pause to 400: a new cycle only starts once the heap
+        # is four times what survived the last one. Fine for a desktop app, but here one long
+        # request (a tree-wide node power run) took the engine past 1 GB and killed it. A normal
+        # pause keeps the heap near its live size at a small cost in speed.
+        try:
+            self.pob.eval('collectgarbage("setpause", %d)' % GC_PAUSE)
+        except Exception as exc:                       # noqa: BLE001
+            self.log("setpause failed: %s" % exc)
         self.restore()
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         srv.bind(("127.0.0.1", 0))

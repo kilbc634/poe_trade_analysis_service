@@ -578,6 +578,35 @@ end
 - **Elegant Hubris**：小天賦會變成 `Price of Glory`（沒有效果），核心依征服者變化（Caspiro → Supreme Ostentation）。
   headless 能模擬，第一次會載入 `ElegantHubris.bin`。
 
+## 內建的天賦點評分（天賦樹的 Show Node Power）
+
+PoB 介面上天賦樹的「Show Node Power」在無視窗模式下可以直接呼叫（2026-11-30 實測，v2.67.2）。
+它替每個節點算出「點了會多多少」，結果寫在節點自己身上。**定位：看接下來點哪些比較值得；以及拿來跟你自己逐點試算的結果交叉核對。**
+
+```lua
+local ct, spec = build.calcsTab, build.spec
+local sel
+for _, e in ipairs(data.powerStatList) do if e.stat == "TotalDPS" then sel = e end end   -- 要排序的指標
+ct:BuildOutput()
+ct.powerStat = sel
+ct.nodePowerMaxDepth = 4          -- 只算距離現有天賦幾點以內；nil = 整棵樹
+ct:PowerBuilder()                 -- 不在 coroutine 裡呼叫，會一次跑完
+-- 之後讀 spec.nodes[id].power
+```
+
+- **指標**：`data.powerStatList` 裡有 `stat` 的那些——`TotalDPS`、`CombinedDPS`、`FullDPS`、`Life`、`Armour`、`Evasion`、
+  `EnergyShield`、`Str`／`Dex`／`Int`… 共二十幾種，一次只能算一種。
+- **未點節點的 `node.power`**：`singleStat`＝只加這一點的增量（指標的絕對值，要自己除以基準值換成百分比）；
+  `pathPower`＝把通往它的整條路徑都點上的增量；`distance`＝要花幾點。每點報酬＝`pathPower / distance`。
+  專精另外在 `power.masteryEffects[效果 id]`。
+- **很重**：距離 4 以內約 10 秒（619 個未點節點），整棵樹約 31 秒。先用 `nodePowerMaxDepth` 限制範圍。
+- **算的是「現在這個狀態」**。點了或拔了任何東西之後數字就過期，要重跑。所以「點一個再看下一個」「退一個換點另一個」
+  這類連續的模擬，還是自己逐步試算（`AllocNode`／`DeallocNode` 配 `CreateUndoState`／`RestoreUndoState`）比較合適；
+  這個功能適合一次看全貌，以及核對自己的試算有沒有算錯。
+- **未點節點的數字可以信**：抽 5 個（含要走 3～4 點路徑的）實際點上去重算，全部分毫不差。
+- **不要用它判斷該拔哪些**：已點節點的 `power` 是負向的「拔掉會差多少」，抽 3 個驗證有 1 個完全不對
+  （一個連帶斷掉 4 點的節點，它給 +2.73%，實際拔掉是 −23%）。要評估拔點，一律實際拔掉重算。
+
 ## 匯入角色與存檔
 
 - 同步角色的腳本、做法與**匯入後要檢查的事**（物品文字讀不懂、主技能跑掉、沿用的設定）
