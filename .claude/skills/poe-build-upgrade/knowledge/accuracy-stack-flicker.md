@@ -248,6 +248,10 @@ Elegant Hubris（Caspiro）＋Impossible Escape（Supreme Ego）；火電抗＋�
 | Forbidden Flesh＋Flame（Oath of Spring） | 約 +30% | 約 153 div（Flame 佔 143） | 感電上限 2% 但可疊 50 層＝100%；佔兩個珠寶槽，數字已扣掉兩顆稀有珠寶；30 層以上才開始賺，跑圖幾乎沒用 |
 | Oskarm 瓦詞「+1 狂怒球上限」 | 啟動版量約 +12% | 約 25 div | 在 P4 上沒有重量過 |
 
+**使用者定的規則（2026-12-01）：Oath of Spring 的感電一律當成疊滿 50 層計算**，理由是這個流派攻速極快。
+在這個前提下重量（已有 Oskarm +1 狂怒球、基準 1.773 億）：Forbidden 一對 +27.1%（約 215 div），
+Sublime Vision +13.1%（約 190 div），兩者都上 +53.6%（要多 2 點開一個原生槽放第三顆珠寶）。
+
 ### 參考玩家長什麼樣（poe.ninja，Lv97 以上且用 Elegant Hubris 的 42 人，2026-11-27）
 
 武器／頭盔／項鍊／手套跟啟動版完全一樣。差別在：Precursor's Emblem 95%＋Kalandra's Touch 93%；
