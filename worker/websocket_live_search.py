@@ -78,11 +78,16 @@ def build_tags(query_ids):
 
 TAGS = build_tags(QUERY_IDS)
 
+# console 用的標籤：短代號前面加上在 QUERY_IDS 裡的流水號（01-daf6f6a6），一排 hex 用肉眼比容易看錯。
+# 只用在 console；log 檔名維持純短代號，否則 QUERY_IDS 一調順序，同一個查詢就會換檔名、接不上舊 log。
+_SEQ_WIDTH = max(2, len(str(len(QUERY_IDS))))
+LABELS = {qid: f"{i:0{_SEQ_WIDTH}d}-{TAGS[qid]}" for i, qid in enumerate(QUERY_IDS, 1)}
+
 
 # === Fetch Worker（每個 Query ID 有自己一個）===
 async def fetch_worker(session, query_id):
-    tag = TAGS[query_id]
-    log_path = f"fetch_{tag}.log"
+    log_path = f"fetch_{TAGS[query_id]}.log"
+    tag = LABELS[query_id]
 
     print(f"[WORKER {tag}] Start worker, log={log_path}")
 
@@ -154,7 +159,7 @@ async def fetch_worker(session, query_id):
 async def websocket_listener(query_id, session):
     ws_url = f"wss://www.pathofexile.com/api/{API_BASE}/live/{WS_LEAGUE_PATH}/{query_id}"
     ssl_context = ssl.create_default_context(cafile=certifi.where())
-    tag = TAGS[query_id]
+    tag = LABELS[query_id]
 
     for times in range(3):
         print(f"[WS {tag}] Connecting...")
@@ -188,10 +193,10 @@ async def websocket_listener(query_id, session):
 # === Main Entry ===
 async def main():
     print(f"[MAIN] REALM={REALM} LEAGUE={LEAGUE} API_BASE={API_BASE} 共 {len(QUERY_IDS)} 個查詢")
-    # 短代號 ↔ 查詢對照，之後的 console 與 log 檔名都只出現短代號
+    # 標籤 ↔ 查詢對照，之後的 console 只出現標籤（流水號-短代號），log 檔名只用短代號
     # 印成交易頁的完整網址（結尾就是 query id），在終端機可以直接點開
     for qid in QUERY_IDS:
-        print(f"[MAIN] {TAGS[qid]} = https://www.pathofexile.com/{API_BASE}/search/{WS_LEAGUE_PATH}/{qid}")
+        print(f"[MAIN] {LABELS[qid]} = https://www.pathofexile.com/{API_BASE}/search/{WS_LEAGUE_PATH}/{qid}")
 
     # 在 running loop 中建立每個 query_id 的 queue
     for qid in QUERY_IDS:
@@ -213,7 +218,7 @@ async def main():
 
         # 逐個啟動 WebSocket 監聽，每個間隔 5 秒
         for qid in QUERY_IDS:
-            print(f"[MAIN] Starting listener for {TAGS[qid]} in staggered mode...")
+            print(f"[MAIN] Starting listener for {LABELS[qid]} in staggered mode...")
             task = asyncio.create_task(websocket_listener(qid, session))
             listeners.append(task)
             await asyncio.sleep(5)   # 延遲 5 秒再啟動下一個 listener
