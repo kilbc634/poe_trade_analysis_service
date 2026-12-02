@@ -188,9 +188,10 @@ async def websocket_listener(query_id, session):
 # === Main Entry ===
 async def main():
     print(f"[MAIN] REALM={REALM} LEAGUE={LEAGUE} API_BASE={API_BASE} 共 {len(QUERY_IDS)} 個查詢")
-    # 短代號 ↔ 完整 id 對照，之後的 console 與 log 檔名都只出現短代號
+    # 短代號 ↔ 查詢對照，之後的 console 與 log 檔名都只出現短代號
+    # 印成交易頁的完整網址（結尾就是 query id），在終端機可以直接點開
     for qid in QUERY_IDS:
-        print(f"[MAIN] {TAGS[qid]} = {qid}")
+        print(f"[MAIN] {TAGS[qid]} = https://www.pathofexile.com/{API_BASE}/search/{WS_LEAGUE_PATH}/{qid}")
 
     # 在 running loop 中建立每個 query_id 的 queue
     for qid in QUERY_IDS:
