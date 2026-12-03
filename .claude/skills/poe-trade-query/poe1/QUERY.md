@@ -161,7 +161,7 @@ GET      /api/trade/fetch/{h1},{h2},{h3}?query=EBO2DX8YS5&pseudos[]=pseudo.pseud
 
 ### Live search 不歸這個 skill 管
 
-本 skill 只負責「建查詢、跑搜尋、讀結果」。Live search 已有成熟的實戰實作：**[`script/scavenger.py`](../../../../script/scavenger.py)**（依 `setting.py` 的 `REALM` 自動切換兩款遊戲的 live URL 與 fetch 參數）。需要即時監控時直接用它，不要在這裡另外寫一套或重複記錄它的實作細節。實測確認 POE1 的 live 端點可用（`wss://…/api/trade/live/{league}/{query_id}`，不含 realm 段）。
+本 skill 只負責「建查詢、跑搜尋、讀結果」。Live search 已有成熟的實戰實作：**[`worker/scavenger_cloud.py`](../../../../worker/scavenger_cloud.py)**（雲端監聽 + 搶單，依 realm 自動切換兩款遊戲的 live URL 與 fetch 參數）搭配 **[`script/scavenger.py`](../../../../script/scavenger.py)**（本地購買端）。需要即時監控時直接用它，不要在這裡另外寫一套或重複記錄它的實作細節。實測確認 POE1 的 live 端點可用（`wss://…/api/trade/live/{league}/{query_id}`，不含 realm 段）。
 
 ### 真實 query JSON 樣本（從使用者提供的兩個 query_id 取回）
 

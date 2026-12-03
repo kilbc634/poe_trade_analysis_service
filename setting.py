@@ -38,3 +38,11 @@ REALM = os.getenv('REALM', 'poe1')
 # 聯盟名稱，必須與 REALM 成對修改（POE1 例：Covens；POE2 例：Runes of Aldur）
 # 只改 REALM 忘了改 LEAGUE 會拿另一款遊戲的聯盟名去打端點，通常回空結果而非報錯
 LEAGUE = os.getenv('LEAGUE', 'Covens')
+
+# === Live Search 搶單（script/scavenger.py ↔ worker/scavenger_cloud.py）===
+# 本地連去雲端的位址。連線會夾帶 POESESSID，所以必須是 wss://
+SCAVENGER_URL = os.getenv('SCAVENGER_URL', 'wss://linebotfortsukumo.ddns.net:19998')
+# 共用密鑰，本地與雲端要設成同一個值。機敏，只從環境變數讀，預設值必須留空
+SCAVENGER_SECRET = os.getenv('SCAVENGER_SECRET', '')
+# 本地買滿幾單就結束（背包容量有限）；0 = 不限
+SCAVENGER_MAX_BUYS = int(os.getenv('SCAVENGER_MAX_BUYS', '20'))

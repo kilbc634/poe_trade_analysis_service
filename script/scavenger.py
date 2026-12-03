@@ -1,176 +1,217 @@
+"""Live Search 搶快版（本地端）。
+
+監聽與搶單在雲端（worker/scavenger_cloud.py）：雲端收 live search 比本地早約 1 秒。
+本腳本主動連到雲端、交出 POESESSID 與查詢目標，之後就等雲端通知「已發動傳送」，
+趁角色還在 loading 的時間接手購買（影像辨識等商店 UI → 點格子 → 回藏身處），
+買完回報 ready，雲端才會搶下一單。
+
+設定沿用 setting.py：POESESSID / REALM / LEAGUE / QUERY_IDS（全部都會監聽），
+另外需要 SCAVENGER_URL、SCAVENGER_SECRET。
+"""
 import asyncio
-import ssl
-import certifi
 import json
-import websockets
-# import aiohttp
-import httpx
-from datetime import datetime
-# import requests
+import os
+import queue
+import ssl
+import sys
+import threading
 import time
 import traceback
-import sys, os
-import urllib.parse
+
+import certifi
+import websockets
+from websockets.asyncio.client import connect
+
 # 取得根目錄路徑
 root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(root_dir)
-from setting import POESESSID, REALM, LEAGUE, QUERY_IDS
-from loading_wait import wait_until_stash_visible
-from stash_click import click_slot, go_hideout
+from setting import (
+    POESESSID, REALM, LEAGUE, QUERY_IDS,
+    SCAVENGER_URL, SCAVENGER_SECRET, SCAVENGER_MAX_BUYS,
+)
 
-# === 設定 ===
-# 查詢目標固定取 QUERY_IDS 的第一個（本腳本為單線程，只支援單一查詢）
-if not QUERY_IDS:
-    raise RuntimeError("QUERY_IDS 為空，請於環境變數設定（本腳本只取第一個）")
-QUERY_ID = QUERY_IDS[0]
+RECONNECT_DELAY = 5
+# 心跳要開著：家用 NAT 默默丟掉連線時，靠它才能發現並重連
+PING_INTERVAL = 5
+PING_TIMEOUT = 5
 
-# === Realm 設定（poe1 / poe2），沿用 setting.py ===
-# POE1: /api/trade/...            live URL 不含 realm 段、fetch 不帶 realm 參數
-# POE2: /api/trade2/... + poe2    live URL 多一段 poe2、fetch 需 &realm=poe2
-LEAGUE_ENCODED = urllib.parse.quote(LEAGUE)
-if REALM == "poe2":
-    API_BASE = "trade2"
-    WS_LEAGUE_PATH = f"poe2/{LEAGUE_ENCODED}"
-    FETCH_REALM_QS = "&realm=poe2"
-else:
-    API_BASE = "trade"
-    WS_LEAGUE_PATH = LEAGUE_ENCODED
-    FETCH_REALM_QS = ""
+# 這些關閉碼代表重連也沒用（設定有問題 / 被另一個實例取代 / POESESSID 多半失效）
+FATAL_CLOSE_CODES = {4400, 4401, 4409, 4500}
 
-WS_URL = f"wss://www.pathofexile.com/api/{API_BASE}/live/{WS_LEAGUE_PATH}/{QUERY_ID}"
 
-HEADERS = {
-    "Origin": "https://www.pathofexile.com",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-    "Cookie": f"POESESSID={POESESSID}"
-}
+class CloudLink(threading.Thread):
+    """與雲端的長連結，跑在自己的執行緒裡。
 
-HEADERS_WHISPER = {
-    **HEADERS,
-    "X-Requested-With": "XMLHttpRequest"
-}
+    影像辨識與滑鼠操作留在主執行緒，所以這裡只負責收發訊息：
+    雲端的 teleport 通知丟進 events 給主執行緒，主執行緒買完呼叫 mark_ready()。
+    """
 
-async def websocket_main():
-    ssl_context = ssl.create_default_context(cafile=certifi.where())
+    def __init__(self, url, hello, events):
+        super().__init__(daemon=True)
+        self.url = url
+        self.hello = hello
+        self.events = events
+        self.loop = asyncio.new_event_loop()
+        self.ws = None
+        # idle＝角色在自己藏身處、可以接單。只在 loop 執行緒上讀寫。
+        self.idle = True
 
-    print("[WS] Connecting...")
+    def run(self):
+        try:
+            self.loop.run_until_complete(self._main())
+        except Exception:
+            traceback.print_exc()
+            self.events.put({"type": "fatal", "reason": "連線執行緒異常結束"})
 
-    # 單一 httpx client，保持連線池活著
-    async with httpx.AsyncClient(http2=True, timeout=2.0) as client:
-        async with websockets.connect(
-            WS_URL,
-            ssl=ssl_context,
-            extra_headers=HEADERS,
-            ping_interval=None,  # 必須關掉 heartbeat
-        ) as ws:
-            print("[WS] Connected")
+    def mark_ready(self):
+        """主執行緒：購買流程結束、角色已回藏身處。"""
+        self.loop.call_soon_threadsafe(self._mark_ready)
 
-            async for raw_msg in ws:
-                # 快速檢查是否含有 result（避免 decode 浪費）
-                if "result" not in raw_msg:
-                    print(f"[WS] {raw_msg}")
-                    continue         
+    def _mark_ready(self):
+        self.idle = True
+        if self.ws is not None:
+            self.loop.create_task(self._send_ready(self.ws))
 
-                msg = json.loads(raw_msg)
-                item_token = msg["result"]
+    async def _send_ready(self, ws):
+        try:
+            await ws.send(json.dumps({"type": "ready"}))
+        except websockets.exceptions.ConnectionClosed:
+            pass  # 重連後會依 idle 再送一次
 
-                # ====== STEP 1: Fetch API（取得商品資料） ======
-                fetch_url  = f"https://www.pathofexile.com/api/{API_BASE}/fetch/{item_token}?query={QUERY_ID}{FETCH_REALM_QS}"
+    async def _main(self):
+        ssl_context = None
+        if self.url.startswith("wss"):
+            ssl_context = ssl.create_default_context(cafile=certifi.where())
 
-                t1 = time.perf_counter()
-                fetch_resp = await client.get(
-                    fetch_url, 
-                    headers=HEADERS,
-                    timeout=30.0,
-                )
-                t1_elapsed = time.perf_counter() - t1
+        while True:
+            reason = ""
+            try:
+                print(f"[LINK] Connecting {self.url} ...")
+                async with connect(
+                    self.url,
+                    ssl=ssl_context,
+                    ping_interval=PING_INTERVAL,
+                    ping_timeout=PING_TIMEOUT,
+                ) as ws:
+                    await ws.send(json.dumps(self.hello))
+                    async for raw in ws:
+                        self._on_message(ws, json.loads(raw))
+                reason = f"code={ws.close_code} {ws.close_reason}"
+                code = ws.close_code
+            except websockets.exceptions.ConnectionClosed as e:
+                code = e.rcvd.code if e.rcvd else None
+                reason = f"code={code} {e.rcvd.reason if e.rcvd else '連線中斷'}"
+            except Exception as e:
+                code = None
+                reason = f"{type(e).__name__}: {e}"
+            finally:
+                self.ws = None
 
-                item_data = fetch_resp.json()
-                stash_x = item_data['result'][0]['listing']['stash']['x']
-                stash_y = item_data['result'][0]['listing']['stash']['y']
-                hideout_token  = item_data['result'][0]['listing']['hideout_token']
+            if code in FATAL_CLOSE_CODES:
+                self.events.put({"type": "fatal", "reason": reason})
+                return
+            print(f"[LINK] 連線中斷（{reason}），{RECONNECT_DELAY}s 後重連；這段期間雲端不會搶單")
+            await asyncio.sleep(RECONNECT_DELAY)
 
-                # ====== STEP 2: Whisper API（發動傳送） ======
-                whisper_url = f"https://www.pathofexile.com/api/{API_BASE}/whisper"
-                payload = {"token": hideout_token}
+    def _on_message(self, ws, msg):
+        kind = msg.get("type")
+        if kind == "hello_ok":
+            self.ws = ws
+            for qid, tag in msg["tags"].items():
+                print(f"[LINK] {tag} = {qid[:24]}...")
+            # 購買中斷線又重連時 idle 是 False，等主執行緒買完才會送 ready
+            if self.idle:
+                self.loop.create_task(self._send_ready(ws))
+        elif kind == "listening":
+            print(f"[CLOUD {msg['tag']}] live search 已連上")
+        elif kind == "listener_down":
+            tail = "，已放棄" if msg.get("final") else "，重連中"
+            print(f"[CLOUD {msg['tag']}] live search 中斷：{msg.get('reason')}{tail}")
+        elif kind == "miss":
+            print(f"[CLOUD {msg['tag']}] 沒搶到 {msg.get('summary', '')} → {msg.get('reason')}")
+        elif kind == "teleport":
+            self.idle = False
+            self.events.put(msg)
 
-                t2 = time.perf_counter()
-                try:
-                    whisper_resp = await client.post(
-                        whisper_url,
-                        headers=HEADERS_WHISPER,
-                        json=payload,
-                        timeout=30.0,
-                    )
-                except:
-                    whisper_resp = {
-                        'status_code': 'error',
-                        'text': 'error'
-                    }
-                    traceback.print_exc()
-                t2_elapsed = time.perf_counter() - t2
 
-                # ====== AFTER: 之後可以不用求速度 ======
+def purchase(x, y):
+    """角色正在傳送途中：等商店 UI 出現 → 點格子 → 回藏身處。"""
+    from loading_wait import wait_until_stash_visible
+    from stash_click import click_slot, go_hideout
 
-                debug = {
-                    'item_token': item_token,
-                    'item_data': item_data,
-                    'hideout_token': hideout_token,
-                    'whisper_resp': f"<{whisper_resp.status_code}> {whisper_resp.text or ''}",
-                    'after_time': datetime.now().strftime('%H:%M:%S'),
-                    'fetch_time': f"fetch {t1_elapsed*1000:.2f} ms",
-                    'whisper_time': f"whisper {t2_elapsed*1000:.2f} ms",
-                }
-
-                # 沒搶到的話可能會回 404，或者是 {'success': False}
-                if whisper_resp.status_code == 200:
-                    whisper_data = whisper_resp.json()
-                    if whisper_data['success'] == True:
-                        return {
-                            'x': stash_x,
-                            'y': stash_y,
-                            'debug': debug,
-                        }
-
-                return {
-                    'error': 'failed',
-                    'debug': debug,
-                }
-
-def runner():
-    try:
-        result = asyncio.run(websocket_main())
-    except:
-        traceback.print_exc()
-        return False
-
-    print(result['debug']['item_data'])
-    print(result['debug']['whisper_resp'])
-    print(result['debug']['after_time'])
-    print(result['debug']['fetch_time'])
-    print(result['debug']['whisper_time'])
-
-    if 'error' not in result:
-        # 影像辨識等商店 UI；逾時(非 loading 階段 >30s)則強制返回藏身處，進下一輪
-        if not wait_until_stash_visible():
-            print("等待商店 UI 逾時 → 強制 go_hideout，進入下一輪")
-            go_hideout()
-            return False
-        click_slot(result['x'], result['y'])
+    # 影像辨識等商店 UI；逾時(非 loading 階段 >30s)則強制返回藏身處
+    if not wait_until_stash_visible():
+        print("等待商店 UI 逾時 → 強制 go_hideout")
         go_hideout()
-        return True
-    else:
         return False
+    click_slot(x, y)
+    go_hideout()
+    return True
+
+
+def main(purchase_fn=purchase):
+    if not POESESSID:
+        raise SystemExit("POESESSID 為空（環境變數或專案根目錄的 .poesessid）")
+    if not QUERY_IDS:
+        raise SystemExit("QUERY_IDS 為空，請於環境變數設定")
+    if not SCAVENGER_SECRET:
+        raise SystemExit("SCAVENGER_SECRET 為空，請設定成與雲端相同的共用密鑰")
+    if not SCAVENGER_URL.startswith("wss://") and not os.getenv("SCAVENGER_ALLOW_INSECURE"):
+        raise SystemExit("SCAVENGER_URL 必須是 wss://（連線會夾帶 POESESSID）")
+
+    if purchase_fn is purchase:
+        # 先載入影像辨識 / AHK 模組，資源或校準有問題就在連線前報錯，而不是等到第一單
+        import loading_wait, stash_click  # noqa: F401
+
+    events = queue.Queue()
+    hello = {
+        "type": "hello",
+        "secret": SCAVENGER_SECRET,
+        "poesessid": POESESSID,
+        "realm": REALM,
+        "league": LEAGUE,
+        "query_ids": QUERY_IDS,
+    }
+    link = CloudLink(SCAVENGER_URL, hello, events)
+    link.start()
+
+    limit = f"上限 {SCAVENGER_MAX_BUYS} 單" if SCAVENGER_MAX_BUYS else "不限單數"
+    print(f"[MAIN] REALM={REALM} LEAGUE={LEAGUE} 共 {len(QUERY_IDS)} 個查詢，{limit}（Ctrl+C 結束）")
+
+    bought = 0
+    while True:
+        try:
+            # 帶 timeout 輪詢，主執行緒才收得到 Ctrl+C
+            ev = events.get(timeout=1)
+        except queue.Empty:
+            continue
+
+        if ev["type"] == "fatal":
+            print(f"[MAIN] 雲端連線無法繼續：{ev['reason']}")
+            return
+
+        print(f"[HIT {ev['tag']}] {ev['summary']} "
+              f"(fetch {ev['fetch_ms']} ms, whisper {ev['whisper_ms']} ms) → 接手購買 "
+              f"@ {time.strftime('%H:%M:%S')}")
+        try:
+            ok = purchase_fn(ev["x"], ev["y"])
+        except Exception:
+            # 流程中途出錯時角色位置不明，不回報 ready，免得雲端又把角色傳走
+            traceback.print_exc()
+            print("[MAIN] 購買流程出錯，停止接單。請確認角色狀態後重新執行")
+            return
+
+        if ok:
+            bought += 1
+            print(f"[MAIN] 完成第 {bought} 單")
+            if SCAVENGER_MAX_BUYS and bought >= SCAVENGER_MAX_BUYS:
+                print("[MAIN] 已達單數上限，結束")
+                return
+        link.mark_ready()
 
 
 if __name__ == "__main__":
-    for times in range(20):
-        status = runner()
-
-        if status == False:
-            print(f"Auto retry after 5s.... ({times})")
-            time.sleep(5)
-            continue
-        elif status == True:
-            print("Done. buy a item")
-            continue
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n[MAIN] 已手動結束")
