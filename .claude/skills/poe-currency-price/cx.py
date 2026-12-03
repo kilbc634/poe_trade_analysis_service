@@ -28,7 +28,9 @@ HOUR = 3600
 WIDEN = (1, 6, 24)            # `price` look-back steps when --hours is not given
 SPREAD_WARN = 1.25            # flag an item whose markets imply prices this far apart
 NAMES_TTL = 7 * 86400
-SNAP_KEEP = 72 * HOUR
+# Covers the longest query (--hours 168). The +4 is needed: the newest usable hour starts
+# 1-4 h before now (latest_epoch), so the oldest of 168 hours starts up to 172 h back.
+SNAP_KEEP = (168 + 4) * HOUR
 
 # base = the currency every price is expressed in; refs = other currencies
 # that most markets trade against (priced through their own market vs base).

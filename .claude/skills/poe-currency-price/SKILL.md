@@ -121,7 +121,7 @@ Reality Fragment（現實碎片）
 - **每個交易對的原始欄位**：`volume_traded`、`lowest_stock`、`highest_stock`、`lowest_ratio`、`highest_ratio`，都是兩個物品各一個整數。沒有平均價、沒有買賣方向、沒有逐筆紀錄；有掛單但沒成交的交易對也會列出來（成交量為 0），腳本算價時已排除。
 - **價格算法**：一個市場的成交價 = 對方成交量 ÷ 本方成交量。基準通貨以外的參考通貨（POE1 的神聖石；POE2 的神聖石與混沌石）先由它對基準通貨的市場定價，其他物品再把各市場的成交換算成基準通貨後加總相除。
 - **名稱對照**：資料裡只有內部 ID（`Metadata/Items/Currency/CurrencyModValues` = 神聖石）。腳本從 RePoE（`repoe-fork.github.io`）下載對照表，快取一週。RePoE 在新賽季初期會缺新物品，POE1 會再到 poewiki 補查（3.30 的 Primordial Exalted Orb、Originator's Exalted Orb 就是這樣補到的）；POE2 沒有這個補查，缺的會顯示成 `?` 加 ID 尾段，可以直接拿那段尾巴當名稱查，例如 `price StackedExalt`。
-- **快取**：放在系統暫存目錄的 `poe-currency-price/`（可用環境變數 `POE_CX_CACHE` 改位置）。已發布的小時不會再變，所以快照會保留 72 小時重複使用；第一次查 24 小時歷史要下載 24 份，約需半分鐘，之後就是即時的。
+- **快取**：放在系統暫存目錄的 `poe-currency-price/`（可用環境變數 `POE_CX_CACHE` 改位置）。已發布的小時不會再變，所以快照會保留 7 天（`--hours` 的上限 168 小時）重複使用，存滿約 240 MB；第一次查 24 小時歷史要下載 24 份，約需半分鐘，查滿 7 天約需 3 分鐘，之後就是即時的。
 - **用量**：腳本每次網路請求間隔 1 秒。官方文件要求追到最新一份後等下一個整點再請求，腳本的快取已經做到這點，不要自己另外寫迴圈輪詢。
 - 腳本對外只連 `web.poecdn.com`、`repoe-fork.github.io`、`www.poewiki.net` 三個主機，User-Agent 是固定的工具名稱，不帶任何使用者資訊。
 - GGG 文件註明舊的歷史資料日後可能被移除；需要長期歷史要自己另存，這個 skill 不負責。
