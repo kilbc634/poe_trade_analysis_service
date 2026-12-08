@@ -13,9 +13,10 @@ state and tells you whether the window is usable. After READY you drive that ses
   python reddit.py run FILE [key=value …]
                              run a snippet (a `async page => …` file; bare names are looked up in snippets/) on the
                              page the window is on and print what it returns as plain text. key=value pairs are
-                             handed to the page as window.__rr first (numbers stay numbers). No shell pipe involved,
-                             so it behaves the same in bash and PowerShell.
-  python reddit.py text      (filter, bash only) turn the JSON printed by `playwright-cli --raw …` on stdin into text
+                             handed to the page as window.__rr first (numbers stay numbers). This is the one way
+                             to get a snippet's text out: `playwright-cli --raw` prints a JSON string literal, and
+                             `run` decodes it itself. Do not pipe playwright-cli into another program instead -
+                             PowerShell alters text it passes from one program to the next.
 
 Always headed: Reddit refuses headless browsers even when they carry a valid login.
 """
@@ -87,7 +88,7 @@ def settle(wait):
 def save_state():
     pw("state-save", STATE)
     try:
-        os.chmod(STATE, 0o600)          # owner-only; has no real effect on Windows
+        os.chmod(STATE, 0o600)          # no real effect on Windows: there the file is as private as the project folder
     except OSError:
         pass
 
@@ -120,7 +121,7 @@ def cmd_save():
     if code != "READY":
         raise SystemExit("%s: nothing was saved. %s" % (code, msg))
     save_state()
-    print("SAVED: login state stored in .reddit_state.json (gitignored, owner-only). The window is READY.")
+    print("SAVED: login state stored in .reddit_state.json (gitignored). The window is READY.")
 
 
 def cmd_status():
@@ -182,14 +183,9 @@ def cmd_run(args):
     show(pw("--raw", "run-code", "--filename=" + os.path.abspath(path)))
 
 
-def cmd_text():
-    """stdin: what `playwright-cli --raw eval/run-code` printed (a JSON value, maybe after a notice). stdout: plain text."""
-    show(sys.stdin.buffer.read().decode("utf-8", "replace"))
-
-
 def main():
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-    cmds = {"open": cmd_open, "save": cmd_save, "status": cmd_status, "close": cmd_close, "text": cmd_text}
+    cmds = {"open": cmd_open, "save": cmd_save, "status": cmd_status, "close": cmd_close}
     if len(sys.argv) >= 2 and sys.argv[1] == "run":
         cmd_run(sys.argv[2:]); return
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
