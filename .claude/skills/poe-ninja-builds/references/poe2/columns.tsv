@@ -1,0 +1,64 @@
+group	label	slug	default
+(fixed)	Name	character	yes
+Character	Level	level	yes
+Character	Spirit	spirit	
+Character	Movement Speed	movementspeed	
+Character	Item Rarity	itemrarity	
+Character	Strength	str	
+Character	Dexterity	dex	
+Character	Intelligence	int	
+Character	Keystones	keystoneskill	yes
+Defensive	Life	life	yes
+Defensive	ES	energyshield	yes
+Defensive	EHP	ehp	yes
+Defensive	Mana	mana	
+Defensive	Runic Ward	ward	
+Defensive	Fire Resistance	fireres	
+Defensive	Cold Resistance	coldres	
+Defensive	Lightning Resistance	lightningres	
+Defensive	Chaos Resistance	chaosres	
+Defensive	Armour	armour	
+Defensive	Evasion	evasion	
+Defensive	Deflect Chance	deflect	
+Defensive	Block	block	
+Defensive	Physical Taken As	phystakenas	
+Defensive	Physical Max Hit	physicalmax	
+Defensive	Fire Max Hit	firemax	
+Defensive	Cold Max Hit	coldmax	
+Defensive	Lightning Max Hit	lightningmax	
+Defensive	Chaos Max Hit	chaosmax	
+Defensive	Lowest Max Hit	lowestmax	
+Recovery	Life Regen	liferegen	
+Recovery	ES Regen	energyshieldregen	
+Recovery	Mana Regen	manaregen	
+Recovery	ES Recharge	energyshieldrecharge	
+Recovery	Life Recharge	liferecharge	
+Recovery	Life Recoup	liferecoup	
+Recovery	Mana Recoup	manarecoup	
+Recovery	ES Recoup	energyshieldrecoup	
+Recovery	Life on Block	lifeonblock	
+Recovery	ES on Block	energyshieldonblock	
+Charges	Endurance Charges	echarges	
+Charges	Frenzy Charges	fcharges	
+Charges	Power Charges	pcharges	
+Items	# Unique Equipment	uequip	
+Items	# Mirrored Items	mequip	
+Items	# Mirrored Weapons	mweapons	
+Items	# Mirrored Armours	marmours	
+Skills	DPS	dps	yes
+Skills	Attack/Cast Rate	rate	
+Skills	Critical Hit Chance	critchance	
+Skills	Critical Damage Bonus	critmulti	
+Skills	Hit Chance	hitchance	
+Skills	Projectiles	projectiles	
+Skills	Forks	forks	
+Skills	Chains	chains	
+Skills	Splits	splits	
+Skills	Pierces	pierces	
+Skills	AoE Radius	aoeradius	
+Skills	Duration	duration	
+Skills	Physical Damage %	physical	
+Skills	Lightning Damage %	lightning	
+Skills	Cold Damage %	cold	
+Skills	Fire Damage %	fire	
+Skills	Chaos Damage %	chaos	

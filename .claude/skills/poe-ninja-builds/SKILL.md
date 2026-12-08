@@ -1,13 +1,13 @@
 ---
 name: poe-ninja-builds
-description: Analyse Path of Exile 1 build META and archetype trends on poe.ninja (https://poe.ninja/poe1/builds) — which ascendancies/skills/items/passives people actually play, and how those correlate. Use whenever the user asks what a class is playing, what a given skill's builds look like, how popular an archetype is, what gear/keystones a build tends to run, or how the meta shifted over a league. This is BUILD/META analysis, not price checking — for prices and item searches use poe-trade-query instead. Drives the site through its UI/URL; ships the full filter-parameter map so you can jump straight to a filtered view without clicking.
+description: Analyse Path of Exile build META and archetype trends on poe.ninja — POE1 (https://poe.ninja/poe1/builds) and POE2 (https://poe.ninja/poe2/builds; fewer filter groups and different parameter names, see the POE2 section) — which ascendancies/skills/items/passives people actually play, and how those correlate. Use whenever the user asks what a class is playing, what a given skill's builds look like, how popular an archetype is, what gear/keystones a build tends to run, or how the meta shifted over a league. This is BUILD/META analysis, not price checking — for prices and item searches use poe-trade-query instead. Drives the site through its UI/URL; ships the full filter-parameter map so you can jump straight to a filtered view without clicking.
 allowed-tools: Bash(playwright-cli:*) Bash(npx:*) Read Grep
 ---
 
-> ⛔ **POE1 ONLY**（`/poe1/builds`）｜聯盟基準：**Allflame**（3.29）｜最後實測：**2026-08-30**
-> POE2 在 `/poe2/builds`，**尚未實測**，本檔的參數名不得直接套過去。
+> **POE1**（`/poe1/builds`）｜聯盟基準：**Allflame**（3.29）｜最後實測：**2026-08-30**｜以下正文除「POE2」一節外都是 POE1
+> **POE2**（`/poe2/builds`）｜聯盟基準：**Forbidden Rites**（0.5.5）｜最後實測：**2026-12-08**｜操作方式與語法相同，但**篩選只有 8 組、參數名不同**，見文末「POE2」一節。本檔其餘部分的參數名不得直接套過去。
 
-# poe.ninja 流派取向分析（POE1）
+# poe.ninja 流派取向分析
 
 這個 skill 讓你回答「大家在玩什麼、怎麼玩」這類問題：某職業的主流技能是什麼、
 玩某個技能的人點哪些核心天賦、某件裝備的使用率、開聯盟第一週到第五週流派怎麼漂。
@@ -144,12 +144,40 @@ builds／profiles 端點是 internal、undocumented、**not available for third-
 
 ---
 
+## POE2
+
+2026-12-08 以 Forbidden Rites（0.5.5，124,083 人）實測。**心智模型、操作方式（組 URL、一律 `--headed`、用完自己關）、語法規則、負載分寸都和上面相同**，差別在頁面內容：
+
+```bash
+playwright-cli open --headed "https://poe.ninja/poe2/builds/forbiddenrites?class=Deadeye&items=Headhunter&columns=character,level,dps,ehp"
+```
+
+| | POE1 | POE2 |
+|---|---|---|
+| 路徑 | `/poe1/builds/{league}` | `/poe2/builds/{league}` |
+| 聯盟 slug | `allflame`、`allflamehc`… | `forbiddenrites`、`forbiddenriteshc`、`forbiddenritesssf`、`forbiddenriteshcssf`、`runesofaldur`…、`standard`、`streamers` |
+| 篩選面板 | 16 組 | **8 組** |
+| 全部寶石 | `allgems` | **`allskills`** |
+| 核心天賦 | `keypassives`（只有關鍵天賦） | `keypassives`（關鍵天賦＋昇華天賦，面板內下拉可切） |
+| 只有這邊有 | `masteries`、`tattoos`、`bandit`、`pantheon`… | **`spiritgems`**（精魂技能）、**`traits`**（主技能性質：Crit／No Crit、傷害類型、Triggered／Totem） |
+| `type` 深度榜 | 有 | 沒有 |
+| `timemachine` | `week-1`…`week-5` | `week-1`…`week-13`（隨聯盟長度） |
+
+兩邊同名的：`items`、`skills`、`anointed`、`weaponmode`、`class`，以及 `min-*`／`max-*`、`sort`、`columns`、`heatmap`、`timemachine`。
+
+- **參數總表**：[`references/poe2/filters.tsv`](references/poe2/filters.tsv)（8 組＋class）、[`references/poe2/columns.tsv`](references/poe2/columns.tsv)（62 個欄位，其中 18 個是 POE2 才有的，如 `spirit`、`deflect`、`critchance`）。
+- **差異細節與還沒驗證的部分**（角色頁、PoB 匯入碼）：[`knowledge/poe2.md`](knowledge/poe2.md)。
+- **讀數字時要小心的兩點**：`traits` 的 Crit 與 No Crit 加起來超過 100%（一個角色有多個主技能）；`class` 填基礎職業只會篩到沒昇華的角色。
+
+---
+
 ## 知識庫
 
 隨用隨長，**grep 完再讀**，別整包載入：[`knowledge/INDEX.md`](knowledge/INDEX.md)
 
 - [`knowledge/analysis.md`](knowledge/analysis.md) — 怎麼用條件百分比做取向分析、樣本數怎麼看、常見問句對應的篩選組合
 - [`knowledge/gotchas.md`](knowledge/gotchas.md) — 操作坑（Loading 空白快照、ref 失效靜默失敗、AND/OR 不對稱…）
+- [`knowledge/poe2.md`](knowledge/poe2.md) — POE2 與 POE1 的差異、複驗過的語法、尚未驗證的部分
 
 使用者教你新事實時：附到對應的 knowledge 檔、在 INDEX 加一行中英雙語關鍵字、更新檔頭日期。
 **任何量到的數字都要標日期與聯盟** —— 流派分佈每個聯盟重來一次。

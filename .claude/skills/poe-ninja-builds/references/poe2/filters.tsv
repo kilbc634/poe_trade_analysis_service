@@ -1,0 +1,10 @@
+category	param	multi_semantics	sample_value	notes
+Items	items	AND	Headhunter	獨特物與稀有部位混在一起（Rare Ring / Rare Jewel 也是選項）；面板內的部位下拉不寫入 URL
+Main Skills	skills	AND	Herald+of+Ice	主技能；一個角色通常有多個主技能，所以各技能百分比加總遠超過 100%
+Spirit Skills	spiritgems	AND	Virtuous+Barrier	POE2 才有：佔用精魂的常駐技能（捷、光環、常駐增益）
+Main Skill Traits	traits	AND	Crit	POE2 才有：主技能的性質，共 9 個值，分三組（暴擊：Crit / No Crit；傷害類型：Physical / Lightning / Cold / Fire / Chaos；施放方式：Triggered / Totem）
+Passives	keypassives	AND	Chaos+Inoculation	參數名與 POE1 相同，但 POE2 這一組同時包含關鍵天賦與昇華天賦（面板內可用下拉切 Ascendancy / Keystone）
+All Skills	allskills	AND	Magnified+Area+II	全部寶石含輔助；POE1 對應的參數叫 allgems，名稱不同
+Anointed Passives	anointed	AND	Paragon	項鍊上用液態情感灌注（Anoint／Instil）出來的核心天賦
+Weapon Configuration	weaponmode	AND	Wand+/+Sceptre	值含斜線，不必轉義
+(左欄職業列表)	class	OR	Deadeye	不在那 8 組篩選面板內；昇華與基礎職業共用同一參數，基礎職業名（如 Ranger）只會篩到尚未昇華的角色

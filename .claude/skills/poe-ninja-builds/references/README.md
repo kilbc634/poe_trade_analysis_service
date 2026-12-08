@@ -1,4 +1,4 @@
-> ⛔ **POE1 ONLY** — 這裡放 `/poe1/builds` 的 URL 參數對照。**不得放入 POE2 資料。**
+> ⛔ **POE1 ONLY** — 這一層放 `/poe1/builds` 的 URL 參數對照。**POE2 的表在 [`poe2/`](poe2/README.md) 子目錄，不要混進這一層**；兩邊的參數名不通用。
 
 # poe.ninja builds 參考表
 
