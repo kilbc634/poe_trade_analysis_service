@@ -1,10 +1,10 @@
 ---
 name: reddit-reader
-description: Get a logged-in Reddit browser session to read discussions (r/PathOfExile2, r/pathofexile and any other subreddit). Use whenever a task needs what players are actually saying — community reaction to a patch, where a build idea or a complaint started, whether a claim is widely shared or one person's guess. Reddit refuses WebFetch, curl, its own .json endpoints, RSS and every headless browser, and new API apps are no longer self-service, so do NOT try those. This skill's script only clears the gate — it opens a headed browser and injects the user's saved login state (the user logs in by hand when it has expired); after that you drive the session yourself with playwright-cli, with ready-made snippets for listing posts, searching and reading a thread's comments. Never solve Reddit's verification yourself. Read-only, human pace, a handful of threads per task. NOT a source of facts — Reddit is opinion and rumour; numbers and mechanics are confirmed with poe-wiki, poedb and poe-ninja-builds.
+description: Get a logged-in Reddit browser session to read discussions (r/PathOfExile2, r/pathofexile and any other subreddit). Use whenever a task needs what players are actually saying — community reaction to a patch, where a build idea or a complaint started, whether a claim is widely shared or one person's guess. Reddit refuses WebFetch, curl, its own .json endpoints, RSS and every headless browser, and new API apps are no longer self-service, so do NOT try those. This skill's script only clears the gate — it opens a headed browser and injects the user's saved login state (the user logs in by hand when it has expired); after that you drive the session yourself with playwright-cli, with ready-made snippets for listing posts, searching, reading a thread's comments and looking at an image posted in a thread. Never solve Reddit's verification yourself. Read-only, human pace, a handful of threads per task. NOT a source of facts — Reddit is opinion and rumour; numbers and mechanics are confirmed with poe-wiki, poedb and poe-ninja-builds.
 allowed-tools: Bash(python:*) Bash(py:*) Bash(playwright-cli:*) Read Grep
 ---
 
-> 最後實測：**2026-12-08**（r/PathOfExile2，POE2 1.0.0 patch notes 發布當天）
+> 最後實測：**2026-12-08**（r/PathOfExile2，POE2 1.0.0 patch notes 發布當天；macOS 與 Windows PowerShell 都跑過完整流程）
 > 這個 skill 的存取方式是使用者在 2026-12-08 知情後決定的，背景見文末「為什麼是這個做法」。
 
 # 讀 Reddit 的討論
@@ -49,6 +49,8 @@ python reddit.py close     # 存下更新過的登入狀態並關視窗
 
 範例一律寫 `python`。指令名稱依機器而定：使用者平常用的 Windows 桌機是 `python`，他的 Mac 只有 `python3`——哪個存在就用哪個。兩邊都在專案根目錄執行時，腳本路徑是 `.claude/skills/reddit-reader/reddit.py`。
 
+**`playwright-cli -s=reddit` 要在專案資料夾裡下。** playwright-cli 的工作階段依「工作區」分開：工作區是從目前位置往上找到的第一個含有 `.playwright` 資料夾的目錄，一路都找不到就落在同一個全域工作區。腳本固定從專案根目錄開視窗，所以你也要在專案根目錄（或它底下）下指令。換到別處（例如暫存資料夾）會得到「The browser 'reddit' is not open」——那是找錯工作區，不是視窗關了。
+
 `open` 會回三種結果之一：
 
 | 回報 | 意思 | 你要做的 |
@@ -57,6 +59,7 @@ python reddit.py close     # 存下更新過的登入狀態並關視窗
 | `NEED_LOGIN` | 視窗開了但沒登入（狀態檔不存在或已失效） | 請使用者在那個視窗裡登入 Reddit；他說好了就跑 `save` |
 | `BLOCKED` | 視窗裡是驗證畫面 | **停手。** 請使用者在視窗裡處理；他處理完跑 `save` |
 
+- **`save` 先看視窗目前這一頁**：已登入就直接存，不換頁；不是才回舊版首頁，並等最多 20 秒才下結論。剛手動登入完，舊版首頁看起來會先轉一次址才出現已登入的頁面，只看一眼會誤判成沒登入（2026-12-08 在 Windows 遇過兩次；要重新登入才能重現，所以原因是推測）。
 - **會在使用者的桌面上跳出一個瀏覽器視窗。** 開之前先跟他說一聲。
 - **一律用這支腳本開。** 不要自己 `playwright-cli open` 去連 Reddit——預設是無頭模式，必定被擋，而且會把使用者的登入憑證送進那個被擋的請求。
 - **驗證畫面是給人過的。** 不要點、不要解、不要想辦法繞。
@@ -75,6 +78,8 @@ playwright-cli -s=reddit snapshot
 python reddit.py run listing.js          # 對目前這一頁執行一個擷取片段，印出純文字
 ```
 
+這些指令在 bash 與 PowerShell 寫法相同。網址幾乎都帶 `&`，一律加引號。
+
 要怎麼導覽、讀什麼、怎麼擷取，由你依任務決定。下面是地圖和現成的工具，不是唯一的走法。
 
 ### 優先用舊版介面（old.reddit.com）
@@ -91,7 +96,7 @@ python reddit.py run listing.js          # 對目前這一頁執行一個擷取�
 
 ### 現成的擷取片段（`snippets/`）
 
-三個片段都是讀「**目前這一頁**」，回傳整理好的純文字。先 `goto`，再用 `reddit.py run` 執行：
+片段都是讀「**目前這一頁**」，回傳整理好的純文字。先 `goto`，再用 `reddit.py run` 執行：
 
 ```bash
 playwright-cli -s=reddit goto "https://old.reddit.com/comments/1yf2aen/?limit=200&sort=top"
@@ -102,14 +107,15 @@ python reddit.py run thread.js minScore=150 depth=1     # 帶篩選條件
 `run` 做的事很單純：對視窗目前這一頁執行一個片段檔，把它回傳的東西印成純文字。它不換頁、不替你決定讀什麼。
 
 - 只寫檔名時會到 `snippets/` 找；也可以給任何路徑，所以**你自己寫的片段一樣用它執行**（片段格式是 `async page => …`，回傳字串或物件）。
-- 後面的 `key=value` 會在執行前設成頁面上的 `window.__rr`，片段從那裡讀參數。
+- 後面的 `key=value` 會在執行前設成頁面上的 `window.__rr`，片段從那裡讀參數。每次執行都會重設，不寫就是預設值，上一次的參數不會留下來。
 - **為什麼不直接用管線**：`playwright-cli --raw run-code … | python reddit.py text` 在 bash 可以，但使用者的 Windows 桌機是 PowerShell，它的管線會用系統預設編碼重新處理文字，中文和表情符號可能變成亂碼。`run` 不經過管線，兩邊行為一致。
 
 | 片段 | 用在哪種頁面 | 輸出 |
 |---|---|---|
 | `listing.js` | 子版貼文頁 | 一則一行：id、分數、留言數、時間（UTC）、`[pinned]`、`[標籤]`、標題 |
 | `search.js` | 子版內搜尋頁 | 同上 |
-| `thread.js` | 討論串頁 | 貼文本文＋留言樹：`[分數]` 在前，縮排是回覆層級，`(OP)` 是發文者，`{…}` 是留言者的身分標籤 |
+| `thread.js` | 討論串頁 | 貼文本文＋留言樹：`[分數]` 在前，縮排是回覆層級，`(OP)` 是發文者，`{…}` 是留言者的身分標籤；圖片標成 `<image N>` |
+| `image.js` | 討論串頁（先跑過 `thread.js`） | 把一張圖存成 PNG，回報檔案位置。見下面「看圖片」 |
 
 `thread.js` 的篩選條件（接在 `run thread.js` 後面，如 `minScore=150 depth=1`）：
 
@@ -119,6 +125,26 @@ python reddit.py run thread.js minScore=150 depth=1     # 帶篩選條件
 | `depth` | 2 | 顯示到第幾層回覆；0 = 只看頂層 |
 | `top` | 0 | 只顯示前 N 則頂層留言；0 = 全部 |
 | `max` | 15000 | 輸出截在幾個字元；0 = 不截 |
+| `hidden` | 看 `minScore` | 分數還被隱藏的留言（印成 `[?]`）要不要列：1 = 列，0 = 不列。不給時，沒設門檻就列、`minScore` 大於 1 就不列 |
+
+**分數隱藏的留言**：剛留的言有一段時間不顯示分數，發文不到一天的熱門串裡很常見。分數不明就無法判斷過不過門檻，所以設了 `minScore` 時預設把它們連同底下的回覆略過，結尾會寫出略過幾則。想看就加 `hidden=1`。
+
+### 看圖片（`image.js`）
+
+留言和貼文裡的圖在文字輸出只是一個標記，而熱門串裡常有「一張截圖＋一句感想」的高分留言——不看圖就不知道它在講哪一條改動。
+
+```bash
+python reddit.py run thread.js minScore=150 depth=1     # 輸出裡的圖片標成 <image 1>、<image 2>…
+python reddit.py run image.js n=3                       # 把 <image 3> 存成 PNG
+python reddit.py run image.js                           # 不給 n：貼文本身的圖（標頭 # link: 是 redd.it 的圖片時）
+```
+
+- 存在專案根目錄的 `.playwright-cli/reddit-image-<N 或 post>.png`，用 Read 開來看。同號碼會覆蓋；那個資料夾已 gitignore、隨時可清。
+- **編號來自最近一次 `thread.js` 的輸出。** 換了篩選條件重跑，編號就會變，要看圖先對一下號碼。
+- 它另開一個空白分頁載圖、截下來就關掉，討論串那一頁不動，可以接著繼續 `run`。
+- **開一張圖算一次換頁**，一樣隔 6 秒。只開「不看就讀不懂」的那幾張，不要整串的圖都開。
+- 只接受 redd.it 的圖片網址。GIF 貼圖在文字裡標成 `<gif>`，沒有編號——那是表情反應，不用看。影片、圖集、站外連結它不處理。
+- 貼文清單（`listing.js`）上的圖片貼文只看得到標題；要看圖得進那則討論串再跑 `image.js`。
 
 - 片段在頁面被擋或沒登入時會直接回 `BLOCKED: …` 或 `NEED_LOGIN`，看到就停。
 - **輸出不含帳號名稱。** 分析觀點用不到，也不該把個別使用者的名字帶進報告。自己寫擷取時比照辦理。
@@ -136,6 +162,8 @@ python reddit.py run thread.js minScore=150 depth=1     # 帶篩選條件
 | 每一則留言 | `.commentarea .thing.comment`；本體在 `:scope > .entry`；內文 `.usertext-body .md`；分數 `.score.unvoted`（`title` 屬性是純數字，分數隱藏時沒有）；發文者本人 `a.author.submitter`；身分標籤 `.flair` |
 | 回覆層級 | 往上數祖先裡有幾個 `.comment` |
 | 沒展開的留言 | `.commentarea .morecomments` |
+| 內文裡的圖片 | 一個文字是 `<image>` 的連結，`href` 在 `preview.redd.it` 或 `i.redd.it`。**直接 `goto` 這個網址拿到的是 Reddit 的看圖頁面，不是圖**；要在頁面裡用 `<img>` 去載（`image.js` 的做法） |
+| 內文裡的 GIF 貼圖 | 一個沒有文字、裡面包著 `<img>` 的連結（`giphy.com`） |
 | 是否已登入 | `form.logout` 存在 |
 
 ### 怎麼讀才有效率
@@ -152,12 +180,12 @@ python reddit.py run thread.js minScore=150 depth=1     # 帶篩選條件
 接管之後腳本不再替你把關，以下每一條都要自己守。這是借使用者的帳號做自動化瀏覽；帳號被停權、這台電腦的 IP 被限制，代價都是他的。
 
 - **只讀不寫。** 不投票、不留言、不發文、不加入或訂閱、不傳訊息、不檢舉、不改任何設定。不要點任何會送出表單的按鈕。
-- **以人的節奏。** 每次換頁之間至少隔 6 秒（`sleep 6`）。一次任務讀幾則到十幾則討論串是正常瀏覽；不要寫迴圈掃整個子版、掃搜尋結果的每一頁、或逐一展開「載入更多」。
+- **以人的節奏。** 每次換頁之間至少隔 6 秒（bash `sleep 6`，PowerShell `Start-Sleep 6`）。一次任務讀幾則到十幾則討論串是正常瀏覽；不要寫迴圈掃整個子版、掃搜尋結果的每一頁、或逐一展開「載入更多」。
 - **不要無頭、不要偽裝。** 不另開無頭瀏覽器、不改 User-Agent、不用隱身外掛。
 - **遇到驗證或登入頁就停。** 不確定時跑 `python reddit.py status`。回 `BLOCKED` 或 `NEED_LOGIN` 就交給使用者，不要自己處理。
 - **不碰 `.json` 與任何內部端點**，即使登入後它們可能會回應。那是把網站當 API 用，和在瀏覽器裡讀頁面不是同一回事。
 - **不讀使用者的帳號資訊**：收件匣、通知、個人檔案、設定頁都不要進去。
-- **讀完就地整理成結論。** 不要把留言原文存成檔案或建資料庫。報告裡引用觀點時附討論串的連結，不要大段照貼。
+- **讀完就地整理成結論。** 不要把留言原文存成檔案或建資料庫。`image.js` 存的圖是看完就不要的暫存檔，不要搬到別處留著。報告裡引用觀點時附討論串的連結，不要大段照貼。
 - **用完就 `python reddit.py close`。**
 
 ---

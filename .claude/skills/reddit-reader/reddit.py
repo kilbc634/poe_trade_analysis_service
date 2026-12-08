@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))            # project root (holds .gitignore)
 STATE = os.path.join(ROOT, ".reddit_state.json")                         # gitignored; never print its contents
 STATUS = os.path.join(HERE, "snippets", "status.js")
-WORK = os.path.join(tempfile.gettempdir(), "reddit_reader_pw")           # playwright-cli drops snapshots in cwd
+WORK = os.path.join(tempfile.gettempdir(), "reddit_reader_pw")           # scratch files only (opts.js for `run`)
 HOME = "https://old.reddit.com/"
 # On Windows playwright-cli is a .cmd shim: it must be resolved to its full path to be launched without a
 # shell, and its arguments pass through cmd.exe - so never hand it JavaScript on the command line, only file paths.
@@ -34,8 +34,11 @@ PW = shutil.which("playwright-cli") or "playwright-cli"
 
 
 def pw(*args):
-    os.makedirs(WORK, exist_ok=True)
-    r = subprocess.run([PW, "-s=" + SESSION, *args], cwd=WORK, capture_output=True, encoding="utf-8", errors="replace")
+    # cwd decides which playwright-cli workspace the session belongs to: the nearest parent folder holding a
+    # `.playwright` directory, or one shared global workspace when there is none. A session opened in one workspace is
+    # invisible from another ("The browser 'reddit' is not open"), so run from the project root - the same place the
+    # agent types `playwright-cli -s=reddit …` - and never from a temp folder.
+    r = subprocess.run([PW, "-s=" + SESSION, *args], cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace")
     return (r.stdout or "") + (r.stderr or "")
 
 
@@ -62,6 +65,25 @@ def verdict(st):
     return "READY", "logged in. Drive the session with `playwright-cli -s=reddit …`; finish with `python reddit.py close`."
 
 
+def settle(wait):
+    """Verdict for the page the window is on, giving it up to `wait` seconds to become READY.
+
+    One look right after `goto` is not enough. Seen on Windows 2026-12-08, right after a manual login: `save` said
+    NEED_LOGIN twice, yet seconds later the window sat logged in on old.reddit.com/?screen_view_count=1&… - so the
+    home page apparently redirects once before the logged-in page appears (not reproduced since; it needs a fresh
+    login). The page also cannot be read at all while it is mid-navigation."""
+    deadline = time.time() + wait
+    while True:
+        try:
+            result = verdict(page_state())
+        except SystemExit:
+            result = None                                # mid-navigation; look again
+        if (result and result[0] == "READY") or time.time() >= deadline:
+            break
+        time.sleep(1.5)
+    return result or verdict(page_state())               # still unreadable: let page_state() report why
+
+
 def save_state():
     pw("state-save", STATE)
     try:
@@ -77,8 +99,7 @@ def cmd_open():
         if had_state:
             pw("state-load", STATE)
     pw("goto", HOME)
-    time.sleep(2.5)
-    code, msg = verdict(page_state())
+    code, msg = settle(15 if had_state else 5)
     if code == "READY":
         save_state()
     elif code == "NEED_LOGIN" and not had_state:
@@ -89,9 +110,13 @@ def cmd_open():
 def cmd_save():
     if not is_open():
         raise SystemExit("NOT_OPEN: nothing to save, the window is closed.")
-    pw("goto", HOME)
-    time.sleep(2.5)
-    code, msg = verdict(page_state())
+    try:
+        code, msg = settle(0)                           # already on a logged-in page: save without navigating
+    except SystemExit:
+        code = None                                     # unreadable right now; go to the home page and look there
+    if code != "READY":
+        pw("goto", HOME)
+        code, msg = settle(20)
     if code != "READY":
         raise SystemExit("%s: nothing was saved. %s" % (code, msg))
     save_state()
@@ -147,12 +172,13 @@ def cmd_run(args):
             opts[k] = json.loads(v)
         except ValueError:
             opts[k] = v
-    if opts:                                            # via a file, never the command line (see PW above)
-        os.makedirs(WORK, exist_ok=True)
-        tmp = os.path.join(WORK, "opts.js")
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write("async page => page.evaluate(o => { window.__rr = o; }, %s)\n" % json.dumps(opts))
-        pw("run-code", "--filename=" + tmp)
+    # Set on every run, also when there are no options: otherwise the previous run's options would still be on
+    # the page and apply again. Via a file, never the command line (see PW above).
+    os.makedirs(WORK, exist_ok=True)
+    tmp = os.path.join(WORK, "opts.js")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("async page => page.evaluate(o => { window.__rr = o; }, %s)\n" % json.dumps(opts))
+    pw("run-code", "--filename=" + tmp)
     show(pw("--raw", "run-code", "--filename=" + os.path.abspath(path)))
 
 
