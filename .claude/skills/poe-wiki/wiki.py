@@ -1,8 +1,12 @@
-"""Read the Path of Exile wiki (poewiki.net) through its MediaWiki API. Python 3.8+, stdlib only.
+"""Read the Path of Exile wikis through their MediaWiki API. Python 3.8+, stdlib only.
 
-The article pages (/wiki/...) sit behind bot protection and refuse automated clients; the API does not.
+  POE1  www.poewiki.net    (default)
+  POE2  www.poe2wiki.net   (add --game poe2 before the subcommand)
+
+The article pages (/wiki/...) sit behind bot protection that challenges browser-like clients; the API does not.
 This script only ever talks to the API, identifies itself honestly, and spaces its requests.
 
+  python wiki.py --game poe2 page "Twister" --section 4   POE2: a skill's version history
   python wiki.py search "Pearl of Tsoatha"            find page titles
   python wiki.py sections "Battlemage"                list a page's sections
   python wiki.py page "Battlemage"                    page as plain text (rendered, tables flattened)
@@ -14,11 +18,13 @@ This script only ever talks to the API, identifies itself honestly, and spaces i
   python wiki.py cargo --tables items --fields "items.name,items.drop_enabled" \
          --where 'items.class_id="Belt" AND items.rarity_id="unique"' --limit 50
 
-Add --json to any command for the raw API response.
+Add --json to any command for the raw API response. --game and --json go BEFORE the subcommand.
 """
 import argparse, html, io, json, os, re, sys, tempfile, time, urllib.parse, urllib.request
 
-API = "https://www.poewiki.net/w/api.php"
+HOSTS = {"poe1": "www.poewiki.net", "poe2": "www.poe2wiki.net"}
+HOST = HOSTS["poe1"]
+API = "https://%s/w/api.php" % HOST
 UA = "poe-wiki-skill/1.0 (MediaWiki API client; low volume)"
 MIN_GAP = 2.0  # seconds between requests, across processes
 STAMP = os.path.join(tempfile.gettempdir(), "poe_wiki_skill.stamp")
@@ -81,11 +87,36 @@ def _drop_hoverboxes(h):
     return "".join(out)
 
 
+_DIV = re.compile(r"<(/?)div\b")
+
+
+def _drop_navboxes(h):
+    """Remove the navigation boxes at the foot of a page (long lists of links to every sibling article)."""
+    out, i = [], 0
+    while True:
+        m = re.search(r'<div\b[^>]*\bclass="navbox"', h[i:])
+        if not m:
+            out.append(h[i:]); break
+        start = i + m.start()
+        out.append(h[i:start])
+        depth, k = 0, start
+        while True:
+            d = _DIV.search(h, k)
+            if not d:
+                k = len(h); break
+            depth += -1 if d.group(1) else 1
+            k = d.end()
+            if depth == 0:
+                k = h.find(">", k) + 1; break
+        i = k
+    return "".join(out)
+
+
 def to_text(h):
     """Rendered HTML -> readable plain text. Tables become one line per row, cells joined by ' | '."""
     if "&lt;" in h and "<" not in h:
         h = html.unescape(h)          # Cargo fields come back with their HTML escaped
-    h = _drop_hoverboxes(h.replace("&#95;", "_"))
+    h = _drop_navboxes(_drop_hoverboxes(h.replace("&#95;", "_")))
     h = re.sub(r"\[\[(?:File|Image):[^\]]*\]\]", "", h)
     h = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", h)
     h = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", h)
@@ -126,7 +157,7 @@ def cmd_page(a):
     if a.json: return d
     body = d["parse"]["wikitext" if a.wikitext else "text"]["*"]
     out = body if a.wikitext else to_text(body)
-    print("# %s\n# https://www.poewiki.net/wiki/%s\n" % (d["parse"]["title"], urllib.parse.quote(d["parse"]["title"].replace(" ", "_"))))
+    print("# %s\n# https://%s/wiki/%s\n" % (d["parse"]["title"], HOST, urllib.parse.quote(d["parse"]["title"].replace(" ", "_"))))
     if a.max and len(out) > a.max:
         out = out[:a.max] + "\n\n[truncated at %d of %d characters; use --section or --max 0]" % (a.max, len(out))
     print(out)
@@ -141,7 +172,8 @@ def cmd_item(a):
     if a.json: return d
     seen, found = set(), set()
     for row in d.get("cargoquery", []):
-        t = row["title"]; key = json.dumps(t, sort_keys=True)
+        t = row["title"]; t["name"] = html.unescape(t["name"])   # names come back escaped: Brutus&#039; Brain
+        key = json.dumps(t, sort_keys=True)
         if key in seen: continue
         seen.add(key); found.add(t["name"])
         dropping = t.get("drop enabled") == "1"; ingame = t.get("is in game") == "1"
@@ -156,7 +188,7 @@ def cmd_item(a):
         if n not in found:
             like = api(action="cargoquery", tables="items", fields="items.name", group_by="items.name", limit=8,
                        where='items.name LIKE "%%%s%%"' % n.replace('"', ""))
-            near = [r["title"]["name"] for r in like.get("cargoquery", [])]
+            near = [html.unescape(r["title"]["name"]) for r in like.get("cargoquery", [])]
             print("%s\n    no item with exactly this name%s" % (
                 n, ("; did you mean: " + "; ".join(near)) if near else " and nothing similar (support gems end in ' Support'; try `search`)"))
 
@@ -184,6 +216,7 @@ def main():
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true", help="print the raw API response")
+    ap.add_argument("--game", choices=sorted(HOSTS), default="poe1", help="which wiki to read (default: poe1)")
     sub = ap.add_subparsers(dest="cmd")
     s = sub.add_parser("search"); s.add_argument("query"); s.add_argument("--limit", type=int, default=8); s.set_defaults(fn=cmd_search)
     s = sub.add_parser("sections"); s.add_argument("title"); s.set_defaults(fn=cmd_sections)
@@ -196,6 +229,9 @@ def main():
     a = ap.parse_args()
     if not a.cmd:
         ap.print_help(); return
+    global HOST, API
+    HOST = HOSTS[a.game]
+    API = "https://%s/w/api.php" % HOST
     d = a.fn(a)
     if d is not None:
         print(json.dumps(d, ensure_ascii=False, indent=1))

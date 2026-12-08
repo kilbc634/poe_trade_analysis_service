@@ -1,13 +1,13 @@
 ---
 name: poe-wiki
-description: Read the Path of Exile wiki (poewiki.net) — the community's authoritative reference for game mechanics, item and gem details, and above all whether something still exists in the current league (drop-disabled / legacy / removed in which patch). Use whenever a task needs a mechanic confirmed ("does X stack with Y", "what exactly does this keyword do"), an item's or gem's source or availability checked, a list page read (tattoos, uniques, runegrafts…), or structured item data queried. The wiki's article pages refuse automated clients (bot protection), so do NOT WebFetch or open them in a browser — this skill reads the same content through the wiki's own API, which is open. NOT for prices (poe-trade-query), popularity/META (poe-ninja-builds) or damage maths (pob-operator); mod pools, tier ranges and spawn weights are read with the poedb-mods skill (poedb.tw is the authority for modifiers; for everything else poedb remains a normal second source to cross-check against).
+description: Read the Path of Exile wikis (poewiki.net for POE1, poe2wiki.net for POE2) — the community's authoritative reference for game mechanics, item and gem details, and above all whether something still exists in the current league (drop-disabled / legacy / removed in which patch). Use whenever a task needs a mechanic confirmed ("does X stack with Y", "what exactly does this keyword do"), an item's or gem's source or availability checked, a list page read (tattoos, uniques, runegrafts…), or structured item data queried. The wiki's article pages refuse automated clients (bot protection), so do NOT WebFetch or open them in a browser — this skill reads the same content through the wiki's own API, which is open. NOT for prices (poe-trade-query), popularity/META (poe-ninja-builds) or damage maths (pob-operator); mod pools, tier ranges and spawn weights are read with the poedb-mods skill (poedb.tw is the authority for modifiers; for everything else poedb remains a normal second source to cross-check against).
 allowed-tools: Bash(python:*) Bash(py:*) Read Grep
 ---
 
 > **POE1**（`www.poewiki.net`）｜最後實測：**2026-11-13**（遊戲版本 3.30 準備期）
-> POE2 的 wiki 在 `www.poe2wiki.net`，**尚未實測**，不要直接把本檔的網址與表格名套過去。
+> **POE2**（`www.poe2wiki.net`）｜最後實測：**2026-12-08**（1.0.0 patch notes 發布當天）｜所有指令加 `--game poe2`，與 POE1 的差異見文末「POE2」一節
 
-# 讀 Path of Exile Wiki（poewiki.net）
+# 讀 Path of Exile Wiki（poewiki.net／poe2wiki.net）
 
 poewiki 和 poedb 是玩家公認的兩個權威來源。機制怎麼運作、兩個效果會不會疊加、一件物品從哪裡來、**這一季還拿不拿得到**，wiki 通常寫得最清楚。
 
@@ -19,17 +19,19 @@ poewiki 和 poedb 是玩家公認的兩個權威來源。機制怎麼運作、�
 
 | 存取方式 | 結果 |
 |---|---|
-| WebFetch／curl 抓 `https://www.poewiki.net/wiki/<頁面>` | 被防機器人保護（Anubis）直接拒絕，回一頁「Access Denied」 |
-| playwright-cli 開同一個網址 | 一樣被拒絕（無頭瀏覽器的 User-Agent 帶 `HeadlessChrome`） |
-| `https://www.poewiki.net/w/api.php?...` | **正常**，一般請求即可，不需要任何偽裝 |
+| WebFetch，或帶瀏覽器 User-Agent 的 curl，抓 `/wiki/<頁面>` | 被防機器人保護（Anubis）攔下。**回的是 HTTP 200**，但內容是一頁約 7–8 KB 的驗證畫面，標題「Making sure you're not a bot!」，不是文章（2026-12-08 兩個 wiki 都實測如此） |
+| playwright-cli 開同一個網址 | 一樣被攔（無頭瀏覽器的 User-Agent 帶 `HeadlessChrome`；2026-11 於 POE1 實測） |
+| `/w/api.php?...` | **正常**，一般請求即可，不需要任何偽裝 |
+
+Anubis 只驗證「自稱是瀏覽器」的請求，所以會中招的正是 WebFetch 和習慣性加上 Chrome User-Agent 的 curl。
 
 所以：
 
-- **不要**去抓 `/wiki/...` 的網址，也不要重試。看到「Access Denied」「Anubis」「403」就是這回事。
+- **不要**去抓 `/wiki/...` 的網址，也不要重試。看到「Making sure you're not a bot!」「Access Denied」「Anubis」「403」就是這回事；狀態碼是 200 不代表拿到了文章，要看內容。
 - **不要**為了過關去改 User-Agent、換有視窗的瀏覽器或用隱身外掛。站方擋的是自動化瀏覽，API 才是它留給程式的入口。
 - 用量保持在「一個人查資料」的程度：一次任務查幾頁到十幾頁。腳本內建每次請求間隔 2 秒（跨行程），不要自己另外開迴圈大量抓。
 
-給使用者或報告引用來源時，仍然寫人看的網址 `https://www.poewiki.net/wiki/<頁面_名稱>`（`page` 指令的輸出開頭會印出來）。
+給使用者或報告引用來源時，仍然寫人看的網址 `https://www.poewiki.net/wiki/<頁面_名稱>`（POE2 是 `www.poe2wiki.net`；`page` 指令的輸出開頭會印出來）。
 
 ---
 
@@ -49,7 +51,14 @@ python wiki.py cargo --tables items --fields "items.name,items.removal_version" 
        --where 'items.class_id="Support Skill Gem" AND items.name LIKE "Awakened%" AND items.drop_enabled=1'
 ```
 
-任何指令加 `--json`（放在子指令**之前**）會印出 API 的原始回應。
+查 POE2 的 wiki 時加 `--game poe2`，其餘用法完全相同：
+
+```bash
+python wiki.py --game poe2 item "Headhunter" "Infernoclasp"
+python wiki.py --game poe2 page "Twister" --section 4
+```
+
+`--game` 與 `--json`（印出 API 的原始回應）都放在子指令**之前**。不加 `--game` 就是 POE1。
 
 `page` 預設把輸出截在 12,000 字元以免灌爆上下文；長頁面先 `sections` 再用 `--section` 讀需要的那一節，或 `--max 0` 取消截斷後導到檔案再搜尋。
 
@@ -131,10 +140,50 @@ python wiki.py page "Battlemage" --section 1
 
 ---
 
+## POE2（`--game poe2`）
+
+六個指令在 `www.poe2wiki.net` 上都實測可用，`items` 表上面列的欄位在 POE2 也都同名存在，`item` 指令不用改就能判斷絕版。以下是和 POE1 不一樣、或 POE2 特別好用的地方。
+
+### 查「改版前是什麼樣子」
+
+每個技能、輔助寶石、傳奇物品的頁面都有 `Version history` 一節，逐版列出數值怎麼改。要評估一次改版的影響時，這是最直接的依據：
+
+```bash
+python wiki.py --game poe2 sections "Twister"            # 找到 Version history 的編號
+python wiki.py --game poe2 page "Twister" --section 4
+# 0.3.0 | Twister: Now deals 80-232% Attack Damage at Gem levels 1-20 (previously 72–190%).
+```
+
+每一版的完整 patch notes 也有自己的頁面，標題是 `Version <版本號>`（如 `Version 1.0.0`、`Version 0.5.0`），章節和官方原文一致，可以用 `--section` 只讀一段。
+
+### 資料表
+
+- 版本號是 `0.1.0` … `0.5.5`、`1.0.0`；`versions` 表有每一版的 `release_date`。
+- POE2 只有 50 張表（POE1 有 109 張）。POE2 才有的：`liquid_emotions`、`augments`、`inherent_skills`、`atlas_maps`、`atlas_connections`。POE1 有而 POE2 沒有的包括 `tattoos`、`divination_cards`、`mastery_effects`、`crafting_bench_options`、`gem_levels`、`skill_quality`、`spawn_weights`，以及各聯盟機制專用的表。
+- `skill_gems.gem_tier` 是寶石階級；`passive_skills.is_keystone=1` 可列出關鍵天賦。
+- 表名與欄位名不要從 POE1 的經驗推，一律先 `fields <表名>`。
+
+### 改版當天的資料會落後
+
+2026-12-08（1.0.0 patch notes 發布當天）的實測：
+
+- **新增的東西已經建檔**：`item "Hand of Weeping Black"` 回 `released 1.0.0`。
+- **被移除的東西還沒更新**：1.0.0 寫明無法再取得的 `Brutus' Brain`、`Volatility`，當天仍顯示 `obtainable`。改版剛出的那幾天，「拿不拿得到」以官方 patch notes 為準。
+
+這是兩個來源性質不同造成的：wiki 靠人編輯，本來就更新得慢；編年史（poe2db.tw）大多是官方情報與遊戲解包資料的原始呈現，資訊一出來幾乎馬上就有。所以**新版本的內容查 poe2db，改版前的狀態與逐版變化查 wiki**，兩邊正好互補。
+- **頁面上的數值可能還是上一版**：對「查改版前」是好事，但引用前先看 `Version history` 最上面一列，確認頁面更新到哪一版。
+
+### 其他
+
+- wiki 是英文的。繁中的官方譯名查 poe2db.tw 的 `/tw/` 頁面。
+
+---
+
 ## 注意事項
 
 - **清單類頁面的內容是範本即時產生的。** `--wikitext` 只會看到 `{{Drop enabled base item table …}}` 這種範本呼叫，看不到物品；要用預設的渲染輸出。反過來，想知道一張清單是「依什麼條件」產生的，`--wikitext` 裡的 `where=` 就是答案，可以直接搬去 `cargo` 用。
 - **wiki 更新比遊戲慢。** 剛開季或剛出 patch notes 時，當季的新內容可能還沒寫進去；新東西以官方 patch notes 和 poedb 為準。`removal_version` 等於即將上線的版本號時，代表「這一版起絕版」。
 - **詞綴池、階級數值、製作權重**以 poedb.tw 為最高權威，wiki 不是最好的來源。查法見 `poedb-mods` skill（只有詞綴表要用瀏覽器讀；poedb 的其他頁面照常直接讀，並與 wiki 互相對照）。
 - 輸出已去掉 wiki 在每個連結後面夾帶的物品提示框；如果看到一段文字後面黏著一大串重複的物品說明，是那個提示框沒被濾掉，改用 `--json` 看原始內容。
-- 腳本對外只會連 `www.poewiki.net/w/api.php`，User-Agent 是固定的工具名稱，不帶任何使用者資訊。
+- 輸出也已去掉頁尾的導覽框（列出同類所有條目連結的那一大塊）。
+- 腳本對外只會連 `www.poewiki.net/w/api.php` 與 `www.poe2wiki.net/w/api.php`，User-Agent 是固定的工具名稱，不帶任何使用者資訊。
