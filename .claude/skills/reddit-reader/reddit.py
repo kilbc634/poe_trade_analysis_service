@@ -3,36 +3,39 @@
 This script is only the gate. It opens a headed browser (session name: reddit), injects the saved login
 state and tells you whether the window is usable. After READY you drive that session yourself:
 
-  playwright-cli -s=reddit goto "https://old.reddit.com/r/PathOfExile2/"
-  playwright-cli -s=reddit --raw run-code --filename=<this dir>/snippets/thread.js
+  playwright-cli -s=reddit goto "https://old.reddit.com/comments/1yfk8h5/?limit=500&sort=top"
+  python reddit.py run thread.js minScore=150 depth=1
 
   python reddit.py open      open the window, inject the saved login, report READY / NEED_LOGIN / BLOCKED
   python reddit.py save      after the user logged in (or cleared a verification) by hand: store the login state
   python reddit.py status    report the state of the page the window is on right now, without navigating
   python reddit.py close     store the refreshed login state and close the window
+  python reddit.py run FILE [key=value …]
+                             run a snippet (a `async page => …` file; bare names are looked up in snippets/) on the
+                             page the window is on and print what it returns as plain text. key=value pairs are
+                             handed to the page as window.__rr first (numbers stay numbers). No shell pipe involved,
+                             so it behaves the same in bash and PowerShell.
+  python reddit.py text      (filter, bash only) turn the JSON printed by `playwright-cli --raw …` on stdin into text
 
 Always headed: Reddit refuses headless browsers even when they carry a valid login.
 """
-import io, json, os, subprocess, sys, tempfile, time
+import io, json, os, shutil, subprocess, sys, tempfile, time
 
 SESSION = "reddit"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))            # project root (holds .gitignore)
 STATE = os.path.join(ROOT, ".reddit_state.json")                         # gitignored; never print its contents
+STATUS = os.path.join(HERE, "snippets", "status.js")
 WORK = os.path.join(tempfile.gettempdir(), "reddit_reader_pw")           # playwright-cli drops snapshots in cwd
 HOME = "https://old.reddit.com/"
-
-STATUS_JS = """() => ({
-  url: location.href,
-  wall: (document.body.innerText.slice(0, 600).match(/Prove your humanity|blocked by network security|Just a moment|whoa there, pardner/i) || [null])[0],
-  login: /^\\/login/.test(location.pathname),
-  loggedIn: !!document.querySelector('form.logout, #expand-user-drawer-button')
-})"""
+# On Windows playwright-cli is a .cmd shim: it must be resolved to its full path to be launched without a
+# shell, and its arguments pass through cmd.exe - so never hand it JavaScript on the command line, only file paths.
+PW = shutil.which("playwright-cli") or "playwright-cli"
 
 
 def pw(*args):
     os.makedirs(WORK, exist_ok=True)
-    r = subprocess.run(["playwright-cli", "-s=" + SESSION, *args], cwd=WORK, capture_output=True, text=True)
+    r = subprocess.run([PW, "-s=" + SESSION, *args], cwd=WORK, capture_output=True, encoding="utf-8", errors="replace")
     return (r.stdout or "") + (r.stderr or "")
 
 
@@ -41,7 +44,7 @@ def is_open():
 
 
 def page_state():
-    out = pw("--raw", "eval", STATUS_JS)
+    out = pw("--raw", "run-code", "--filename=" + STATUS)
     try:
         return json.loads(out[out.index("{"):out.rindex("}") + 1])
     except ValueError:
@@ -61,7 +64,10 @@ def verdict(st):
 
 def save_state():
     pw("state-save", STATE)
-    os.chmod(STATE, 0o600)
+    try:
+        os.chmod(STATE, 0o600)          # owner-only; has no real effect on Windows
+    except OSError:
+        pass
 
 
 def cmd_open():
@@ -111,9 +117,55 @@ def cmd_close():
     print("closed")
 
 
+def show(raw):
+    """Print what `playwright-cli --raw eval/run-code` returned (a JSON value, maybe after a notice) as plain text."""
+    for i, ch in enumerate(raw):                        # skip any banner printed before the JSON value
+        if ch in '"{[' and (i == 0 or raw[i - 1] == "\n"):
+            try:
+                v = json.loads(raw[i:])
+            except ValueError:
+                continue
+            print(v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=1))
+            return
+    sys.stdout.write(raw)                               # not JSON: pass it through unchanged
+
+
+def cmd_run(args):
+    if not args:
+        raise SystemExit("usage: python reddit.py run FILE [key=value …]")
+    path = args[0] if os.path.exists(args[0]) else os.path.join(HERE, "snippets", args[0])
+    if not os.path.exists(path):
+        raise SystemExit("no such snippet: %s (looked in the current directory and in snippets/)" % args[0])
+    if not is_open():
+        raise SystemExit("NOT_OPEN: the window is closed. Run `python reddit.py open`.")
+    opts = {}
+    for kv in args[1:]:
+        k, sep, v = kv.partition("=")
+        if not sep:
+            raise SystemExit("options are key=value, got: " + kv)
+        try:
+            opts[k] = json.loads(v)
+        except ValueError:
+            opts[k] = v
+    if opts:                                            # via a file, never the command line (see PW above)
+        os.makedirs(WORK, exist_ok=True)
+        tmp = os.path.join(WORK, "opts.js")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write("async page => page.evaluate(o => { window.__rr = o; }, %s)\n" % json.dumps(opts))
+        pw("run-code", "--filename=" + tmp)
+    show(pw("--raw", "run-code", "--filename=" + os.path.abspath(path)))
+
+
+def cmd_text():
+    """stdin: what `playwright-cli --raw eval/run-code` printed (a JSON value, maybe after a notice). stdout: plain text."""
+    show(sys.stdin.buffer.read().decode("utf-8", "replace"))
+
+
 def main():
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-    cmds = {"open": cmd_open, "save": cmd_save, "status": cmd_status, "close": cmd_close}
+    cmds = {"open": cmd_open, "save": cmd_save, "status": cmd_status, "close": cmd_close, "text": cmd_text}
+    if len(sys.argv) >= 2 and sys.argv[1] == "run":
+        cmd_run(sys.argv[2:]); return
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         print(__doc__); return
     cmds[sys.argv[1]]()

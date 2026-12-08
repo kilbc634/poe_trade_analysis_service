@@ -47,6 +47,8 @@ python reddit.py status    # 回報視窗目前這一頁的狀態，不換頁
 python reddit.py close     # 存下更新過的登入狀態並關視窗
 ```
 
+範例一律寫 `python`。指令名稱依機器而定：使用者平常用的 Windows 桌機是 `python`，他的 Mac 只有 `python3`——哪個存在就用哪個。兩邊都在專案根目錄執行時，腳本路徑是 `.claude/skills/reddit-reader/reddit.py`。
+
 `open` 會回三種結果之一：
 
 | 回報 | 意思 | 你要做的 |
@@ -69,8 +71,8 @@ python reddit.py close     # 存下更新過的登入狀態並關視窗
 ```bash
 playwright-cli -s=reddit goto "https://old.reddit.com/r/PathOfExile2/top/?t=week"
 playwright-cli -s=reddit --raw eval "() => document.title"
-playwright-cli -s=reddit --raw run-code --filename=.claude/skills/reddit-reader/snippets/thread.js
 playwright-cli -s=reddit snapshot
+python reddit.py run listing.js          # 對目前這一頁執行一個擷取片段，印出純文字
 ```
 
 要怎麼導覽、讀什麼、怎麼擷取，由你依任務決定。下面是地圖和現成的工具，不是唯一的走法。
@@ -89,15 +91,19 @@ playwright-cli -s=reddit snapshot
 
 ### 現成的擷取片段（`snippets/`）
 
-三個片段都是讀「**目前這一頁**」，回傳整理好的純文字。先 `goto`，再執行：
+三個片段都是讀「**目前這一頁**」，回傳整理好的純文字。先 `goto`，再用 `reddit.py run` 執行：
 
 ```bash
-S=.claude/skills/reddit-reader/snippets
 playwright-cli -s=reddit goto "https://old.reddit.com/comments/1yf2aen/?limit=200&sort=top"
-playwright-cli -s=reddit --raw run-code --filename=$S/thread.js 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin))"
+python reddit.py run thread.js
+python reddit.py run thread.js minScore=150 depth=1     # 帶篩選條件
 ```
 
-`--raw` 的輸出是一個 JSON 字串，後面那段 `python3 -c` 把它還原成多行文字。
+`run` 做的事很單純：對視窗目前這一頁執行一個片段檔，把它回傳的東西印成純文字。它不換頁、不替你決定讀什麼。
+
+- 只寫檔名時會到 `snippets/` 找；也可以給任何路徑，所以**你自己寫的片段一樣用它執行**（片段格式是 `async page => …`，回傳字串或物件）。
+- 後面的 `key=value` 會在執行前設成頁面上的 `window.__rr`，片段從那裡讀參數。
+- **為什麼不直接用管線**：`playwright-cli --raw run-code … | python reddit.py text` 在 bash 可以，但使用者的 Windows 桌機是 PowerShell，它的管線會用系統預設編碼重新處理文字，中文和表情符號可能變成亂碼。`run` 不經過管線，兩邊行為一致。
 
 | 片段 | 用在哪種頁面 | 輸出 |
 |---|---|---|
@@ -105,11 +111,7 @@ playwright-cli -s=reddit --raw run-code --filename=$S/thread.js 2>/dev/null | py
 | `search.js` | 子版內搜尋頁 | 同上 |
 | `thread.js` | 討論串頁 | 貼文本文＋留言樹：`[分數]` 在前，縮排是回覆層級，`(OP)` 是發文者，`{…}` 是留言者的身分標籤 |
 
-`thread.js` 的篩選條件在執行前設在頁面上（換頁後要重設）：
-
-```bash
-playwright-cli -s=reddit eval "() => { window.__rr = { minScore: 150, depth: 1 } }"
-```
+`thread.js` 的篩選條件（接在 `run thread.js` 後面，如 `minScore=150 depth=1`）：
 
 | 參數 | 預設 | 作用 |
 |---|--:|---|

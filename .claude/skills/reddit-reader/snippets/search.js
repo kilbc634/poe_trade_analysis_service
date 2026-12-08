@@ -1,6 +1,6 @@
 // 讀「目前這一頁」的搜尋結果（old.reddit.com 的子版內搜尋）。回傳純文字，一則一行。
 //   playwright-cli -s=reddit goto "https://old.reddit.com/r/PathOfExile2/search?q=Master+at+Arms&restrict_sr=on&sort=new&t=all"
-//   playwright-cli -s=reddit --raw run-code --filename=<本目錄>/search.js | python3 -c "import json,sys;print(json.load(sys.stdin))"
+//   python reddit.py run search.js
 async page => page.evaluate(() => {
   const wall = (document.body.innerText.slice(0, 600).match(/Prove your humanity|blocked by network security|Just a moment/i) || [null])[0];
   if (wall) return 'BLOCKED: ' + wall;

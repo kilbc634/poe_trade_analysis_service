@@ -1,6 +1,6 @@
 // 讀「目前這一頁」的貼文清單（old.reddit.com 的子版頁）。回傳純文字，一則一行。
 //   playwright-cli -s=reddit goto "https://old.reddit.com/r/PathOfExile2/top/?t=week&limit=25"
-//   playwright-cli -s=reddit --raw run-code --filename=<本目錄>/listing.js | python3 -c "import json,sys;print(json.load(sys.stdin))"
+//   python reddit.py run listing.js
 async page => page.evaluate(() => {
   const wall = (document.body.innerText.slice(0, 600).match(/Prove your humanity|blocked by network security|Just a moment/i) || [null])[0];
   if (wall) return 'BLOCKED: ' + wall;

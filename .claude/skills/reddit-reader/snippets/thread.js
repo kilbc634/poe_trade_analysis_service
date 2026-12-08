@@ -1,9 +1,9 @@
 // 讀「目前這一頁」的討論串（old.reddit.com 的 /comments/<id>/ 頁）。回傳純文字：貼文本文＋留言樹。
 //   playwright-cli -s=reddit goto "https://old.reddit.com/comments/1yfk8h5/?limit=500&sort=top"
-//   playwright-cli -s=reddit --raw run-code --filename=<本目錄>/thread.js | python3 -c "import json,sys;print(json.load(sys.stdin))"
+//   python reddit.py run thread.js
 //
-// 篩選條件可在執行前設在頁面上（不設就用預設值；換頁後要重設）：
-//   playwright-cli -s=reddit eval "() => { window.__rr = { minScore: 150, depth: 1, top: 0, max: 15000 } }"
+// 篩選條件接在後面（不給就用預設值），reddit.py 會在執行前把它們設成頁面上的 window.__rr：
+//   python reddit.py run thread.js minScore=150 depth=1
 //     minScore  低於這個分數的留言與它底下的回覆都不顯示（預設 1）
 //     depth     顯示到第幾層回覆，0 = 只看頂層（預設 2）
 //     top       只顯示前 N 則頂層留言，0 = 全部（預設 0）
