@@ -4,7 +4,7 @@
 //   python reddit.py run image.js                           不給 n：貼文本身的圖（標頭 # link: 是 redd.it 的圖片時）
 // 做法：另開一個空白分頁，用 <img> 載入圖片、以原始大小截下來、關掉分頁；討論串那一頁不動。
 // 存在專案根目錄的 .playwright-cli/reddit-image-<N|post>.png（已 gitignore，同號碼會覆蓋）。
-// 開一張圖算一次換頁，一樣要隔 6 秒；只開看了才讀得懂留言的那幾張。只接受 redd.it 的圖片網址。
+// 開一張圖算一次換頁（同一個指令裡連開好幾張時，中間隔 6 秒）；只開看了才讀得懂留言的那幾張。只接受 redd.it 的圖片網址。
 async page => {
   const r = await page.evaluate(() => {
     const n = (window.__rr || {}).n;
