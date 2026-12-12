@@ -1,23 +1,32 @@
 """Generate headless_boot.lua from PoB's official HeadlessWrapper.lua.
 
-The wrapper is fetched from GitHub at the tag matching the *installed* PoB
+The sources are fetched from GitHub at the tag matching the *installed* PoB
 version (read from its manifest.xml), so the boot file always lines up with the
 copy it will actually drive. Downloads are cached under cache/.
 
-Two host functions that HeadlessWrapper leaves as stubs get real bodies, and
-they are defined where the stubs were -- before dofile("Launch.lua") -- so they
-are in place when PoB loads timeless jewel data during OnInit. Patching them
-from the host afterwards is too late.
+  HeadlessWrapper.lua       the official headless entry point
+  _SimpleGraphic.def.lua    the stubs for everything the C++ host provides.
+                            Since PoB 2.68/2.69 the wrapper dofile()s this file
+                            instead of defining the stubs itself; it only exists
+                            in the repository, not in an installation, so it is
+                            inlined here. Older wrappers (stubs inline) need no
+                            second file.
+
+The result is one self-contained file. Three host functions that the stubs
+leave empty get real bodies, defined after the stubs and before
+dofile("Launch.lua") -- so they are in place when PoB loads timeless jewel data
+during OnInit. Patching them from the host afterwards is too late.
 
   NewFileSearch()  stub returns nil, so DataJewelFileLoader can never see the
                    .bin cache and always falls through to the compressed path.
   Inflate()        stub returns "", which the loader then writes over the .bin
                    cache -- silently destroying it. We refuse instead of
                    corrupting; pob.py pre-builds every cache with zlib.
+  Deflate()        same reasoning.
 
 Usage:
     python make_boot.py                 # fetch for the installed version
-    python make_boot.py path/to/HeadlessWrapper.lua   # use a local copy
+    python make_boot.py path/to/HeadlessWrapper.lua [path/to/_SimpleGraphic.def.lua]
 """
 import io
 import os
@@ -28,7 +37,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DST = os.path.join(HERE, "headless_boot.lua")
 CACHE = os.path.join(HERE, "cache")
 RAW = ("https://raw.githubusercontent.com/PathOfBuildingCommunity/"
-       "PathOfBuilding/v{version}/src/HeadlessWrapper.lua")
+       "PathOfBuilding/v{version}/src/{name}")
+WRAPPER = "HeadlessWrapper.lua"
+STUBS = "_SimpleGraphic.def.lua"
+
+LOAD_STUBS = 'dofile("%s")' % STUBS
+LAUNCH = 'dofile("Launch.lua")'
 
 NEW_FILE_SEARCH = '''function NewFileSearch(spec, findDirectories)
 	-- [headless] The stub returned nil, which makes DataJewelFileLoader treat
@@ -74,65 +88,67 @@ DEFLATE = '''function Deflate(data)
 	error("Deflate() is unavailable headless. Use pob.export_code().", 2)
 end'''
 
+OVERRIDES = ("-- [headless] real bodies for three host functions; these replace the stubs above\n"
+             + NEW_FILE_SEARCH + "\n\n" + INFLATE + "\n\n" + DEFLATE + "\n\n")
 
-def fetch_wrapper(version):
-    """Return HeadlessWrapper.lua for `version`, downloading it once."""
+
+def fetch(version, name):
+    """Return the named source file for `version`, downloading it once."""
     if not os.path.isdir(CACHE):
         os.makedirs(CACHE)
-    cached = os.path.join(CACHE, "HeadlessWrapper.v%s.lua" % version)
+    stem, ext = os.path.splitext(name)
+    cached = os.path.join(CACHE, "%s.v%s%s" % (stem, version, ext))
     if os.path.exists(cached):
         print("using cached %s" % os.path.basename(cached))
         return io.open(cached, encoding="utf-8").read()
 
-    url = RAW.format(version=version)
+    url = RAW.format(version=version, name=name)
     print("fetching %s" % url)
     try:
         with urllib.request.urlopen(url, timeout=60) as r:
             text = r.read().decode("utf-8")
     except Exception as exc:
         raise SystemExit(
-            "could not fetch the wrapper for PoB v%s (%s).\n"
-            "Pass a local HeadlessWrapper.lua path instead." % (version, exc))
+            "could not fetch %s for PoB v%s (%s).\n"
+            "Pass local copies instead: make_boot.py %s %s" % (name, version, exc, WRAPPER, STUBS))
     io.open(cached, "w", encoding="utf-8", newline="\n").write(text)
     return text
 
 
-def replace_block(text, start_marker, end_marker, replacement, label):
-    i = text.find(start_marker)
-    if i < 0:
-        raise SystemExit("anchor not found: %s" % label)
-    j = text.find(end_marker, i)
-    if j < 0:
-        raise SystemExit("end anchor not found: %s" % label)
-    return text[:i] + replacement + text[j + len(end_marker):]
-
-
 def main():
-    if len(sys.argv) > 1:
-        src = io.open(sys.argv[1], encoding="utf-8").read()
-        print("using local %s" % sys.argv[1])
-    else:
+    args = sys.argv[1:]
+    stubs = None
+    if 1 <= len(args) <= 2:
+        src = io.open(args[0], encoding="utf-8").read()
+        print("using local %s" % args[0])
+        if len(args) == 2:
+            stubs = io.open(args[1], encoding="utf-8").read()
+            print("using local %s" % args[1])
+    elif not args:
         # imported here so a local-file run needs no PoB installation
         from pob import install_version
         version = install_version()
         if not version:
             raise SystemExit("could not read the installed PoB version")
         print("installed PoB version: %s" % version)
-        src = fetch_wrapper(version)
+        src = fetch(version, WRAPPER)
+        if LOAD_STUBS in src:
+            stubs = fetch(version, STUBS)
+    else:
+        raise SystemExit("usage: make_boot.py [%s [%s]]" % (WRAPPER, STUBS))
 
-    src = replace_block(src, "function NewFileSearch()", "end",
-                        NEW_FILE_SEARCH, "NewFileSearch")
-    src = replace_block(src, "function Deflate(data)", 'return ""\nend',
-                        DEFLATE, "Deflate")
-    src = replace_block(src, "function Inflate(data)", 'return ""\nend',
-                        INFLATE, "Inflate")
-
-    if 'dofile("Launch.lua")' not in src:
-        raise SystemExit('expected dofile("Launch.lua") in the wrapper')
-    for needle in ("[headless] The stub returned nil",
-                   "Inflate() is unavailable", "Deflate() is unavailable"):
-        if needle not in src:
-            raise SystemExit("patch did not apply: %s" % needle)
+    if LAUNCH not in src:
+        raise SystemExit("expected %s in the wrapper -- its layout changed, read it and adapt" % LAUNCH)
+    if LOAD_STUBS in src:
+        if not stubs:
+            raise SystemExit("this wrapper loads %s; pass that file as the second argument" % STUBS)
+        # its own block, so the file's locals do not leak into the wrapper
+        src = src.replace(LOAD_STUBS, "-- [headless] %s, inlined\ndo\n%s\nend\n" % (STUBS, stubs), 1)
+    elif "function Inflate" not in src:
+        raise SystemExit("the wrapper neither loads %s nor defines the host stubs itself -- "
+                         "its layout changed, read it and adapt" % STUBS)
+    # after the stubs, before PoB starts: later definitions replace the stubs
+    src = src.replace(LAUNCH, OVERRIDES + LAUNCH, 1)
 
     header = ("-- GENERATED by make_boot.py from PoB's HeadlessWrapper.lua.\n"
               "-- Do not edit by hand; re-run make_boot.py after a PoB update.\n")

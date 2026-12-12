@@ -100,19 +100,30 @@ cd "<選定路徑>/pob-headless" && python make_boot.py
 ```
 
 它會：讀安裝目錄 `manifest.xml` 拿版本號 → 從 GitHub 抓對應 tag 的官方
-`HeadlessWrapper.lua`（快取到 `cache/`）→ 套上兩處修補 → 產生 `headless_boot.lua`。
+`HeadlessWrapper.lua` 與 `_SimpleGraphic.def.lua`（快取到 `cache/`）→ 把後者內嵌進前者、
+補上三個 host 函式（`NewFileSearch`／`Inflate`／`Deflate`）→ 產生單一檔案 `headless_boot.lua`。
 
-預期輸出：
+預期輸出（實測 2026-12-12，PoB v2.69.0）：
 
 ```
-installed PoB version: 2.67.2
-fetching https://raw.githubusercontent.com/.../v2.67.2/src/HeadlessWrapper.lua
-wrote .../headless_boot.lua (262 lines)
+installed PoB version: 2.69.0
+fetching https://raw.githubusercontent.com/.../v2.69.0/src/HeadlessWrapper.lua
+fetching https://raw.githubusercontent.com/.../v2.69.0/src/_SimpleGraphic.def.lua
+wrote .../headless_boot.lua (645 lines)
 ```
+
+> **為什麼是兩個檔**：2.67.2 之前 host 的空殼函式直接寫在 `HeadlessWrapper.lua` 裡；之後上游把它們搬到
+> `_SimpleGraphic.def.lua`，由 wrapper 用 `dofile` 載入，而這個檔只在 repo 裡、安裝目錄沒有。
+> `make_boot.py` 兩種結構都認得（舊結構只抓一個檔、產出約 275 行）。
 
 **抓不到檔案時**（沒網路、或該版本沒有對應 tag）：請使用者從
-<https://github.com/PathOfBuildingCommunity/PathOfBuilding> 下載
-`src/HeadlessWrapper.lua`，然後 `python make_boot.py 路徑/HeadlessWrapper.lua`。
+<https://github.com/PathOfBuildingCommunity/PathOfBuilding> 下載 `src/` 底下那兩個檔，然後
+`python make_boot.py 路徑/HeadlessWrapper.lua 路徑/_SimpleGraphic.def.lua`。
+
+**報 `its layout changed, read it and adapt`**，或 `could not read the installed PoB version`：
+上游又改了結構（這種事發生過：2.69.0 同時改了 wrapper 的結構與 `manifest.xml` 的屬性順序，舊版 `make_boot.py` 兩處都失敗）。
+打開 `cache/` 裡剛抓的檔與安裝目錄的 `manifest.xml` 看現在長怎樣，改 skill 裡的 `template/`（正本），再複製到入口重跑。
+**在修好之前不要刪掉既有入口的 `headless_boot.lua`**——舊的開機檔通常還能用。
 
 ---
 
@@ -197,6 +208,6 @@ pob-headless 入口在 `<實際路徑>`。
 
 **PoB 自己跳更新就好，headless 不用動。**
 
-唯一例外：PoB 改了 `HeadlessWrapper.lua` 本身（很少見，通常表現為開機時
+唯一例外：PoB 改了 `HeadlessWrapper.lua` 或 `_SimpleGraphic.def.lua`（很少見，通常表現為開機時
 `attempt to call a nil value` 或找不到某個 host function）——重跑
 `python make_boot.py` 即可。PoB 大版本更新後順手重跑一次也不吃虧。

@@ -5,7 +5,8 @@ allowed-tools: Bash(python:*) Bash(py:*) Read Grep Glob Write Edit AskUserQuesti
 ---
 
 > POE1 only（PoB Community）｜最後實測：**2026-09-05**，PoB **v2.67.2**
-> PoB 有 PoE2 版本（`Path of Building Community (PoE2)`），**尚未實測**，本檔不得直接套用。
+> PoE2 版的 PoB（`Path of Building Community (PoE2)`）由另一個 skill `pob2-operator` 負責，入口資料夾是 `pob2-headless`。
+> **兩邊完全獨立**（程式、入口、slot 清單、文件各自一份），本檔的內容不得套用到 PoE2。
 
 # 操作 Path of Building
 
@@ -78,8 +79,10 @@ Path of Building.exe  →  SimpleGraphic.dll  →  Launch.lua  →  Modules/*.lu
 
 ### headless 是官方提供的另一個入口
 
-PoB repo 裡有 `src/HeadlessWrapper.lua`（227 行），把 `SimpleGraphic.dll` 換成 Lua 空殼，
+PoB repo 裡有 `src/HeadlessWrapper.lua`，把 `SimpleGraphic.dll` 換成 Lua 空殼，
 然後照樣 `dofile("Launch.lua")`。官方自己的 CI 就用它跑整套 `spec/` 測試。
+（2.67.2 之後空殼搬到另一個檔 `src/_SimpleGraphic.def.lua`，由 wrapper 載入；兩個檔都只在 repo 裡，
+`make_boot.py` 會一起抓並合成一個開機檔。）
 
 **這個 skill 的做法**：把（修補過的）wrapper 放在 `pob-headless/`，用 Python ctypes
 掛載 PoB 安裝目錄的 `lua51.dll`（LuaJIT 2.1）當直譯器，工作目錄設在安裝目錄，

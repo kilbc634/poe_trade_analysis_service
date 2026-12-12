@@ -13,7 +13,7 @@ pob.py              Python host：掛載 PoB 的 LuaJIT，載入 build，讀數�
 slot.py             常駐引擎（slot）：開一次、之後每個指令 0.2 秒
 make_boot.py        產生 headless_boot.lua
 headless_boot.lua   開機入口（產生物，不要手改）
-cache/              下載的官方 HeadlessWrapper.lua，依版本存放
+cache/              下載的官方 HeadlessWrapper.lua 與 _SimpleGraphic.def.lua，依版本存放
 output/             分析產出的暫存區（可隨時清空）
 .pob-operator/      slot 的狀態、引擎 log、休眠時存下的分享碼快照
 ```
@@ -61,7 +61,7 @@ p.recalc()                   # 改完任何東西都要重算
 
 **PoB 自己跳更新就好，這裡不用動。**
 
-唯一例外：PoB 改了 `HeadlessWrapper.lua` 本身（很少見，通常表現為開機時
+唯一例外：PoB 改了 `HeadlessWrapper.lua` 或 `_SimpleGraphic.def.lua`（很少見，通常表現為開機時
 `attempt to call a nil value`）——重跑 `python make_boot.py`。PoB 大版本更新後
 順手重跑一次也不吃虧。
 

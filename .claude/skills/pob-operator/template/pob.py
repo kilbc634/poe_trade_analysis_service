@@ -104,7 +104,8 @@ def install_version(install=INSTALL):
         text = open(os.path.join(install, "manifest.xml"), encoding="utf-8").read()
     except OSError:
         return None
-    m = re.search(r'<Version number="([^"]+)"', text)
+    # the attribute order inside <Version .../> is not stable between releases
+    m = re.search(r'<Version\b[^>]*\bnumber="([^"]+)"', text)
     return m.group(1) if m else None
 
 
