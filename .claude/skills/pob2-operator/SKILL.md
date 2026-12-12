@@ -197,7 +197,8 @@ p = Slot("<slot 名字>")          # 連到已經開著的 slot；p.eval / p.loa
 `output/` 可以隨時清空，裡面沒有運作所需的東西。
 
 **你自己寫的腳本（Python 或 Lua）一律是一次性產出，放 `output/`，不要放進 skill。**
-skill 的 `scripts/` 只收**使用者指定要長期維護**的常用功能（目前只有 `dashboard.lua` 儀表板）；
+skill 的 `scripts/` 只收**使用者指定要長期維護**的常用功能
+（目前是 `dashboard.lua` 儀表板、`sync_character.py` 同步遊戲內角色）；
 哪些值得留由使用者決定，不由你判斷。覺得某支腳本反覆用得到，可以向使用者提議，由他決定要不要收進來。
 
 **任何文件都不得引用 `output/` 裡的檔案**（所有 skill 的 `SKILL.md`、`references/`、`knowledge/`、記憶與 `CLAUDE.md`）。
@@ -218,16 +219,16 @@ skill 的 `scripts/` 只收**使用者指定要長期維護**的常用功能（�
 **改完一定要 `recalc()`**，否則 `mainOutput` 還是舊的。改寶石還要先
 `build.skillsTab:ProcessSocketGroup(sg)`。
 
-**`mainOutput` 在 build 載入前是 `nil`**，`load_build*()` 已經內建 recalc，
-但 `newBuild()` 之後要自己叫一次。
+**剛開機的 slot 不是空的**：PoB (PoE2) 開機後就停在一份空白的 `Unnamed build`（1 等、沒有裝備），
+`build.calcsTab.mainOutput` 讀得到值。讀到 Life 65 這種數字，先確認 build 真的載進去了（`slot.py list` 的 BUILD 欄）。
+
+**存檔檔名只能用英數。** PoB 的 build 清單顯示不了中文檔名；要寫進使用者 `Builds\` 資料夾的檔一律取英文名。
 
 **載入舊版天賦樹的 build 時，引擎 log 會有十幾行 `missing node <id>`**（實測：0.5 版樹的存檔）。
 計算照常完成；GUI 開同一份檔是否也有同樣的訊息**沒有對照過**，數字要當真之前請使用者在 GUI 對一次。
 
 **尚未實測的部分**（碰到時自己驗證，驗完寫回文件）：
 
-- **把遊戲內角色同步進 PoB**。PoE2 版的匯入頁只有一個 realm（`poe2`），走 `api.pathofexile.com` 的登入匯入，
-  登入資料在 `Documents\Path of Building (PoE2)\Settings.xml`；這個 skill 目前**沒有**同步腳本。
 - 召喚物、圖騰、持續傷害類的 build；永恆珠寶；多個 item set／skill set／config set 的切換。
 
 **沒有官方 API 文件，`api.md` 也只收了實際用過的東西**——`mainOutput` 有九百多個欄位，收錄的遠不到零頭。
@@ -250,4 +251,6 @@ grep -rn "Spirit" "$APPDATA/Path of Building Community (PoE2)/Modules/CalcPerfor
 - API 速查 → [`references/api.md`](references/api.md)
 - **儀表板：整頁看 Calcs 與 Configuration、偵測改動前後的變化、請 subagent 檢查** → [`references/dashboard.md`](references/dashboard.md)
 - **自己挖沒記載的用法** → [`references/exploring.md`](references/exploring.md)
+- **把遊戲內的角色同步進 PoB**：用 `scripts/sync_character.py`（走 slot；只有登入匯入一種做法），
+  **同步完的數字不能直接信，要照文件檢查**（舊天賦樹的角色會掉點）→ [`references/character-sync.md`](references/character-sync.md)
 - poe.ninja 的 PoE2 角色與 META → `poe-ninja-builds` skill
