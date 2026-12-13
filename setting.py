@@ -34,10 +34,10 @@ QUERY_IDS = list(dict.fromkeys(
 ))
 
 # 交易站 realm：'poe1' 或 'poe2'
-REALM = os.getenv('REALM', 'poe1')
-# 聯盟名稱，必須與 REALM 成對修改（POE1 例：Covens；POE2 例：Runes of Aldur）
+REALM = os.getenv('REALM', 'poe2')
+# 聯盟名稱，必須與 REALM 成對修改（POE1 例：Covens；POE2 例：Conquerors of Wraeclast）
 # 只改 REALM 忘了改 LEAGUE 會拿另一款遊戲的聯盟名去打端點，通常回空結果而非報錯
-LEAGUE = os.getenv('LEAGUE', 'Covens')
+LEAGUE = os.getenv('LEAGUE', 'Conquerors of Wraeclast')
 
 # === Live Search 搶單（script/scavenger.py ↔ worker/scavenger_cloud.py）===
 # 本地連去雲端的位址。連線會夾帶 POESESSID，所以必須是 wss://
