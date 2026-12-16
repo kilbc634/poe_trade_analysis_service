@@ -268,6 +268,19 @@ spec:AddUndoState(); recalc()
   （實測：配上去 140 → 143 點，退掉後是 142）。要完整還原，用下面的假設計算器、或事先 `export` 一份再 `load` 回來。
 - 節點欄位：`node.dn`（名稱）、`node.type`（`Normal`／`Notable`／`Keystone`／`Socket`…）、`node.alloc`、`node.ascendancyName`。
 
+### 多選一節點、屬性點、換昇華（2026-12-16 實測，Duelist：Master at Arms ↔ Knight）
+
+- **多選一節點**（`node.isMultipleChoiceVariant`，例如 Knight 的 Bannerlord、Lead the Crusade；Master at Arms 的 Formative Years）：
+  選項在 `spec.tree.nodes[id].options`（每項有 `effectId`、`dn`、`sd`），選定用 `spec:SwitchVariantNode(id, effectId)`；
+  存檔裡是 `<VariantOverride effectId=… nodeId=…/>`。
+  **匯入碼沒有這一行時，PoB 會把所有選項的效果全部算進去**（實測 poe.ninja 的匯入碼：五面旗全給、兩種 Crusade 都生效），
+  載入別人的 build 後先看 `spec.nodes[id].sd` 是不是只有一個選項。
+- **屬性點**（`node.isAttribute`，選項 1 力量／2 敏捷／3 智慧）：`spec:SwitchAttributeNode(id, idx)` 之後
+  **還要 `spec:ReplaceNode(spec.nodes[id], spec.hashOverrides[id])`**，否則數值不變（ImportTab 也是這樣做）。
+- **換昇華**：`spec:SelectAscendClass(ascendClassId)`（id 看存檔 `<Spec ascendClassId=…>`），再 `AllocNode` 新昇華的點。
+  **舊昇華的「武器專精」節點（Weapon Mastery，掛在武器組上）不會被退掉**，要自己 `DeallocNode`；
+  武器組 3 的點也要自己退。武器組點數上限是 `24 + PassivePointsToWeaponSetPoints`，超過時側邊欄會警告。
+
 ---
 
 ## 內建的假設計算器：不改 build 就算出「如果…會怎樣」
@@ -281,6 +294,9 @@ return string.format("DPS %s -> %s | Life %s -> %s", tostring(base.TotalDPS), to
 
 `base` 是目前的輸出、`res` 是加上那些節點後的輸出，build 本身不變。要比較一批天賦點時用這個，不要真的配了再退。
 （路徑上的點會不會一起算進去**沒有驗證過**；要算「連路徑一起點」的效果，把 `node.path` 裡的點都放進 `addNodes`。）
+
+拿掉已配置的點也行：`calcFunc({ removeNodes = { [node] = true } })`（實測逐一拿掉昇華點量各自的貢獻）。
+注意它**不會**重算能力值需求的折扣：拿掉「武器能力需求降低」的點後 `ReqStr` 不變，要真的退點才看得到。
 
 ---
 
