@@ -56,9 +56,19 @@ GET /api/lookup/poe2/builds/dictionary/{sha1}
 - `overview` 參數是**帶連字號**的聯盟名（`forbidden-rites`），和網址上的 slug（`forbiddenrites`）不一樣——這是站方前端自己轉的，組 URL 時用不到，只是看網路請求時別誤會。
 - 2026-12-08 用 `--headed` 開啟直接載入，沒有出現 Cloudflare 驗證畫面。不經瀏覽器直接抓同一個頁面是 HTTP 403。
 
+## 6b. 角色頁與 PoB 匯入碼（2026-12-16，Conquerors of Wraeclast）
+
+- 角色頁兩種網址都能用：`/poe2/profile/{account}-{disc}/{league}/character/{name}`（使用者常貼這種）與 `/poe2/builds/{league}/character/{account}-{disc}/{name}`。
+  `innerText` 有數值面板、昇華與關鍵天賦、技能與輔助寶石；PoB 匯入碼照 `gotchas.md` §12 的寫法從 `input`／`textarea` 的 `value` 拿得到。
+- **`?timemachine=day-N` 是「聯盟第 N 天」的快照，不是 N 天前**（選單是 Day 4、Day 3…Day 1、Hour 18…）。
+  影片附的角色連結常帶這個參數，正好對應錄影當時的配置；同一個角色的最新版可能早就換昇華、換技能。
+- **時光機快照的 PoB 匯入碼不完整**（實測 Day 2）：沒有武器、少了好幾組技能（頁面上列著的剔骨、無畏突刺、詛咒都不在碼裡），
+  不能直接拿來算傷害。最新版（不帶 timemachine）的匯入碼是完整的。
+- 匯入碼裡的多選一昇華節點不一定帶選項，載入 PoB 後要檢查（見 `pob2-operator` 的 `api.md`「多選一節點」）。
+
 ## 7. 還沒在 POE2 驗證的部分
 
-- **角色頁**：只確認了連結格式。PoB 匯入碼、裝備文字讀不讀得到（`gotchas.md` §12 是 POE1 的結論）都沒測。
+- **角色頁的裝備詞綴文字**：懸浮提示讀不讀得到沒測（匯入碼已可用，見上一節）。
 - **面板 12 名以外的尾巴**：POE1 是用面板內的搜尋框找，POE2 沒測。
 - **`name` 角色名搜尋**、**`sort-asc`**：沒測，推測與 POE1 相同。
 
