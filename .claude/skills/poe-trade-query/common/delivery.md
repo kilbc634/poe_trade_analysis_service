@@ -16,6 +16,7 @@ Write `search_results_<YYYYMMDDHHmm>.md` in the **project root** (timestamp = ge
    - **驗證在架** — when each listing was last verified live (stale timestamps = warn)
    then the **Table** with columns: 部位 | 名稱 | 關鍵屬性 | 價格 | 購買連結 | 備註
 3. **通用注意事項** footer: near-limit stats, quality/catalyst assumptions, what to do if an item sells out.
+   Also tell the user how to get the purchase checked: put the bought items in a public stash tab at an absurd price, then say so, and you search by their account to verify what was bought and how far the crafting got. Method: [`purchase-verification.md`](purchase-verification.md).
 
 Table rules:
 - 購買連結 = markdown hyperlink (`[打開](url)`) to a **seller-account-filtered** search (build with `trade_filters.account`), so no seller column is needed. **The account name must carry its `#1234` discriminator** — dropping it returns 0 results silently, not an error. Copy `listing.account.name` from the fetch response verbatim; the exact value shape and the results-page URL format are per-realm — see the realm's QUERY.md.
