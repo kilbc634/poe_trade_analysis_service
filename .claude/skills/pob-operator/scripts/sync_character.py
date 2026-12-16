@@ -15,8 +15,11 @@ PoB's ImportTab functions -- the same code the Import tab's buttons run.
 It only syncs. It does not touch the main-skill choice, Config values or any item text;
 the report prints what changed so you can decide (see "匯入後要檢查的事" in the doc).
 
-The stored access token is used for one read-only request. It is never printed, never
-written anywhere, and never refreshed (a refresh would log the user's PoB out).
+The stored access token is used for one read-only request and is never printed.
+When it has expired, the script renews it the way PoB does (oauth/token, grant_type=refresh_token)
+-- but ONLY while PoB is not running -- and writes the new tokens back into PoB's own
+Settings.xml, the one place they may be written. A running PoB keeps its tokens in memory and
+writes them back on exit, which would undo the renewal; see references/character-sync.md.
 """
 import argparse
 import datetime
@@ -24,6 +27,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -48,6 +52,62 @@ def find_entry(explicit):
     sys.exit("cannot find slot.py: run this from the pob-headless folder, or pass --entry / set POB_HEADLESS")
 
 
+TOKEN_URL = "https://www.pathofexile.com/oauth/token"   # same endpoint and client id as PoB's PoEAPI.lua
+
+
+def pob_running(install):
+    """True / False, or None when it cannot be told (then do not renew). Only PoB processes whose
+    executable lives in THIS install folder count (the PoE2 PoB is a different folder)."""
+    cmd = ("Get-CimInstance Win32_Process -Filter \"Name like 'Path of Building%'\" | "
+           "ForEach-Object { $_.ExecutablePath }")
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    inst = os.path.normcase(os.path.abspath(install))
+    for line in out.stdout.splitlines():
+        line = line.strip()
+        if line and os.path.normcase(os.path.dirname(os.path.abspath(line))) == inst:
+            return True
+    return False
+
+
+def renew_login(version):
+    """Renew with the stored refresh token and write the result into Settings.xml.
+    Returns (token, seconds left) or raises RuntimeError. Nothing is printed but the outcome."""
+    text = open(SETTINGS, encoding="utf-8").read()
+    tag = re.search(r"<Accounts[^>]*>", text)
+    ref = re.search(r'lastRefreshToken="([^"]*)"', tag.group(0)) if tag else None
+    if not (ref and ref.group(1) not in ("", "nil")):
+        raise RuntimeError("no stored refresh token")
+    form = urllib.parse.urlencode({"client_id": "pob", "grant_type": "refresh_token", "refresh_token": ref.group(1)}).encode()
+    req = urllib.request.Request(TOKEN_URL, data=form, headers={
+        "User-Agent": "Path of Building/" + version, "Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        data = json.loads(urllib.request.urlopen(req, timeout=40).read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError("the renewal was refused (HTTP %d)" % exc.code)
+    access, refresh, expires = data.get("access_token"), data.get("refresh_token"), data.get("expires_in")
+    if not (access and expires):
+        raise RuntimeError("the renewal answer had no token")
+    expiry = int(time.time()) + int(expires)
+    # From here the old refresh token may already be void: the new one MUST reach Settings.xml.
+    new_tag = tag.group(0)
+    for attr, val in (("lastToken", access), ("lastRefreshToken", refresh or ref.group(1)), ("tokenExpiry", str(expiry))):
+        if re.search(r'\b%s="[^"]*"' % attr, new_tag):
+            new_tag = re.sub(r'\b%s="[^"]*"' % attr, lambda m: '%s="%s"' % (attr, val), new_tag)
+        else:
+            new_tag = new_tag[:-1].rstrip("/") + ' %s="%s"' % (attr, val) + ("/>" if new_tag.endswith("/>") else ">")
+    text = text[:tag.start()] + new_tag + text[tag.end():]
+    tmp = SETTINGS + ".pob-operator.tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    os.replace(tmp, SETTINGS)
+    return access, expiry - int(time.time())
+
+
 def stored_login():
     """(token or None, seconds left, last account name or None). The token never leaves this process."""
     try:
@@ -60,8 +120,11 @@ def stored_login():
     tok = re.search(r'lastToken="([^"]*)"', tag.group(0))
     exp = re.search(r'tokenExpiry="([^"]*)"', tag.group(0))
     acc = re.search(r'lastAccountName="([^"]*)"', tag.group(0))
-    left = int(float(exp.group(1))) - int(time.time()) if exp and exp.group(1) else -1
-    return (tok.group(1) if tok and tok.group(1) else None), left, (acc.group(1) if acc and acc.group(1) else None)
+    try:                                  # PoB writes tostring(nil) = "nil" when it has no login
+        left = int(float(exp.group(1))) - int(time.time()) if exp else -1
+    except ValueError:
+        left = -1
+    return (tok.group(1) if tok and tok.group(1) not in ("", "nil") else None), left, (acc.group(1) if acc and acc.group(1) else None)
 
 
 def browser_user_agent(cookie_file):
@@ -159,11 +222,34 @@ def main():
     from slot import Slot, SlotError, lua_quote
 
     token, left, last_account = stored_login()
+    if token and left < 120 and args.method in ("auto", "login"):
+        from pob import find_install, install_version
+        running = pob_running(find_install())
+        if running is not False:
+            say("LOGIN_EXPIRED_POB_OPEN: the stored login has expired and %s, so it was NOT renewed (an open PoB writes its "
+                "old login back when it closes, which would undo the renewal). Ask the user to close PoB and run this again "
+                "(it will renew), or to press Import once in PoB.%s" % (
+                    "PoB is running" if running else "it could not be checked whether PoB is running",
+                    " Continuing with the public method." if args.method == "auto" else ""))
+            if args.method == "login":
+                return 3
+        else:
+            try:
+                token, left = renew_login(install_version() or "?")
+                say("LOGIN_RENEWED: PoB was closed, so the expired login was renewed and written back to PoB's Settings.xml "
+                    "(%d s left). TELL THE USER: PoB will pick it up the next time it starts; if they opened PoB while this "
+                    "ran, they should close and reopen it." % left)
+                if pob_running(find_install()):
+                    say("WARNING: PoB was started during the renewal. Its copy of the login is the old one; if it gets "
+                        "logged out, the user has to authorise once in the Import tab.")
+            except (RuntimeError, OSError, ValueError) as exc:
+                say("LOGIN_RENEW_FAILED: %s. The user has to authorise once in PoB's Import tab." % exc)
     method = args.method
     if method == "auto":
         method = "login" if token and left >= 120 else "public"
     if method == "login" and not (token and left >= 120):
-        say("LOGIN_UNAVAILABLE: %s. Ask the user to press Import once in PoB (it renews its login), or use --method public."
+        say("LOGIN_UNAVAILABLE: %s. Close PoB and run again (the script renews an expired login), ask the user to press "
+            "Import once in PoB, or use --method public."
             % ("no stored login in PoB" if not token else "stored login expired"))
         return 3
     say("stored PoB login: %s, %s | method: %s" % (

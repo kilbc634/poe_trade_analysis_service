@@ -16,8 +16,11 @@ PoB's ImportTab functions -- the same code the Import tab's buttons run.
 It only syncs. It does not touch the main-skill choice or Config values; the report prints
 what changed so you can decide (see "匯入後要檢查的事" in the doc).
 
-The stored access token is used for read-only requests. It is never printed, never
-written anywhere, and never refreshed (a refresh would log the user's PoB out).
+The stored access token is used for read-only requests and is never printed.
+When it has expired, the script renews it the way PoB does (oauth/token, grant_type=refresh_token)
+-- but ONLY while PoB (PoE2) is not running -- and writes the new tokens back into PoB's own
+Settings.xml, the one place they may be written. A running PoB keeps its tokens in memory and
+writes them back on exit, which would undo the renewal; see references/character-sync.md.
 """
 import argparse
 import datetime
@@ -25,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -33,6 +37,7 @@ import urllib.request
 
 SETTINGS = os.path.join(os.path.expanduser("~"), "Documents", "Path of Building (PoE2)", "Settings.xml")
 API = "https://api.pathofexile.com/character/poe2"      # PoB-PoE2's Import tab has this one realm
+TOKEN_URL = "https://www.pathofexile.com/oauth/token"   # same endpoint and client id as PoB's PoEAPI.lua
 
 
 def say(*parts):
@@ -63,8 +68,63 @@ def stored_login():
         return None, -1
     tok = re.search(r'lastToken="([^"]*)"', tag.group(0))
     exp = re.search(r'tokenExpiry="([^"]*)"', tag.group(0))
-    left = int(float(exp.group(1))) - int(time.time()) if exp and exp.group(1) else -1
-    return (tok.group(1) if tok and tok.group(1) else None), left
+    try:                                  # PoB writes tostring(nil) = "nil" when it has no login
+        left = int(float(exp.group(1))) - int(time.time()) if exp else -1
+    except ValueError:
+        left = -1
+    return (tok.group(1) if tok and tok.group(1) not in ("", "nil") else None), left
+
+
+def pob_running(install):
+    """True / False, or None when it cannot be told (then do not renew)."""
+    cmd = ("Get-CimInstance Win32_Process -Filter \"Name like 'Path of Building%'\" | "
+           "ForEach-Object { $_.ExecutablePath }")
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    inst = os.path.normcase(os.path.abspath(install))
+    for line in out.stdout.splitlines():
+        line = line.strip()
+        if line and os.path.normcase(os.path.dirname(os.path.abspath(line))) == inst:
+            return True
+    return False
+
+
+def renew_login(version):
+    """Renew with the stored refresh token and write the result into Settings.xml.
+    Returns (token, seconds left) or raises RuntimeError. Nothing is printed but the outcome."""
+    text = open(SETTINGS, encoding="utf-8").read()
+    tag = re.search(r"<Accounts[^>]*>", text)
+    ref = re.search(r'lastRefreshToken="([^"]*)"', tag.group(0)) if tag else None
+    if not (ref and ref.group(1) not in ("", "nil")):
+        raise RuntimeError("no stored refresh token")
+    form = urllib.parse.urlencode({"client_id": "pob", "grant_type": "refresh_token", "refresh_token": ref.group(1)}).encode()
+    req = urllib.request.Request(TOKEN_URL, data=form, headers={
+        "User-Agent": "Path of Building/" + version, "Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        data = json.loads(urllib.request.urlopen(req, timeout=40).read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError("the renewal was refused (HTTP %d)" % exc.code)
+    access, refresh, expires = data.get("access_token"), data.get("refresh_token"), data.get("expires_in")
+    if not (access and expires):
+        raise RuntimeError("the renewal answer had no token")
+    expiry = int(time.time()) + int(expires)
+    # From here the old refresh token may already be void: the new one MUST reach Settings.xml.
+    new_tag = tag.group(0)
+    for attr, val in (("lastToken", access), ("lastRefreshToken", refresh or ref.group(1)), ("tokenExpiry", str(expiry))):
+        if re.search(r'\b%s="[^"]*"' % attr, new_tag):
+            new_tag = re.sub(r'\b%s="[^"]*"' % attr, lambda m: '%s="%s"' % (attr, val), new_tag)
+        else:
+            new_tag = new_tag[:-1].rstrip("/") + ' %s="%s"' % (attr, val) + ("/>" if new_tag.endswith("/>") else ">")
+    text = text[:tag.start()] + new_tag + text[tag.end():]
+    tmp = SETTINGS + ".pob2-operator.tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    os.replace(tmp, SETTINGS)
+    return access, expiry - int(time.time())
 
 
 def http_get(url, token, version):
@@ -163,16 +223,37 @@ def main():
             say("BAD_SAVE_NAME: PoB's build list cannot display non-ASCII file names; pick an English file name.")
             return 2
     sys.path.insert(0, entry)
-    from pob import install_version
+    from pob import install_version, find_install
     from slot import Slot, SlotError, lua_quote
 
     token, left = stored_login()
-    if not (token and left >= 120):
-        say("LOGIN_UNAVAILABLE: %s. Ask the user to open PoB (PoE2) > Import/Export Build and authorise / press Import once "
-            "(PoB renews its login and stores it), then run this again." % ("no stored login in PoB (PoE2)" if not token else "stored login expired"))
-        return 3
-    say("stored PoB (PoE2) login: present, %d s left" % left)
     version = install_version() or "?"
+    if not token:
+        say("LOGIN_UNAVAILABLE: no stored login in PoB (PoE2). Ask the user to open PoB (PoE2) > Import/Export Build "
+            "and authorise once, then run this again.")
+        return 3
+    if left < 120:
+        running = pob_running(find_install())
+        if running is not False:
+            say("LOGIN_EXPIRED_POB_OPEN: the stored login has expired and %s, so it was NOT renewed (an open PoB writes its "
+                "old login back when it closes, which would undo the renewal). Ask the user to close PoB (PoE2) and run this "
+                "again (it will renew), or to press Import once in PoB." %
+                ("PoB (PoE2) is running" if running else "it could not be checked whether PoB (PoE2) is running"))
+            return 3
+        try:
+            token, left = renew_login(version)
+        except (RuntimeError, OSError, ValueError) as exc:
+            say("LOGIN_UNAVAILABLE: the stored login expired and renewing it failed: %s. Ask the user to open PoB (PoE2) > "
+                "Import/Export Build and authorise once, then run this again." % exc)
+            return 3
+        say("LOGIN_RENEWED: PoB (PoE2) was closed, so the expired login was renewed and written back to PoB's Settings.xml "
+            "(%d s left). TELL THE USER: PoB will pick it up the next time it starts; if they opened PoB (PoE2) while this "
+            "ran, they should close and reopen it." % left)
+        if pob_running(find_install()):
+            say("WARNING: PoB (PoE2) was started during the renewal. Its copy of the login is the old one; if it gets logged "
+                "out, the user has to authorise once in the Import tab.")
+    else:
+        say("stored PoB (PoE2) login: present, %d s left" % left)
 
     try:
         if args.list:

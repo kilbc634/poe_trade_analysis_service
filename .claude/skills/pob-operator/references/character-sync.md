@@ -63,8 +63,11 @@ python "<skill 目錄>/scripts/sync_character.py" --slot <slot> --character <角
 讀 Settings.xml 的 <Accounts> 標籤
 ├─ 有 lastToken，且 tokenExpiry 距現在超過 120 秒 → 登入匯入
 │     └─ 請求回 401／403 → 當成憑證無效，退回公開角色匯入
-└─ 沒有 lastToken，或已過期 → 公開角色匯入
-      └─ 沒有帳號名稱 → 問使用者（或請他在 PoB 按一次匯入來續期，再走登入匯入）
+├─ 有 lastToken 但已過期
+│     ├─ PoB 沒在執行 → 續期並寫回 Settings.xml（LOGIN_RENEWED，要告訴使用者）→ 登入匯入
+│     └─ PoB 開著／判斷不出來 → 不續期（LOGIN_EXPIRED_POB_OPEN）→ 公開角色匯入
+└─ 沒有 lastToken → 公開角色匯入
+      └─ 沒有帳號名稱 → 問使用者（或請他關掉 PoB 讓腳本續期、或在 PoB 按一次匯入，再走登入匯入）
 ```
 
 退回公開匯入時**一定要告訴使用者**：這次同步不含聯盟限定部位，數字會偏低。
@@ -84,11 +87,26 @@ PoB 用 OAuth 登入後，把三樣東西寫在 `%USERPROFILE%\Documents\Path of
 
 三條規矩：
 
-1. **權杖的值不能進對話、不能印出來、不能寫進任何檔案。** 檢查時只印「有沒有」和「還剩幾秒」。
-2. **不要自己續期。** 續期（`grant_type=refresh_token`）會換發一組新的權杖，舊的立刻失效；
-   PoB 的 `Settings.xml` 裡還是舊的那組，使用者下次開 PoB 就等於被登出。
-   過期時的正確做法是請使用者在 PoB 的匯入分頁按一次匯入——PoB 會自己續期並存檔——然後重跑。
-3. **只做唯讀請求。** 權杖的權限範圍包含 `account:trade`，不要拿去做角色資料以外的事。
+1. **權杖的值不能進對話、不能印出來。** 檢查時只印「有沒有」和「還剩幾秒」。
+   唯一可以寫入權杖的地方是 PoB 自己的 `Settings.xml`（續期後寫回），其他檔案一律不行，
+   包括備份——所以續期前不備份 `Settings.xml`。
+2. **過期時可以續期，但只在 PoB 沒有在執行的時候**（使用者決定 2026-12-16）。
+   `sync_character.py` 會自己處理，不要另外手動續期：
+   - 做法跟 PoB 一樣：`POST https://www.pathofexile.com/oauth/token`，
+     `client_id=pob&grant_type=refresh_token&refresh_token=<lastRefreshToken>`（見 `Classes/PoEAPI.lua` 的 `ValidateAuth`）。
+     回來的 `access_token`、`refresh_token`、`expires_in` 寫回 `<Accounts>` 的三個屬性，其他內容不動。
+   - **為什麼 PoB 開著就不能續期**：PoB 把權杖放在記憶體裡，`main:Shutdown()` 關閉時會呼叫
+     `SaveSettings()`，把記憶體裡的舊權杖寫回 `Settings.xml`，蓋掉剛續期的新權杖。
+     續期換發的新續期權杖若讓舊的作廢（OAuth 常見做法，GGG 這邊沒實測過），使用者就等於被登出。
+     「續期後請使用者重開 PoB」救不回來，因為重開的「關閉」那一步就會寫回舊的。
+   - PoB 開著（或判斷不出來）時腳本印 `LOGIN_EXPIRED_POB_OPEN` 且不續期：`--method auto` 會改走公開匯入，
+     `--method login` 直接停下。判斷方式是找執行檔在本安裝目錄裡的 `Path of Building*` 行程
+     （PoE2 的 PoB 裝在另一個目錄，不算）。
+   - **續期成功（`LOGIN_RENEWED`）一定要告訴使用者**：登入已續期、PoB 下次開啟會讀到新的；
+     腳本執行途中若使用者打開過 PoB，建議關掉重開（腳本偵測到時會另印 `WARNING`，
+     那種情況 PoB 有可能被登出，要在匯入分頁重新授權一次）。續期失敗印 `LOGIN_RENEW_FAILED`，走公開匯入。
+   - **PoE1 這邊的續期還沒實際跑過**（2026-12-16 加入時 PoE1 的 PoB 沒有登入）：寫回 `Settings.xml` 的部分用假權杖離線測過，真的續期第一次發生時，確認 `LOGIN_RENEWED` 之後的登入匯入成功，再把這行改成實測紀錄。
+3. **只做唯讀請求。** 權杖的權限範圍包含 `account:trade`，不要拿去做角色資料以外的事（續期那一次請求除外）。
 
 存取權杖的有效期以小時計（實測時看到還剩 7 小時多；完整效期沒量過），所以每次都要現讀 `tokenExpiry`，不要假設。
 
@@ -243,8 +261,8 @@ tab:ImportItemsAndSkills(cd2, true, true, true)
 | 狀況 | 意思 | 做法 |
 |---|---|---|
 | `Settings.xml` 沒有 `lastToken` | 使用者沒在 PoB 登入過 | 公開匯入；想要完整資料就請他在 PoB 登入 |
-| `tokenExpiry` 已過 | 存取權杖過期 | 請使用者在 PoB 按一次匯入來續期；或直接公開匯入 |
-| 登入匯入回 401／403 | 權杖被撤銷或權限不符 | 同上，**不要重試、不要續期** |
+| `tokenExpiry` 已過 | 存取權杖過期 | PoB 沒開時腳本自動續期（`LOGIN_RENEWED`，要轉告使用者）；PoB 開著時（`LOGIN_EXPIRED_POB_OPEN`）請他關掉 PoB 重跑，或直接公開匯入 |
+| 登入匯入回 401／403 | 權杖被撤銷或權限不符 | 公開匯入，或請使用者在 PoB 的匯入分頁重新授權；**不要重試、不要另外續期** |
 | 登入匯入回 404 | 角色名稱打錯，或不在這個帳號下 | 用 `GET /character` 列出角色核對 |
 | 登入匯入回 429 | 請求太頻繁 | 照回應標頭的等待秒數停，不要連打 |
 | 公開匯入回 403 或空資料 | 角色頁設成私人 | 請使用者改公開，或改用登入匯入 |

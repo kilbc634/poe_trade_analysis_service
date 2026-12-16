@@ -1,6 +1,6 @@
 # 把遊戲內的角色同步進 PoB（PoE2）
 
-> POE2｜最後實測：**2026-12-12**，PoB-PoE2 **v0.25.0**，遊戲資料版本 1.0.0
+> POE2｜最後實測：**2026-12-12**，PoB-PoE2 **v0.25.0**，遊戲資料版本 1.0.0；登入續期 **2026-12-16**，PoB-PoE2 **v0.26.0**（PoB 未開時續期、寫回 Settings.xml、續期後同步成功）
 > 實測角色：一隻當季的 12 等 Duelist（完整匯入）、一隻 Early Access 的 95 等 Monk（舊天賦樹，掉點）。
 
 ## 用法
@@ -40,7 +40,7 @@ python "$S" --slot <slot> --character <角色名> --build "…\Builds\x.xml" --s
 > `Classes/ImportTab.lua`（回傳怎麼用）為準，核對後回來更新這裡與腳本。
 
 **PoE2 只有登入匯入一種做法。** PoB (PoE2) 的匯入頁只有一個 realm（`poe2`），沒有「公開角色頁」那條路；
-登入過期時沒有退路，只能請使用者續期（見下）。
+登入過期時由腳本續期，但只在 PoB 沒開的時候（見下）。
 
 ```
 GET https://api.pathofexile.com/character/poe2              角色清單（{"characters":[…]}）
@@ -90,11 +90,25 @@ build.buildFlag = true; runCallback("OnFrame")
 
 三條規矩：
 
-1. **權杖的值不能進對話、不能印出來、不能寫進任何檔案。** 檢查時只印「有沒有」和「還剩幾秒」。
-2. **不要自己續期。** 續期會換發一組新的權杖，舊的立刻失效；`Settings.xml` 裡還是舊的那組，
-   使用者下次開 PoB 就等於被登出。過期時的正確做法是**請使用者在 PoB (PoE2) 的匯入頁按一次匯入**
-   （PoB 會自己續期並存檔），然後重跑。
-3. **只做唯讀請求**，而且只抓角色資料。
+1. **權杖的值不能進對話、不能印出來。** 檢查時只印「有沒有」和「還剩幾秒」。
+   唯一可以寫入權杖的地方是 PoB 自己的 `Settings.xml`（續期後寫回），其他檔案一律不行，
+   包括備份——所以續期前不備份 `Settings.xml`。
+2. **過期時可以續期，但只在 PoB (PoE2) 沒有在執行的時候**（使用者決定 2026-12-16）。
+   `sync_character.py` 會自己處理，不要另外手動續期：
+   - 做法跟 PoB 一樣：`POST https://www.pathofexile.com/oauth/token`，
+     `client_id=pob&grant_type=refresh_token&refresh_token=<lastRefreshToken>`（見 `Classes/PoEAPI.lua` 的 `ValidateAuth`）。
+     回來的 `access_token`、`refresh_token`、`expires_in` 寫回 `<Accounts>` 的三個屬性，其他內容不動。
+   - **為什麼 PoB 開著就不能續期**：PoB 把權杖放在記憶體裡，`main:Shutdown()` 關閉時會呼叫
+     `SaveSettings()`，把記憶體裡的舊權杖寫回 `Settings.xml`，蓋掉剛續期的新權杖。
+     續期換發的新續期權杖若讓舊的作廢（OAuth 常見做法，GGG 這邊沒實測過），使用者就等於被登出。
+     「續期後請使用者重開 PoB」救不回來，因為重開的「關閉」那一步就會寫回舊的。
+   - PoB 開著（或判斷不出來）時，腳本回 `LOGIN_EXPIRED_POB_OPEN` 且不續期：請使用者關掉 PoB (PoE2) 再重跑，
+     或在 PoB 的匯入頁按一次匯入。判斷方式是找執行檔在 PoE2 安裝目錄裡的 `Path of Building*` 行程
+     （PoE1 的 PoB 執行檔同名不同目錄，不算）。
+   - **續期成功（`LOGIN_RENEWED`）一定要告訴使用者**：登入已續期、PoB 下次開啟會讀到新的；
+     腳本執行途中若使用者打開過 PoB (PoE2)，建議關掉重開（腳本偵測到時會另印 `WARNING`，
+     那種情況 PoB 有可能被登出，要在匯入頁重新授權一次）。
+3. **只做唯讀請求**，而且只抓角色資料（續期那一次請求除外）。
 
 實測剛授權完還剩約 10 小時；每次都現讀 `tokenExpiry`，不要假設。
 抓下來的角色 JSON 只在腳本行程裡用，不落地；自己另外抓來研究的話，用完就刪。
@@ -148,7 +162,9 @@ QUEST the game reported 1 line(s): 12 [BrokenFace|Broken Boss Faces] | quest opt
 
 | 輸出 | 意思與處理 |
 |---|---|
-| `LOGIN_UNAVAILABLE` | 沒有登入資料或已過期。請使用者在 PoB (PoE2) 的匯入頁授權／按一次匯入，再重跑。**不要自己續期。** |
+| `LOGIN_UNAVAILABLE` | 沒有登入資料，或續期失敗（續期權杖也失效了）。請使用者在 PoB (PoE2) 的匯入頁授權一次，再重跑。 |
+| `LOGIN_EXPIRED_POB_OPEN` | 登入過期，但 PoB (PoE2) 開著（或判斷不出來），所以沒有續期。請使用者關掉 PoB 再重跑，或在 PoB 的匯入頁按一次匯入。 |
+| `LOGIN_RENEWED` | 不是錯誤：過期的登入已續期並寫回 `Settings.xml`。**要轉告使用者**（見「憑證在哪、怎麼碰」第 2 點）。 |
 | `LOGIN_REFUSED (HTTP 401/403)` | 權杖沒過期但被拒絕。同上。 |
 | `NO_CHARACTER (HTTP 404)` | 角色名不對（要完全相符）。先 `--list`。 |
 | `RATE_LIMITED` | 請求太頻繁。等訊息裡的秒數，期間不要重試。 |
