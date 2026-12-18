@@ -163,7 +163,7 @@ Per-skill "+# to Level of all X Skills" use a shared hash with a suffix: `explic
 
 `map_filters` = UI "Endgame Filters" (min/max): `map_tier`, `map_packsize`, `map_magic_monsters` (Monster Effectiveness), `map_iir`, `map_rare_monsters` (Monster Rarity), `map_revives`, `map_bonus` (Waystone Drop Chance); option: `ultimatum_hint` (`Victorious|Cowardly|Deadly`).
 
-`map_gold`、`map_experience` 在 0.5 有，**1.0 的篩選定義已移除**（2026-12-18 比對 `/api/trade2/data/filters`；API 是否仍收未驗證，當作不存在）。
+`map_gold`、`map_experience` 在 0.5 有，**1.0 的篩選定義已移除**（2026-12-18 比對 `/api/trade2/data/filters`）。API 仍然收這兩個欄位：送 `{"min":1}` 回 `200`、沒有錯誤，但 **total 是 0**；亂填的欄位名則回 `400 "Invalid filter: <name>"`（2026-12-18 實測）。所以**帶上它們不會報錯，只會安靜地把結果清空**。1.0 不要用，從舊查詢 JSON 搬過來時要記得拿掉。
 
 `misc_filters`: min/max `gem_level`, `gem_sockets`, `area_level`, `stack_size`, `sanctum_gold` (Barya Sacred Water), `unidentified_tier`; true/false options: `identified`, `fractured_item`, `corrupted`, `sanctified`, `twice_corrupted`, `mutated` (Cultivated Vaal Unique), `veiled` (Unrevealed), `desecrated`, `crafted`, `foreseeing`, `mirrored`.
 
@@ -178,7 +178,7 @@ Gems: `gem`, `gem.activegem`, `.supportgem`, `.metagem`. Jewels: `jewel`. Flasks
 Endgame: `map` (any), `map.waystone`, `.fragment`, `.logbook`, `.breachstone`, `.barya`, `.bosskey` (Pinnacle Key), `.ultimatum`, `.tablet`.
 Other: `card` (Divination Card), `sanctum.relic`, `currency`, `currency.omen`, `.socketable`, `.rune`, `.soulcore`, `.idol`.
 
-**⚠ `wombgift` 是有效分類，但 UI 下拉裡沒有**（2026-07-28 實測）。`lscache-trade2filters` 的 category 下拉在 0.5 有 63 個可選值、1.0 有 67 個（上面全列了），不含 `wombgift`；**但 API 收**：送 `{"category":{"option":"wombgift"}}` 回 `200`，fetch 回來確認撈到的真的是 Wombgift（Signet / Ornate 等），亂填的 `zzznotacategory` 則回 `400 "Unknown category"`。item 資料那邊也確實有這個群組（`lscache-trade2items` 的 `wombgift`，label "Wombgift"，5 個基底）。1.0（2026-12-18）items 資料裡仍有這個群組、仍不在下拉；API 接受度那天沒能重驗（搜尋端點一直回 502）。
+**⚠ `wombgift` 是有效分類，但 UI 下拉裡沒有**（2026-07-28 實測）。`lscache-trade2filters` 的 category 下拉在 0.5 有 63 個可選值、1.0 有 67 個（上面全列了），不含 `wombgift`；**但 API 收**：送 `{"category":{"option":"wombgift"}}` 回 `200`，fetch 回來確認撈到的真的是 Wombgift（Signet / Ornate 等），亂填的 `zzznotacategory` 則回 `400 "Unknown category"`。item 資料那邊也確實有這個群組（`lscache-trade2items` 的 `wombgift`，label "Wombgift"，5 個基底）。1.0 重驗（2026-12-18）：items 資料裡仍有這個群組，下拉仍然沒有；API 仍然收，回 `200`，fetch 前 10 筆全是 `Signet Wombgift`，確實有過濾；`zzznotacategory` 照樣回 `400 "Unknown category"`。
 
 教訓：**category option 的權威來源是 API 的接受度，不是下拉清單**——下拉會漏。要找可能的漏網分類，比對 `items.tsv` 的 category 欄與下拉清單的差集，再一個個送去 API 試。
 
