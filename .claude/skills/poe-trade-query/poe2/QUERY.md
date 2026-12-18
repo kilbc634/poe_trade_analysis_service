@@ -1,4 +1,4 @@
-> ⛔ **POE2 ONLY** ｜ 遊戲版本：**POE2 0.5 "Runes of Aldur"** ｜ 最後整理：**2026-07-28**（各條事實的日期見檔內逐條標註）
+> ⛔ **POE2 ONLY** ｜ 遊戲版本：**POE2 1.0 "Conquerors of Wraeclast"** ｜ 最後整理：**2026-12-18**（各條事實的日期見檔內逐條標註；標 2026-07 的是 0.5 實測，1.0 未重驗）
 > 本檔（及整個 `poe2/` 目錄）的 stat id、category、欄位名、機制與行情**只適用 POE2**。
 > 若 `setting.py` 的 `REALM=poe1`，立刻停止並改讀 `../poe1/`。不准跨 realm 類比或沿用任何 id。
 
@@ -17,7 +17,7 @@ The fastest reliable pattern — skip UI form-filling entirely:
 1. Build the query JSON (schema below).
 2. `POST /api/trade2/search/poe2/{league}` from **inside the page** (in-page `fetch` — already Cloudflare-cleared and carries cookies):
    ```bash
-   playwright-cli --raw eval "(async()=>{const body=<QUERY_JSON>;const r=await fetch('/api/trade2/search/poe2/Runes%20of%20Aldur',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();return JSON.stringify({status:r.status,id:j.id,total:j.total,error:j.error})})()"
+   playwright-cli --raw eval "(async()=>{const body=<QUERY_JSON>;const r=await fetch('/api/trade2/search/poe2/Conquerors%20of%20Wraeclast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();return JSON.stringify({status:r.status,id:j.id,total:j.total,error:j.error})})()"
    ```
    Returns `{id: <query_id>, result: [item hashes], total}`. On bad input you get `error.message` (e.g. unknown stat id) — fix and retry.
 
@@ -25,7 +25,7 @@ The fastest reliable pattern — skip UI form-filling entirely:
    ```bash
    curl -s -H "Content-Type: application/json" \
      -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36" \
-     -X POST --data @query.json "https://www.pathofexile.com/api/trade2/search/poe2/Runes%20of%20Aldur"
+     -X POST --data @query.json "https://www.pathofexile.com/api/trade2/search/poe2/Conquerors%20of%20Wraeclast"
    ```
 3. To show the user: `playwright-cli goto "https://www.pathofexile.com/trade2/search/poe2/{league}/{query_id}"` — the UI loads with all filters filled in and results listed.
 4. To read results programmatically: `GET /api/trade2/fetch/{hash1,hash2,...}?query={query_id}&realm=poe2` (≤10 hashes per call; see open-poe-trade for listing fields, whisper/hideout tokens, rate-limit headers).
@@ -157,11 +157,13 @@ Per-skill "+# to Level of all X Skills" use a shared hash with a suffix: `explic
 
 `type_filters`: `category` (option — see below), `rarity` (option: `normal|magic|rare|unique|uniquefoil|nonunique`), `ilvl`, `quality` (min/max).
 
-`equipment_filters` (all min/max): `damage`, `aps`, `crit`, `dps`, `pdps`, `edps`, `reload_time`, `ar`, `ev`, `es`, `ward` (Runic Ward), `block`, `spirit`, `rune_sockets` (Augmentable Sockets). Defence values include base+local mods+max quality.
+`equipment_filters` (all min/max): `damage`, `aps`, `crit`, `dps`, `pdps`, `edps`, `reload_time`, `ar`, `ev`, `es`, `ward` (Runic Ward), `block`, `spirit`, `rune_sockets` (Augmentable Sockets), `total_augment_sockets` (Total Augment Sockets — 含 Socket-Bound Augments 佔的孔；1.0 新增). Defence values include base+local mods+max quality.
 
 `req_filters` (min/max): `lvl`, `str`, `dex`, `int`.
 
-`map_filters` = UI "Endgame Filters" (min/max): `map_tier`, `map_packsize`, `map_magic_monsters` (Monster Effectiveness), `map_iir`, `map_rare_monsters` (Monster Rarity), `map_revives`, `map_bonus` (Waystone Drop Chance), `map_gold`, `map_experience`; option: `ultimatum_hint` (`Victorious|Cowardly|Deadly`).
+`map_filters` = UI "Endgame Filters" (min/max): `map_tier`, `map_packsize`, `map_magic_monsters` (Monster Effectiveness), `map_iir`, `map_rare_monsters` (Monster Rarity), `map_revives`, `map_bonus` (Waystone Drop Chance); option: `ultimatum_hint` (`Victorious|Cowardly|Deadly`).
+
+`map_gold`、`map_experience` 在 0.5 有，**1.0 的篩選定義已移除**（2026-12-18 比對 `/api/trade2/data/filters`；API 是否仍收未驗證，當作不存在）。
 
 `misc_filters`: min/max `gem_level`, `gem_sockets`, `area_level`, `stack_size`, `sanctum_gold` (Barya Sacred Water), `unidentified_tier`; true/false options: `identified`, `fractured_item`, `corrupted`, `sanctified`, `twice_corrupted`, `mutated` (Cultivated Vaal Unique), `veiled` (Unrevealed), `desecrated`, `crafted`, `foreseeing`, `mirrored`.
 
@@ -169,14 +171,14 @@ Per-skill "+# to Level of all X Skills" use a shared hash with a suffix: `explic
 
 ### Item categories (`type_filters.category.option`)
 
-Weapons: `weapon` (any), `weapon.onemelee`, `.unarmed`, `.claw`, `.dagger`, `.onesword`, `.oneaxe`, `.onemace`, `.spear`, `.flail`, `.twomelee`, `.twosword`, `.twoaxe`, `.twomace`, `.warstaff` (Quarterstaff), `.talisman`, `.ranged`, `.bow`, `.crossbow`, `.caster`, `.wand`, `.sceptre`, `.staff`, `.rod`.
-Armour: `armour` (any), `armour.helmet`, `.chest`, `.gloves`, `.boots`, `.quiver`, `.shield`, `.focus`, `.buckler`.
+Weapons: `weapon` (any), `weapon.onemelee`, `.unarmed`, `.claw`, `.dagger`, `.onesword`, `.oneaxe`, `.onemace`, `.spear`, `.flail`, `.twomelee`, `.twosword`, `.twoaxe`, `.twomace`, `.warstaff` (Quarterstaff), `.talisman`, `.ranged`, `.bow`, `.crossbow`, `.caster`, `.wand`, `.sceptre`, `.staff`, `.rod`, `.trap`（1.0 新增）.
+Armour: `armour` (any), `armour.helmet`, `.chest`, `.gloves`, `.boots`, `.quiver`, `.shield` (Any Shield), `.towershield`, `.targe`, `.crestshield`（三種盾子類 1.0 新增）, `.focus`, `.buckler`.
 Accessories: `accessory`, `accessory.amulet`, `.belt`, `.ring`.
 Gems: `gem`, `gem.activegem`, `.supportgem`, `.metagem`. Jewels: `jewel`. Flasks: `flask`, `flask.life`, `.mana`, `.charm`.
 Endgame: `map` (any), `map.waystone`, `.fragment`, `.logbook`, `.breachstone`, `.barya`, `.bosskey` (Pinnacle Key), `.ultimatum`, `.tablet`.
 Other: `card` (Divination Card), `sanctum.relic`, `currency`, `currency.omen`, `.socketable`, `.rune`, `.soulcore`, `.idol`.
 
-**⚠ `wombgift` 是有效分類，但 UI 下拉裡沒有**（2026-07-28 實測）。`lscache-trade2filters` 的 category 下拉只有 63 個可選值（上面全列了），不含 `wombgift`；**但 API 收**：送 `{"category":{"option":"wombgift"}}` 回 `200`，fetch 回來確認撈到的真的是 Wombgift（Signet / Ornate 等），亂填的 `zzznotacategory` 則回 `400 "Unknown category"`。item 資料那邊也確實有這個群組（`lscache-trade2items` 的 `wombgift`，label "Wombgift"，5 個基底）。
+**⚠ `wombgift` 是有效分類，但 UI 下拉裡沒有**（2026-07-28 實測）。`lscache-trade2filters` 的 category 下拉在 0.5 有 63 個可選值、1.0 有 67 個（上面全列了），不含 `wombgift`；**但 API 收**：送 `{"category":{"option":"wombgift"}}` 回 `200`，fetch 回來確認撈到的真的是 Wombgift（Signet / Ornate 等），亂填的 `zzznotacategory` 則回 `400 "Unknown category"`。item 資料那邊也確實有這個群組（`lscache-trade2items` 的 `wombgift`，label "Wombgift"，5 個基底）。1.0（2026-12-18）items 資料裡仍有這個群組、仍不在下拉；API 接受度那天沒能重驗（搜尋端點一直回 502）。
 
 教訓：**category option 的權威來源是 API 的接受度，不是下拉清單**——下拉會漏。要找可能的漏網分類，比對 `items.tsv` 的 category 欄與下拉清單的差集，再一個個送去 API 試。
 
@@ -210,11 +212,11 @@ When the user teaches a new fact, decide the home first: **游戏知识 (mod/slo
 
 ## Gotchas
 
-- `/api/trade2/data/*` (stats/items/static/filters) sits **behind Cloudflare** — plain curl/httpx returns an HTML challenge. Fetch in-page (or reuse the TSVs here). The search/fetch APIs (`/api/trade2/search`, `/fetch`) work fine with plain HTTP + POESESSID.
+- `/api/trade2/data/*` (stats/items/static/filters/leagues) sits behind Cloudflare. 2026-07 a plain curl got the HTML challenge; **2026-12-18 plain HTTP with the full UA from `.poe_cookies.json` (+ its cookies, then 5 months stale) got `200` on all five** — so try plain HTTP first, fall back to in-page fetch if you get the challenge. The search/fetch APIs (`/api/trade2/search`, `/fetch`) work fine with plain HTTP + POESESSID.
 - In-page `eval` fetch output is a **double-encoded** JSON string — decode twice.
 - Some mod texts map to **multiple ids** (e.g. "# to all Attributes", "# to Spirit" differ by item class). If a search errors or misses, try the sibling id or the pseudo stat.
 - Filter group key is `map_filters` in JSON even though the UI calls it "Endgame Filters".
 - Search totals cap at 10000; narrow the query if you need everything.
-- League name in the URL path must be URL-encoded (`Runes%20of%20Aldur`); read the current league from `setting.py`.
-- `references/*.tsv` are a snapshot of **POE2 0.5 "Runes of Aldur"**, 由交易頁 localStorage 產出、**2026-07-28 重產**（stats 8234／items 3880 含 771 唯一裝／static 780）。重產作法與硬性格式規範見 [`references/README.md`](references/README.md)；產完記得 bump 本檔檔頭的版本與日期。
+- League name in the URL path must be URL-encoded (`Conquerors%20of%20Wraeclast`); read the current league from `setting.py`（範例裡的聯盟名會過時，以 `setting.py` 為準）.
+- `references/*.tsv` are a snapshot of **POE2 1.0 "Conquerors of Wraeclast"**, 由 `/api/trade2/data/*` 產出、**2026-12-18 重產**（stats 9463／items 4381 含 846 唯一裝／static 673）。上一版是 0.5 "Runes of Aldur"（2026-07-28）：1.0 有 121 個 stat id 消失、315 條原文改寫，**同一效果可能換了新 id**（例：ES→Stun Threshold、Culling Strike、Overkill），從舊筆記抄來的 id 先對 `stats.tsv` 驗過再用。重產作法與硬性格式規範見 [`references/README.md`](references/README.md)；產完記得 bump 本檔檔頭的版本與日期。
 - More POE2-specific API/parsing quirks (defence-at-max-quality, fetch mod formats, exalted-equivalent price cap divergence): `knowledge/api-quirks.md`.

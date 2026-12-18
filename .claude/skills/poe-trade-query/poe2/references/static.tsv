@@ -56,6 +56,9 @@ Fragments	tertiary-calamity-fragment	Tertiary Calamity Fragment
 Fragments	origin-spark	Origin Spark
 Fragments	origin-cradle	Origin Cradle
 Fragments	origin-core	Origin Core
+Fragments	seviras-first-signet	Sevira's First Signet
+Fragments	seviras-second-signet	Sevira's Second Signet
+Fragments	seviras-third-signet	Sevira's Third Signet
 Fragments	sep	Reliquary Keys
 Fragments	twilight-reliquary-key	Twilight Reliquary Key
 Fragments	xeshts-reliquary-key	Xesht's Reliquary Key
@@ -70,11 +73,26 @@ Fragments	blessed-bonds	Zarokh's Reliquary Key: Blessed Bonds
 Fragments	sekhemas-resolve	Zarokh's Reliquary Key: Sekhema's Resolve
 Fragments	temporalis	Zarokh's Reliquary Key: Temporalis
 Fragments	azmeri-reliquary-key	Azmeri Reliquary Key
+Forgemarks & Bloodmarks	crimson-iron	Crimson Iron
+Forgemarks & Bloodmarks	sanguine-iron	Sanguine Iron
+Forgemarks & Bloodmarks	sovereign-iron	Sovereign Iron
+Forgemarks & Bloodmarks	crimson-copper	Sanguar Resin
+Forgemarks & Bloodmarks	scarlet-hide	Scarlet Hide
+Forgemarks & Bloodmarks	incurable-hide	Incurable Hide
+Forgemarks & Bloodmarks	undying-hide	Undying Hide
+Forgemarks & Bloodmarks	crimson-leather	Sanguar Thread
+Forgemarks & Bloodmarks	vermilion-gold	Vermilion Gold
+Forgemarks & Bloodmarks	auric-gold	Auric Gold
+Forgemarks & Bloodmarks	eternal-gold	Eternal Gold
+Forgemarks & Bloodmarks	crimson-silver	Sanguar Oil
+Forgemarks & Bloodmarks	raw-bloodstone	Raw Bloodstone
+Forgemarks & Bloodmarks	bloodvial-of-komaki	Bloodvial of Komaki
+Forgemarks & Bloodmarks	bloodvial-of-eldra	Bloodvial of Eldra
+Forgemarks & Bloodmarks	bloodvial-of-rithva	Bloodvial of Rithva
+Forgemarks & Bloodmarks	bloodvial-of-sevira	Bloodvial of Sevira
+Forgemarks & Bloodmarks	bloodstone-of-sevira	Bloodstone of Sevira
 Verisium	verisium	Verisium
 Verisium	exceptional-verisium	Exceptional Verisium
-Verisium	mutated-verisium	Mutated Verisium
-Verisium	corrupted-verisium	Corrupted Verisium
-Verisium	founders-verisium	Founders Verisium
 Verisium	medveds-crest-of-the-circle	Medved's Crest of the Circle
 Verisium	voranas-crest-of-the-scythe	Vorana's Crest of the Scythe
 Verisium	uhtreds-crest-of-the-chalice	Uhtred's Crest of the Chalice
@@ -189,7 +207,7 @@ Runes	the-greatwolfs-rune-of-claws	The Greatwolf's Rune of Claws
 Runes	the-greatwolfs-rune-of-willpower	The Greatwolf's Rune of Willpower
 Runes	rune-of-vitality	Rune of Vitality
 Runes	rune-of-the-hunt	Rune of the Hunt
-Runes	rune-of-acrobatics	Rune of Acrobatics
+Runes	rune-of-acrobatics	Rune of Liberation
 Runes	rune-of-culmination	Rune of Culmination
 Runes	rune-of-renown	Rune of Renown
 Runes	rune-of-accumulation	Rune of Accumulation
@@ -200,6 +218,9 @@ Runes	rune-of-consistency	Rune of Consistency
 Runes	rune-of-reach	Rune of Reach
 Runes	rune-of-vital-flame	Rune of Vital Flame
 Runes	rune-of-confrontation	Rune of Confrontation
+Runes	ancient-rune-of-extraction	Ancient Rune of Extraction
+Runes	ancient-rune-of-blades	Ancient Rune of Blades
+Runes	ancient-rune-of-mechanism	Ancient Rune of Mechanism
 Runes	masterwork-rune	Masterwork Rune
 Runes	passion-of-aldur	Passion of Aldur
 Runes	breath-of-aldur	Breath of Aldur
@@ -247,70 +268,6 @@ Runes	ancient-rune-of-the-horde	Ancient Rune of the Horde
 Runes	ancient-rune-of-animosity	Ancient Rune of Animosity
 Runes	ancient-rune-of-detonation	Ancient Rune of Detonation
 Runes	ancient-rune-of-retaliation	Ancient Rune of Retaliation
-Runes	sep	
-Runes	legacy-of-bramblejack	Legacy of Bramblejack
-Runes	legacy-of-blackbraid	Legacy of Blackbraid
-Runes	legacy-of-edyrns-tusks	Legacy of Edyrns Tusks
-Runes	legacy-of-kingsguard	Legacy of Kingsguard
-Runes	legacy-of-bristleboar	Legacy of Bristleboar
-Runes	legacy-of-foxshade	Legacy of Foxshade
-Runes	legacy-of-ashrend	Legacy of Ashrend
-Runes	legacy-of-briskwrap	Legacy of Briskwrap
-Runes	legacy-of-the-unleashed	Legacy of The Unleashed
-Runes	legacy-of-horns-of-bynden	Legacy of Horns of Bynden
-Runes	legacy-of-wings-of-caelyn	Legacy of Wings of Caelyn
-Runes	legacy-of-ezomyte-peak	Legacy of Ezomyte Peak
-Runes	legacy-of-deidbell	Legacy of Deidbell
-Runes	legacy-of-elevore	Legacy of Elevore
-Runes	legacy-of-starkonjas-head	Legacy of Starkonja's Head
-Runes	legacy-of-crown-of-thorns	Legacy of Crown of Thorns
-Runes	legacy-of-greymake	Legacy of Greymake
-Runes	legacy-of-erians-cobble	Legacy of Erian's Cobble
-Runes	legacy-of-the-smiling-knight	Legacy of The Smiling Knight
-Runes	legacy-of-the-vile-knight	Legacy of The Vile Knight
-Runes	legacy-of-northpaw	Legacy of Northpaw
-Runes	legacy-of-candlemaker	Legacy of Candlemaker
-Runes	legacy-of-deathblow	Legacy of Deathblow
-Runes	legacy-of-legionstride	Legacy of Legionstride
-Runes	legacy-of-trampletoe	Legacy of Trampletoe
-Runes	legacy-of-briarpatch	Legacy of Briarpatch
-Runes	legacy-of-bushwhack	Legacy of Bushwhack
-Runes	legacy-of-wanderlust	Legacy of Wanderlust
-Runes	legacy-of-the-knight-errant	Legacy of The Knight-errant
-Runes	legacy-of-oberns-bastion	Legacy of Obern's Bastion
-Runes	legacy-of-dionadair	Legacy of Dionadair
-Runes	legacy-of-wulfsbane	Legacy of Wulfsbane
-Runes	legacy-of-chernobogs-pillar	Legacy of Chernobog's Pillar
-Runes	legacy-of-alkem-eira	Legacy of Alkem Eira
-Runes	legacy-of-oaksworn	Legacy of Oaksworn
-Runes	legacy-of-dunkelhalt	Legacy of Dunkelhalt
-Runes	legacy-of-rondel-de-ezo	Legacy of Rondel de Ezo
-Runes	legacy-of-brynhands-mark	Legacy of Brynhand's Mark
-Runes	legacy-of-trenchtimbre	Legacy of Trenchtimbre
-Runes	legacy-of-mjölner	Legacy of Mjölner
-Runes	legacy-of-twisted-empyrean	Legacy of Twisted Empyrean
-Runes	legacy-of-hoghunt	Legacy of Hoghunt
-Runes	legacy-of-hrimnors-hymn	Legacy of Hrimnor's Hymn
-Runes	legacy-of-brain-rattler	Legacy of Brain Rattler
-Runes	legacy-of-lifesprig	Legacy of Lifesprig
-Runes	legacy-of-duality	Legacy of Duality
-Runes	legacy-of-tyrannys-grip	Legacy of Tyranny's Grip
-Runes	legacy-of-the-sentry	Legacy of The Sentry
-Runes	legacy-of-adonias-ego	Legacy of Adonia's Ego
-Runes	legacy-of-cursecarver	Legacy of Cursecarver
-Runes	legacy-of-dusk-vigil	Legacy of Dusk Vigil
-Runes	legacy-of-the-blood-thorn	Legacy of The Blood Thorn
-Runes	legacy-of-quill-rain	Legacy of Quill Rain
-Runes	legacy-of-ironbound	Legacy of Ironbound
-Runes	legacy-of-amor-mandragora	Legacy of Amor Mandragora
-Runes	legacy-of-spiteful-floret	Legacy of Spiteful Floret
-Runes	legacy-of-svalinn	Legacy of Svalinn
-Runes	legacy-of-keeper-of-the-arc	Legacy of Keeper of the Arc
-Runes	legacy-of-olrovasara	Legacy of Olrovasara
-Runes	legacy-of-a-worthy-foe	Legacy of A Worthy Foe
-Runes	legacy-of-serles-grit	Legacy of Serle's Grit
-Runes	legacy-of-runeseekers-call	Legacy of Runeseeker's Call
-Runes	legacy-of-facebreaker	Legacy of Facebreaker
 Expedition	expedition-logbook	Expedition Logbook
 Expedition	aldurs-saga	Aldur's Saga
 Expedition	medveds-saga	Medved's Saga
@@ -322,12 +279,6 @@ Expedition	blazing-flux	Blazing Flux
 Expedition	chilling-flux	Chilling Flux
 Expedition	crackling-flux	Crackling Flux
 Expedition	void-flux	Void Flux
-Expedition	thaumaturgic-flux-2	Thaumaturgic Flux (Level 2)
-Expedition	thaumaturgic-flux-3	Thaumaturgic Flux (Level 3)
-Expedition	thaumaturgic-flux-4	Thaumaturgic Flux (Level 4)
-Expedition	thaumaturgic-flux-5	Thaumaturgic Flux (Level 5)
-Expedition	thaumaturgic-flux-6	Thaumaturgic Flux (Level 6)
-Expedition	thaumaturgic-flux-7	Thaumaturgic Flux (Level 7)
 Expedition	thaumaturgic-flux-8	Thaumaturgic Flux (Level 8)
 Expedition	thaumaturgic-flux-9	Thaumaturgic Flux (Level 9)
 Expedition	thaumaturgic-flux-10	Thaumaturgic Flux (Level 10)
@@ -402,6 +353,23 @@ Vaal	tacatis-soul-core-of-affliction	Tacati's Soul Core of Affliction
 Vaal	cholotls-soul-core-of-war	Cholotl's Soul Core of War
 Vaal	citaqualotls-soul-core-of-foulness	Citaqualotl's Soul Core of Foulness
 Vaal	xipocados-soul-core-of-dominion	Xipocado's Soul Core of Dominion
+Vaal	jiquanis-soul-core-of-automation	Jiquani's Soul Core of Automation
+Vaal	jiquanis-soul-core-of-malediction	Jiquani's Soul Core of Malediction
+Vaal	jiquanis-soul-core-of-targeting	Jiquani's Soul Core of Targeting
+Vaal	jiquanis-soul-core-of-rallying	Jiquani's Soul Core of Rallying
+Vaal	jiquanis-soul-core-of-radiance	Jiquani's Soul Core of Radiance
+Vaal	jiquanis-soul-core-of-severing	Jiquani's Soul Core of Severing
+Vaal	jiquanis-soul-core-of-rippling	Jiquani's Soul Core of Rippling
+Vaal	jiquanis-soul-core-of-quaking	Jiquani's Soul Core of Quaking
+Vaal	jiquanis-soul-core-of-munitions	Jiquani's Soul Core of Munitions
+Vaal	jiquanis-soul-core-of-snares	Jiquani's Soul Core of Snares
+Vaal	jiquanis-soul-core-of-abundance	Jiquani's Soul Core of Abundance
+Vaal	jiquanis-soul-core-of-squalls	Jiquani's Soul Core of Squalls
+Vaal	jiquanis-soul-core-of-thundering	Jiquani's Soul Core of Thundering
+Vaal	atziris-soul-core-of-devotion	Atziri's Soul Core of Devotion
+Vaal	atziris-soul-core-of-vitality	Atziri's Soul Core of Vitality
+Vaal	atziris-soul-core-of-alacrity	Atziri's Soul Core of Alacrity
+Vaal	atziris-soul-core-of-inoculation	Atziri's Soul Core of Inoculation
 Delirium	simulacrum-splinter	Simulacrum Splinter
 Delirium	simulacrum	Simulacrum
 Delirium	sep	Liquid Emotions
@@ -470,6 +438,7 @@ Ritual	petition-splinter	Petition Splinter
 Ritual	an-audience-with-the-king	An Audience with the King
 Ritual	call-of-the-shadows	Call of the Shadows
 Ritual	head-of-the-king	Head of the King
+Ritual	sacred-bloom	Sacred Bloom
 Ritual	sep	Omens
 Ritual	omen-of-refreshment	Omen of Refreshment
 Ritual	omen-of-resurgence	Omen of Resurgence
@@ -686,82 +655,6 @@ Uncut Gems	uncut-skill-gem-17	Uncut Skill Gem (Level 17)
 Uncut Gems	uncut-skill-gem-18	Uncut Skill Gem (Level 18)
 Uncut Gems	uncut-skill-gem-19	Uncut Skill Gem (Level 19)
 Uncut Gems	uncut-skill-gem-20	Uncut Skill Gem (Level 20)
-Lineage Support Gems	ataluis-bloodletting	Atalui's Bloodletting
-Lineage Support Gems	einhars-beastrite	Einhar's Beastrite
-Lineage Support Gems	brutus-brain	Brutus' Brain
-Lineage Support Gems	uruks-smelting	Uruk's Smelting
-Lineage Support Gems	paquates-pact	Paquate's Pact
-Lineage Support Gems	vilentas-propulsion	Vilenta's Propulsion
-Lineage Support Gems	ailiths-chimes	Ailith's Chimes
-Lineage Support Gems	tecrods-revenge	Tecrod's Revenge
-Lineage Support Gems	doedres-undoing	Doedre's Undoing
-Lineage Support Gems	rathas-assault	Ratha's Assault
-Lineage Support Gems	arjuns-medal	Arjun's Medal
-Lineage Support Gems	kaoms-madness	Kaom's Madness
-Lineage Support Gems	siones-temper	Sione's Temper
-Lineage Support Gems	ixchels-torment	Ixchel's Torment
-Lineage Support Gems	romiras-requital	Romira's Requital
-Lineage Support Gems	tawhoas-tending	Tawhoa's Tending
-Lineage Support Gems	dominus-grasp	Dominus' Grasp
-Lineage Support Gems	diallas-desire	Dialla's Desire
-Lineage Support Gems	kalisas-crescendo	Kalisa's Crescendo
-Lineage Support Gems	kulemaks-dominion	Kulemak's Dominion
-Lineage Support Gems	amanamus-tithe	Amanamu's Tithe
-Lineage Support Gems	xophs-pyre	Xoph's Pyre
-Lineage Support Gems	eshs-radiance	Esh's Radiance
-Lineage Support Gems	tuls-stillness	Tul's Stillness
-Lineage Support Gems	uul-netols-embrace	Uul-Netol's Embrace
-Lineage Support Gems	rakiatas-flow	Rakiata's Flow
-Lineage Support Gems	garukhans-resolve	Garukhan's Resolve
-Lineage Support Gems	tasalios-rhythm	Tasalio's Rhythm
-Lineage Support Gems	tacatis-ire	Tacati's Ire
-Lineage Support Gems	rigwalds-ferocity	Rigwald's Ferocity
-Lineage Support Gems	khatals-rejuvenation	Khatal's Rejuvenation
-Lineage Support Gems	bhatairs-vengeance	Bhatair's Vengeance
-Lineage Support Gems	uhtreds-exodus	Uhtred's Exodus
-Lineage Support Gems	uhtreds-omen	Uhtred's Omen
-Lineage Support Gems	uhtreds-augury	Uhtred's Augury
-Lineage Support Gems	daressos-passion	Daresso's Passion
-Lineage Support Gems	ahns-citadel	Ahn's Citadel
-Lineage Support Gems	atziris-allure	Atziri's Allure
-Lineage Support Gems	hayoxis-fulmination	Hayoxi's Fulmination
-Lineage Support Gems	zarokhs-refrain	Zarokh's Refrain
-Lineage Support Gems	kurgals-leash	Kurgal's Leash
-Lineage Support Gems	varashtas-blessing	Varashta's Blessing
-Lineage Support Gems	arbiters-ignition	Arbiter's Ignition
-Lineage Support Gems	arakaalis-lust	Arakaali's Lust
-Lineage Support Gems	xibaquas-rending	Xibaqua's Rending
-Lineage Support Gems	guatelitzis-ablation	Guatelitzi's Ablation
-Lineage Support Gems	atziris-communion	Atziri's Communion
-Lineage Support Gems	atziris-impatience	Atziri's Impatience
-Lineage Support Gems	zerphis-infamy	Zerphi's Infamy
-Lineage Support Gems	zarokhs-revolt	Zarokh's Revolt
-Lineage Support Gems	oisins-oath	Oisín's Oath
-Lineage Support Gems	cirels-cultivation	Cirel's Cultivation
-Lineage Support Gems	morganas-tempest	Morgana's Tempest
-Lineage Support Gems	her-declaration	Her Declaration
-Lineage Support Gems	prototype-seventeen	Prototype Seventeen
-Lineage Support Gems	seraphs-heart	Seraph's Heart
-Lineage Support Gems	uhtreds-rite	Uhtred's Rite
-Lineage Support Gems	tricksters-shard	Trickster's Shard
-Lineage Support Gems	arbiters-reach	Arbiter's Reach
-Lineage Support Gems	tangmazus-thurible	Tangmazu's Thurible
-Lineage Support Gems	eshs-prowess	Esh's Prowess
-Lineage Support Gems	breachlords-rift	Breachlord's Rift
-Lineage Support Gems	breachlords-amalgam	Breachlord's Amalgam
-Lineage Support Gems	vruuns-aftermath	Vruun's Aftermath
-Lineage Support Gems	vruuns-inevitability	Vruun's Inevitability
-Lineage Support Gems	uhtreds-constellation	Uhtred's Constellation
-Lineage Support Gems	medveds-felling	Medved's Felling
-Lineage Support Gems	voranas-siege	Vorana's Siege
-Lineage Support Gems	styrns-mountain	Styrn's Mountain
-Lineage Support Gems	styrns-ferocity	Styrn's Ferocity
-Lineage Support Gems	styrns-anthem	Styrn's Anthem
-Lineage Support Gems	cathas-brilliance	Catha's Brilliance
-Lineage Support Gems	mórrigans-insight	Mórrigan's Insight
-Lineage Support Gems	tuls-avalanche	Tul's Avalanche
-Lineage Support Gems	olroths-hubris	Olroth's Hubris
-Lineage Support Gems	olroths-conviction	Olroth's Conviction
 Waystones	waystone-1	Waystone (Tier 1)
 Waystones	waystone-2	Waystone (Tier 2)
 Waystones	waystone-3	Waystone (Tier 3)

@@ -1,4 +1,4 @@
-> ⛔ **POE2 ONLY** ｜ 遊戲版本：**POE2 0.5 "Runes of Aldur"** ｜ 最後整理：**2026-07-27**（各條事實的日期見檔內逐條標註）
+> ⛔ **POE2 ONLY** ｜ 遊戲版本：**POE2 0.5 "Runes of Aldur" 實測；1.0 "Conquerors of Wraeclast" 未重驗**（用到時重驗，確認後改寫日期） ｜ 最後整理：**2026-07-27**（各條事實的日期見檔內逐條標註）
 > ⚠ **poe2scout 並非 POE2 專屬，它同時服務兩款遊戲**（路徑段是 RealmApiId，POE2 是 `poe2`）——本檔只有幣別體系（exalted 為基準）與讀數是 POE2 專屬。
 > POE1 的對應檔是 `../../poe1/knowledge/exchange-rates.md`。若 `REALM=poe1`，停止並改讀那裡。
 > 「**查價一律走 poe2scout，不要用交易站 exchange 掛牌**」是兩款遊戲共通規則，見 [`../../common/tricks.md`](../../common/tricks.md)。

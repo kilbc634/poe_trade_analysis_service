@@ -1,4 +1,4 @@
-> ⛔ **POE2 ONLY** ｜ 遊戲版本：**POE2 0.5 "Runes of Aldur"** ｜ 最後整理：**2026-12-17**（各條事實的日期見檔內逐條標註）
+> ⛔ **POE2 ONLY** ｜ 遊戲版本：**POE2 0.5 "Runes of Aldur" 實測；1.0 "Conquerors of Wraeclast" 未重驗**（用到時重驗，確認後改寫日期） ｜ 最後整理：**2026-12-17**（各條事實的日期見檔內逐條標註）
 > 以下欄位名、回傳格式、幣別與實測數字**只適用 POE2**。若 `REALM=poe1`，停止並改讀 `../../poe1/`。
 
 # POE2 API field & parsing quirks (POE2 欄位名與回傳格式陷阱)

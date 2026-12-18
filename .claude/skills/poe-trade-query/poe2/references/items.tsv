@@ -21,6 +21,8 @@ accessory		Penumbra Amulet
 accessory		Tenebrous Amulet	
 accessory		Veridical Chain	
 accessory		Runemastered Veridical Chain	
+accessory		Scarlet Pendant	
+accessory		Prospero's Coin	
 accessory		Rawhide Belt	
 accessory		Utility Belt	
 accessory		Fine Belt	
@@ -37,6 +39,7 @@ accessory		Stalking Belt
 accessory		Invoking Belt	
 accessory		Sinew Belt	
 accessory		Forking Belt	
+accessory		Loaded Belt	
 accessory		Iron Ring	
 accessory		Gold Ring	
 accessory		Unset Ring	
@@ -66,6 +69,7 @@ accessory		Tenebrous Ring
 accessory	Andvarius	Gold Ring	FLAG:unique
 accessory	Astramentis	Stellar Amulet	FLAG:unique
 accessory	Beacon of Azis	Solar Amulet	FLAG:unique
+accessory	Belmund's Bandolier	Loaded Belt	FLAG:unique
 accessory	Berek's Grip	Two-Stone Ring	FLAG:unique
 accessory	Berek's Pass	Two-Stone Ring	FLAG:unique
 accessory	Berek's Respite	Two-Stone Ring	FLAG:unique
@@ -74,6 +78,7 @@ accessory	Birthright Buckle	Wide Belt	FLAG:unique
 accessory	Blackflame	Amethyst Ring	FLAG:unique
 accessory	Blackheart	Iron Ring	FLAG:unique
 accessory	Blistering Bond	Ruby Ring	FLAG:unique
+accessory	Bonemeld	Gold Amulet	FLAG:unique
 accessory	Byrnabas	Wide Belt	FLAG:unique
 accessory	Bursting Decay	Unset Ring	FLAG:unique
 accessory	Call of the Brotherhood	Topaz Ring	FLAG:unique
@@ -86,11 +91,13 @@ accessory	Darkness Enthroned	Fine Belt	FLAG:unique
 accessory	Death Rush	Emerald Ring	FLAG:unique
 accessory	Defiance of Destiny	Jade Amulet	FLAG:unique
 accessory	Doedre's Damning	Lazuli Ring	FLAG:unique
+accessory	Dreadroar	Bloodstone Amulet	FLAG:unique
 accessory	Dream Fragments	Sapphire Ring	FLAG:unique
 accessory	Eventide Petals	Veridical Chain	FLAG:unique
 accessory	Eventide Petals	Runemastered Veridical Chain	FLAG:unique
 accessory	Evergrasping Ring	Pearl Ring	FLAG:unique
 accessory	Eye of Chayula	Gold Amulet	FLAG:unique
+accessory	Fellflight	Stellar Amulet	FLAG:unique
 accessory	Fireflower	Solar Amulet	FLAG:unique
 accessory	Fixation of Yix	Stellar Amulet	FLAG:unique
 accessory	Gifts from Above	Prismatic Ring	FLAG:unique
@@ -100,11 +107,12 @@ accessory	Grip of Kulemak	Abyssal Signet	FLAG:unique
 accessory	Headhunter	Heavy Belt	FLAG:unique
 accessory	Heartbound Loop	Pearl Ring	FLAG:unique
 accessory	Hinekora's Sight	Stellar Amulet	FLAG:unique
+accessory	Hinekora's Will	Stellar Amulet	FLAG:unique
 accessory	Icefang Orbit	Iron Ring	FLAG:unique
 accessory	Idol of Uldurn	Crimson Amulet	FLAG:unique
 accessory	Igniferis	Crimson Amulet	FLAG:unique
 accessory	Immaculate Adherence	Solar Amulet	FLAG:unique
-accessory	Infernoclasp	Plate Belt	FLAG:unique
+accessory	Molten Tenet	Plate Belt	FLAG:unique
 accessory	Ingenuity	Utility Belt	FLAG:unique
 accessory	Kalandra's Touch	Ring	FLAG:unique
 accessory	Keelhaul	Linen Belt	FLAG:unique
@@ -112,12 +120,15 @@ accessory	Levinstone	Topaz Ring	FLAG:unique
 accessory	Ligurium Talisman	Lapis Amulet	FLAG:unique
 accessory	Mageblood	Utility Belt	FLAG:unique
 accessory	Meginord's Girdle	Rawhide Belt	FLAG:unique
+accessory	Midnight Braid	Linen Belt	FLAG:unique
 accessory	Midnight Braid	Rawhide Belt	FLAG:unique
 accessory	Ming's Heart	Amethyst Ring	FLAG:unique
+accessory	Nighthowl	Lunar Amulet	FLAG:unique
 accessory	Original Sin	Amethyst Ring	FLAG:unique
 accessory	Perandus Seal	Gold Ring	FLAG:unique
 accessory	Polcirkeln	Sapphire Ring	FLAG:unique
 accessory	Prized Pain	Iron Ring	FLAG:unique
+accessory	Reins of the Lord	Scarlet Pendant	FLAG:unique
 accessory	Revered Resin	Amber Amulet	FLAG:unique
 accessory	Rondel of Fragility	Lunar Amulet	FLAG:unique
 accessory	Ryslatha's Coil	Ornate Belt	FLAG:unique
@@ -127,7 +138,9 @@ accessory	Safrin's Resolve	Ring	FLAG:unique
 accessory	Zaida's Longevity	Ring	FLAG:unique
 accessory	Serpent's Egg	Gold Amulet	FLAG:unique
 accessory	Shavronne's Satchel	Fine Belt	FLAG:unique
+accessory	Siegebreaker	Ornate Belt	FLAG:unique
 accessory	Snakepit	Pearl Ring	FLAG:unique
+accessory	Solerai's Radiance	Plate Belt	FLAG:unique
 accessory	Soul Tether	Long Belt	FLAG:unique
 accessory	Stone of Lazhwar	Lapis Amulet	FLAG:unique
 accessory	Strugglescream	Stellar Amulet	FLAG:unique
@@ -139,12 +152,14 @@ accessory	The Gnashing Sash	Wide Belt	FLAG:unique
 accessory	The Pandemonius	Lapis Amulet	FLAG:unique
 accessory	The Taming	Prismatic Ring	FLAG:unique
 accessory	Thief's Torment	Emerald Ring	FLAG:unique
+accessory	Umbilicus Immortalis	Rawhide Belt	FLAG:unique
 accessory	Umbilicus Immortalis	Linen Belt	FLAG:unique
 accessory	Ungil's Harmony	Azure Amulet	FLAG:unique
 accessory	Veilpiercer	Amethyst Ring	FLAG:unique
 accessory	Venopuncture	Iron Ring	FLAG:unique
 accessory	Ventor's Gamble	Gold Ring	FLAG:unique
 accessory	Vigilant View	Emerald Ring	FLAG:unique
+accessory	Vile Communion	Lapis Amulet	FLAG:unique
 accessory	Waistgate	Heavy Belt	FLAG:unique
 accessory	Waistgate	Runemastered Heavy Belt	FLAG:unique
 accessory	Whisper of the Brotherhood	Sapphire Ring	FLAG:unique
@@ -158,11 +173,18 @@ armour		Runeforged Corsair Coat
 armour		Runeforged Smuggler Coat	
 armour		Runemastered Smuggler Coat	
 armour		Strider Vest	
+armour		Runeforged Strider Vest	
 armour		Runemastered Strider Vest	
+armour		Hardleather Coat	
+armour		Runeforged Hardleather Coat	
 armour		Exquisite Vest	
+armour		Runeforged Exquisite Vest	
 armour		Runemastered Exquisite Vest	
-armour		Armoured Vest	
-armour		Runemastered Armoured Vest	
+armour		Belted Coat	
+armour		Runeforged Belted Coat	
+armour		Adorned Coat	
+armour		Runeforged Adorned Coat	
+armour		Runemastered Adorned Coat	
 armour		Runeforged Leather Vest	
 armour		Runemastered Leather Vest	
 armour		Quilted Vest	
@@ -204,7 +226,15 @@ armour		Runemastered Serpentscale Coat
 armour		Corsair Vest	
 armour		Runeforged Corsair Vest	
 armour		Hermit Garb	
+armour		Monastic Garb	
+armour		Runeforged Monastic Garb	
+armour		Reckoner Jacket	
+armour		Runeforged Reckoner Jacket	
+armour		Runemastered Torment Jacket	
+armour		Umbral Garb	
+armour		Runeforged Umbral Garb	
 armour		Assassin Garb	
+armour		Runeforged Assassin Garb	
 armour		Runemastered Assassin Garb	
 armour		Ascetic Garb	
 armour		Runeforged Hermit Garb	
@@ -243,6 +273,8 @@ armour		Runeforged Scoundrel Jacket
 armour		Austere Garb	
 armour		Runeforged Austere Garb	
 armour		Runeforged Ascetic Garb	
+armour		Clandestine Jacket	
+armour		Runeforged Clandestine Jacket	
 armour		Primal Markings	
 armour		Runemastered Primal Markings	
 armour		Tattered Robe	
@@ -250,12 +282,19 @@ armour		Mystic Raiment
 armour		Feathered Raiment	
 armour		Runeforged Feathered Raiment	
 armour		Runeforged Mystic Raiment	
-armour		Plated Raiment	
-armour		Runemastered Plated Raiment	
+armour		Imperial Robe	
+armour		Runeforged Imperial Robe	
+armour		Scholar's Raiment	
+armour		Runeforged Scholar's Raiment	
+armour		Runemastered Scholar's Raiment	
 armour		Havoc Raiment	
+armour		Runeforged Havoc Raiment	
 armour		Runemastered Havoc Raiment	
+armour		Arcane Raiment	
+armour		Runeforged Arcane Raiment	
+armour		Runemastered Arcane Raiment	
 armour		Enlightened Robe	
-armour		Runemastered Enlightened Robe	
+armour		Runeforged Enlightened Robe	
 armour		Runeforged Tattered Robe	
 armour		Runemastered Tattered Robe	
 armour		Feathered Robe	
@@ -302,10 +341,16 @@ armour		Chieftain Cuirass
 armour		Warlord Cuirass	
 armour		Runeforged Warlord Cuirass	
 armour		Runeforged Chieftain Cuirass	
+armour		Colosseum Plate	
+armour		Runeforged Colosseum Plate	
 armour		Champion Cuirass	
 armour		Runeforged Champion Cuirass	
+armour		Glorious Plate	
+armour		Runeforged Glorious Plate	
 armour		Conqueror Plate	
 armour		Runeforged Conqueror Plate	
+armour		Abyssal Cuirass	
+armour		Runeforged Abyssal Cuirass	
 armour		Runeforged Rusted Cuirass	
 armour		Runemastered Rusted Cuirass	
 armour		Fur Plate	
@@ -345,8 +390,15 @@ armour		Runemastered Vaal Cuirass
 armour		Juggernaut Plate	
 armour		Runeforged Juggernaut Plate	
 armour		Chain Mail	
+armour		Gladiator Armour	
+armour		Runeforged Gladiator Armour	
 armour		Heroic Armour	
+armour		Runeforged Heroic Armour	
 armour		Runemastered Heroic Armour	
+armour		Tournament Mail	
+armour		Runeforged Tournament Mail	
+armour		Overclad Armour	
+armour		Runeforged Overclad Armour	
 armour		Ring Mail	
 armour		Runeforged Chain Mail	
 armour		Runemastered Chain Mail	
@@ -388,6 +440,7 @@ armour		Runeforged Thane Mail
 armour		Runeforged Ancestral Mail	
 armour		Runemastered Ancestral Mail	
 armour		Lamellar Mail	
+armour		Runeforged Lamellar Mail	
 armour		Grand Regalia	
 armour		Runemastered Grand Regalia	
 armour		Sacrificial Regalia	
@@ -399,11 +452,18 @@ armour		Runemastered Grasping Mail
 armour		Runefather's Grasping Mail	
 armour		Garment	
 armour		Runeforged Garment	
+armour		Maji Platemail	
 armour		Pilgrim Vestments	
+armour		Venerated Mantle	
+armour		Runeforged Venerated Mantle	
 armour		Revered Vestments	
+armour		Runeforged Revered Vestments	
 armour		Runemastered Revered Vestments	
 armour		Corvus Mantle	
+armour		Runeforged Corvus Mantle	
 armour		Runemastered Corvus Mantle	
+armour		Zenith Vestments	
+armour		Runeforged Zenith Vestments	
 armour		Templar Vestments	
 armour		Runeforged Pilgrim Vestments	
 armour		Runemastered Pilgrim Vestments	
@@ -444,6 +504,7 @@ armour		Runeforged Seastorm Mantle
 armour		Runeforged Tideseer Mantle	
 armour		Runemastered Tideseer Mantle	
 armour		Gilded Vestments	
+armour		Runeforged Gilded Vestments	
 armour		Runemastered Gilded Vestments	
 armour		Ornate Ringmail	
 armour		Runemastered Ornate Ringmail	
@@ -462,12 +523,11 @@ armour		Embossed Boots
 armour		Sleek Boots	
 armour		Runeforged Embossed Boots	
 armour		Runemastered Embossed Boots	
-armour		Steeltoe Boots	
 armour		Studded Boots	
 armour		Runeforged Studded Boots	
 armour		Cavalry Boots	
 armour		Runeforged Cavalry Boots	
-armour		Runeforged Steeltoe Boots	
+armour		Runemastered Studded Boots	
 armour		Lizardscale Boots	
 armour		Serpentscale Boots	
 armour		Runeforged Serpentscale Boots	
@@ -479,6 +539,10 @@ armour		Flared Boots
 armour		Drakeskin Boots	
 armour		Runeforged Drakeskin Boots	
 armour		Runeforged Flared Boots	
+armour		Leatherplate Boots	
+armour		Runeforged Leatherplate Boots	
+armour		Embroidered Boots	
+armour		Runeforged Embroidered Boots	
 armour		Frayed Shoes	
 armour		Wayfarer Shoes	
 armour		Wanderer Shoes	
@@ -502,7 +566,11 @@ armour		Daggerfoot Shoes
 armour		Runeforged Daggerfoot Shoes	
 armour		Runeforged Steelpoint Shoes	
 armour		Velour Shoes	
+armour		Runeforged Velour Shoes	
 armour		Runemastered Velour Shoes	
+armour		Bladed Shoes	
+armour		Runeforged Bladed Shoes	
+armour		Featherweight Boots	
 armour		Straw Sandals	
 armour		Runeforged Straw Sandals	
 armour		Runemastered Straw Sandals	
@@ -534,6 +602,10 @@ armour		Flax Sandals
 armour		Sekhema Sandals	
 armour		Runeforged Sekhema Sandals	
 armour		Runeforged Flax Sandals	
+armour		Studded Sandals	
+armour		Runeforged Studded Sandals	
+armour		Elaborate Sandals	
+armour		Runeforged Elaborate Sandals	
 armour		Rough Greaves	
 armour		Runeforged Rough Greaves	
 armour		Runemastered Rough Greaves	
@@ -565,6 +637,10 @@ armour		Reefsteel Greaves
 armour		Tasalian Greaves	
 armour		Runeforged Tasalian Greaves	
 armour		Runeforged Reefsteel Greaves	
+armour		Monument Greaves	
+armour		Runeforged Monument Greaves	
+armour		Totemic Greaves	
+armour		Runeforged Totemic Greaves	
 armour		Mail Sabatons	
 armour		Soldiering Sabatons	
 armour		Veteran Sabatons	
@@ -589,6 +665,10 @@ armour		Blacksteel Sabatons
 armour		Runeforged Blacksteel Sabatons	
 armour		Runeforged Covered Sabatons	
 armour		Runemastered Covered Sabatons	
+armour		Flexile Sabatons	
+armour		Runeforged Flexile Sabatons	
+armour		Bold Sabatons	
+armour		Runeforged Bold Sabatons	
 armour		Grand Cuisses	
 armour		Runemastered Grand Cuisses	
 armour		Padded Leggings	
@@ -612,6 +692,10 @@ armour		Weaver Leggings
 armour		Cryptic Leggings	
 armour		Runeforged Cryptic Leggings	
 armour		Runeforged Weaver Leggings	
+armour		Gilt Leggings	
+armour		Runeforged Gilt Leggings	
+armour		Pious Leggings	
+armour		Runeforged Pious Leggings	
 armour		Ancient Leggings	
 armour		Runemastered Ancient Leggings	
 armour		Twig Focus	
@@ -619,6 +703,12 @@ armour		Whorl Focus
 armour		Tasalian Focus	
 armour		Runeforged Tasalian Focus	
 armour		Runeforged Whorl Focus	
+armour		Attuned Focus	
+armour		Runeforged Elegant Focus	
+armour		Radiant Focus	
+armour		Runeforged Attuned Focus	
+armour		Oracular Focus	
+armour		Runeforged Magus Focus	
 armour		Runeforged Twig Focus	
 armour		Runemastered Twig Focus	
 armour		Woven Focus	
@@ -690,7 +780,10 @@ armour		Polished Bracers
 armour		Runeforged Polished Bracers	
 armour		Runeforged Fine Bracers	
 armour		Runemastered Fine Bracers	
+armour		Hardened Bracers	
+armour		Runeforged Hardened Bracers	
 armour		Engraved Bracers	
+armour		Runeforged Engraved Bracers	
 armour		Gauze Wraps	
 armour		Bandage Wraps	
 armour		War Wraps	
@@ -714,9 +807,12 @@ armour		Buckled Wraps
 armour		Secured Wraps	
 armour		Runeforged Secured Wraps	
 armour		Runeforged Buckled Wraps	
+armour		Runemastered Buckled Wraps	
 armour		Furtive Wraps	
+armour		Runeforged Furtive Wraps	
 armour		Runemastered Furtive Wraps	
 armour		Utility Wraps	
+armour		Runeforged Utility Wraps	
 armour		Runemastered Utility Wraps	
 armour		Torn Gloves	
 armour		Runeforged Torn Gloves	
@@ -751,7 +847,10 @@ armour		Runeforged Sirenscale Gloves
 armour		Runeforged Pauascale Gloves	
 armour		Runemastered Pauascale Gloves	
 armour		Embroidered Gloves	
+armour		Runeforged Embroidered Gloves	
 armour		Runemastered Embroidered Gloves	
+armour		Adorned Gloves	
+armour		Runeforged Adorned Gloves	
 armour		Stocky Mitts	
 armour		Runeforged Stocky Mitts	
 armour		Runemastered Stocky Mitts	
@@ -784,7 +883,10 @@ armour		Massive Mitts
 armour		Runeforged Massive Mitts	
 armour		Runeforged Detailed Mitts	
 armour		Titan Mitts	
+armour		Runeforged Titan Mitts	
 armour		Runemastered Titan Mitts	
+armour		Destroyer Mitts	
+armour		Runeforged Destroyer Mitts	
 armour		Ringmail Gauntlets	
 armour		Ironmail Gauntlets	
 armour		Steelmail Gauntlets	
@@ -810,8 +912,10 @@ armour		Runeforged Blacksteel Gauntlets
 armour		Runeforged Plate Gauntlets	
 armour		Runemastered Plate Gauntlets	
 armour		Burnished Gauntlets	
+armour		Runeforged Burnished Gauntlets	
 armour		Runemastered Burnished Gauntlets	
 armour		Ornate Gauntlets	
+armour		Runeforged Ornate Gauntlets	
 armour		Grand Manchettes	
 armour		Runemastered Grand Manchettes	
 armour		Rope Cuffs	
@@ -838,13 +942,19 @@ armour		Adherent Cuffs
 armour		Runeforged Adherent Cuffs	
 armour		Runeforged Kalguuran Cuffs	
 armour		Runemastered Verisium Cuffs	
+armour		Righteous Cuffs	
+armour		Runeforged Righteous Cuffs	
+armour		Signet Cuffs	
+armour		Runeforged Signet Cuffs	
 armour		Tethering Bands	
 armour		Golden Visage	
 armour		Shabby Hood	
 armour		Covert Hood	
+armour		Runeforged Covert Hood	
 armour		Runemastered Covert Hood	
-armour		Armoured Cap	
-armour		Runemastered Armoured Cap	
+armour		Plumed Cap	
+armour		Runeforged Plumed Cap	
+armour		Runemastered Plumed Cap	
 armour		Rotted Hood	
 armour		Runeforged Shabby Hood	
 armour		Runemastered Shabby Hood	
@@ -857,6 +967,7 @@ armour		Runemastered Felt Cap
 armour		Lace Hood	
 armour		Narrow Hood	
 armour		Runeforged Lace Hood	
+armour		Runemastered Lace Hood	
 armour		Swathed Cap	
 armour		Wrapped Cap	
 armour		Runeforged Wrapped Cap	
@@ -882,6 +993,7 @@ armour		Leatherbound Hood
 armour		Runeforged Leatherbound Hood	
 armour		Runemastered Leatherbound Hood	
 armour		Velvet Cap	
+armour		Runeforged Velvet Cap	
 armour		Runemastered Velvet Cap	
 armour		Hewn Mask	
 armour		Oak Mask	
@@ -916,10 +1028,16 @@ armour		Grinning Mask
 armour		Runeforged Grinning Mask	
 armour		Runeforged Solid Mask	
 armour		Runemastered Solid Mask	
+armour		Shaded Mask	
+armour		Runeforged Shaded Mask	
 armour		Death Mask	
+armour		Runeforged Death Mask	
 armour		Runemastered Death Mask	
 armour		Twig Circlet	
+armour		Twilight Tiara	
+armour		Runeforged Twilight Tiara	
 armour		Magus Tiara	
+armour		Runeforged Magus Tiara	
 armour		Runemastered Magus Tiara	
 armour		Druidic Circlet	
 armour		Runeforged Twig Circlet	
@@ -959,7 +1077,13 @@ armour		Ancestral Tiara
 armour		Runeforged Ancestral Tiara	
 armour		Runeforged Jade Tiara	
 armour		Runemastered Jade Tiara	
+armour		Noble Circlet	
+armour		Runeforged Noble Circlet	
 armour		Rusted Greathelm	
+armour		Goliath Greathelm	
+armour		Runeforged Goliath Greathelm	
+armour		Guardian Greathelm	
+armour		Runeforged Guardian Greathelm	
 armour		Corroded Greathelm	
 armour		Runeforged Rusted Greathelm	
 armour		Runemastered Rusted Greathelm	
@@ -997,6 +1121,8 @@ armour		Runeforged Commander Greathelm
 armour		Fierce Greathelm	
 armour		Runeforged Fierce Greathelm	
 armour		Runemastered Fierce Greathelm	
+armour		Sentinel Greathelm	
+armour		Runeforged Sentinel Greathelm	
 armour		Brimmed Helm	
 armour		Domed Helm	
 armour		Runeforged Brimmed Helm	
@@ -1029,7 +1155,10 @@ armour		Closed Helm
 armour		Gladiatorial Helm	
 armour		Runeforged Closed Helm	
 armour		Decorated Helm	
+armour		Runeforged Decorated Helm	
 armour		Runemastered Decorated Helm	
+armour		Gallant Helm	
+armour		Runeforged Gallant Helm	
 armour		Grand Visage	
 armour		Runemastered Grand Visage	
 armour		Ancient Visor	
@@ -1067,15 +1196,23 @@ armour		Cryptic Crown
 armour		Runeforged Cryptic Crown	
 armour		Runeforged Spiritbone Crown	
 armour		Runemastered Spiritbone Crown	
+armour		Lavish Crown	
+armour		Runeforged Lavish Crown	
+armour		Archon Crown	
+armour		Runeforged Archon Crown	
 armour		Tenebrous Crown	
 armour		Runemastered Tenebrous Crown	
 armour		Leather Buckler	
 armour		Pearl Buckler	
 armour		Runeforged Pearl Buckler	
 armour		Ornate Buckler	
+armour		Runeforged Ornate Buckler	
 armour		Runemastered Ornate Buckler	
 armour		Array Buckler	
+armour		Runeforged Array Buckler	
 armour		Runemastered Array Buckler	
+armour		Aegis Buckler	
+armour		Runeforged Aegis Buckler	
 armour		Runeforged Leather Buckler	
 armour		Runemastered Leather Buckler	
 armour		Wooden Buckler	
@@ -1084,7 +1221,6 @@ armour		Runeforged Wooden Buckler
 armour		Runemastered Wooden Buckler	
 armour		Plated Buckler	
 armour		Painted Buckler	
-armour		Runeforged Ornate Buckler	
 armour		Runeforged Plated Buckler	
 armour		Runemastered Plated Buckler	
 armour		Iron Buckler	
@@ -1120,7 +1256,12 @@ armour		Ancestor Tower Shield
 armour		Tawhoan Tower Shield	
 armour		Runeforged Tawhoan Tower Shield	
 armour		Runeforged Ancestor Tower Shield	
+armour		Phalanx Tower Shield	
+armour		Runeforged Phalanx Tower Shield	
+armour		Defiant Tower Shield	
+armour		Runeforged Defiant Tower Shield	
 armour		Blacksteel Tower Shield	
+armour		Runeforged Blacksteel Tower Shield	
 armour		Runemastered Blacksteel Tower Shield	
 armour		Runeforged Splintered Tower Shield	
 armour		Runemastered Splintered Tower Shield	
@@ -1163,8 +1304,12 @@ armour		Crucible Tower Shield
 armour		Runeforged Crucible Tower Shield	
 armour		Runemastered Crucible Tower Shield	
 armour		Hardwood Targe	
+armour		Aureate Targe	
 armour		Golden Targe	
 armour		Runeforged Golden Targe	
+armour		Runeforged Aureate Targe	
+armour		Grand Targe	
+armour		Runeforged Grand Targe	
 armour		Ironwood Targe	
 armour		Runeforged Hardwood Targe	
 armour		Runemastered Hardwood Targe	
@@ -1197,9 +1342,15 @@ armour		Stratified Targe
 armour		Runeforged Stratified Targe	
 armour		Carved Targe	
 armour		Runeforged Carved Targe	
+armour		Mosaic Targe	
+armour		Runeforged Mosaic Targe	
 armour		Venerable Defender	
 armour		Runemastered Venerable Defender	
 armour		Blazon Crest Shield	
+armour		Empyreal Crest Shield	
+armour		Runeforged Empyreal Crest Shield	
+armour		Deified Crest Shield	
+armour		Runeforged Deified Crest Shield	
 armour		Painted Crest Shield	
 armour		Runeforged Blazon Crest Shield	
 armour		Runemastered Blazon Crest Shield	
@@ -1238,6 +1389,8 @@ armour		Runeforged Blacksteel Crest Shield
 armour		Runeforged Wayward Crest Shield	
 armour		Seer Crest Shield	
 armour		Runeforged Seer Crest Shield	
+armour		Stoic Crest Shield	
+armour		Runeforged Stoic Crest Shield	
 armour		Glacial Fortress	
 armour		Runemastered Glacial Fortress	
 armour		Broadhead Quiver	
@@ -1253,12 +1406,14 @@ armour		Primed Quiver
 armour		Penetrating Quiver	
 armour	Ab Aeterno	Grand Cuisses	FLAG:unique
 armour	Ab Aeterno	Runemastered Grand Cuisses	FLAG:unique
-armour	Aerisvane's Wings	Burnished Gauntlets	FLAG:unique
-armour	Aerisvane's Wings	Runemastered Burnished Gauntlets	FLAG:unique
+armour	Abyssus	Goliath Greathelm	FLAG:unique
+armour	Aegis Aurora	Deified Crest Shield	FLAG:unique
+armour	Pledge of Absolution	Burnished Gauntlets	FLAG:unique
+armour	Pledge of Absolution	Runemastered Burnished Gauntlets	FLAG:unique
 armour	Alkem Eira	Blazon Crest Shield	FLAG:unique
 armour	Alkem Eira	Runemastered Blazon Crest Shield	FLAG:unique
-armour	Alpha's Howl	Armoured Cap	FLAG:unique
-armour	Alpha's Howl	Runemastered Armoured Cap	FLAG:unique
+armour	Alpha's Howl	Plumed Cap	FLAG:unique
+armour	Alpha's Howl	Runemastered Plumed Cap	FLAG:unique
 armour	Apep's Supremacy	Voodoo Focus	FLAG:unique
 armour	Apep's Supremacy	Runemastered Voodoo Focus	FLAG:unique
 armour	Apron of Emiran	Hermit Garb	FLAG:unique
@@ -1281,6 +1436,8 @@ armour	Atziri's Step	Cinched Boots	FLAG:unique
 armour	Atziri's Step	Runemastered Cinched Boots	FLAG:unique
 armour	Aurseize	Layered Gauntlets	FLAG:unique
 armour	Aurseize	Runemastered Layered Gauntlets	FLAG:unique
+armour	Beetlebite	Threaded Shoes	FLAG:unique
+armour	Beetlebite	Runemastered Threaded Shoes	FLAG:unique
 armour	Beetlebite	Velour Shoes	FLAG:unique
 armour	Beetlebite	Runemastered Velour Shoes	FLAG:unique
 armour	Belly of the Beast	Explorer Armour	FLAG:unique
@@ -1317,6 +1474,7 @@ armour	Bronzebeard	Runemastered Horned Crown	FLAG:unique
 armour	Bushwhack	Lizardscale Boots	FLAG:unique
 armour	Bushwhack	Runemastered Lizardscale Boots	FLAG:unique
 armour	Cadiro's Gambit	Primed Quiver	FLAG:unique
+armour	Caged Mammoth	Titan Mitts	FLAG:unique
 armour	Calgyra's Arc	Ornate Buckler	FLAG:unique
 armour	Calgyra's Arc	Runemastered Ornate Buckler	FLAG:unique
 armour	Candlemaker	Sombre Gloves	FLAG:unique
@@ -1353,6 +1511,7 @@ armour	Crown of the Victor	Iron Crown	FLAG:unique
 armour	Crown of the Victor	Runemastered Iron Crown	FLAG:unique
 armour	Crown of Thorns	Twig Circlet	FLAG:unique
 armour	Crown of Thorns	Runemastered Twig Circlet	FLAG:unique
+armour	Daresso's Defiance	Gladiator Armour	FLAG:unique
 armour	Darkray Vectors	Braced Sabatons	FLAG:unique
 armour	Darkray Vectors	Runemastered Braced Sabatons	FLAG:unique
 armour	Death Articulated	Ornate Gauntlets	FLAG:unique
@@ -1381,9 +1540,11 @@ armour	Doryani's Prototype	Scale Mail	FLAG:unique
 armour	Doryani's Prototype	Runemastered Scale Mail	FLAG:unique
 armour	Dreadfist	Bolstered Mitts	FLAG:unique
 armour	Dreadfist	Runemastered Bolstered Mitts	FLAG:unique
+armour	Dreamer's Benediction	Spiral Wraps	FLAG:unique
 armour	Drillneck	Penetrating Quiver	FLAG:unique
 armour	Dunkelhalt	Leather Buckler	FLAG:unique
 armour	Dunkelhalt	Runemastered Leather Buckler	FLAG:unique
+armour	Duskblight	Bold Sabatons	FLAG:unique
 armour	Dustbloom	Studded Vest	FLAG:unique
 armour	Dustbloom	Runemastered Studded Vest	FLAG:unique
 armour	Edyrn's Tusks	Iron Cuirass	FLAG:unique
@@ -1408,6 +1569,7 @@ armour	Facebreaker	Stocky Mitts	FLAG:unique
 armour	Facebreaker	Runemastered Stocky Mitts	FLAG:unique
 armour	Feathered Fortress	Crescent Targe	FLAG:unique
 armour	Feathered Fortress	Runemastered Crescent Targe	FLAG:unique
+armour	Fidelio	Shaded Mask	FLAG:unique
 armour	Forbidden Gaze	Chain Tiara	FLAG:unique
 armour	Forgotten Warden	Primal Markings	FLAG:unique
 armour	Forgotten Warden	Runemastered Primal Markings	FLAG:unique
@@ -1443,13 +1605,13 @@ armour	Hateforge	Moulded Mitts	FLAG:unique
 armour	Hateforge	Runemastered Moulded Mitts	FLAG:unique
 armour	Heatshiver	Velvet Cap	FLAG:unique
 armour	Heatshiver	Runemastered Velvet Cap	FLAG:unique
-armour	Horns of Bynden	Rusted Greathelm	FLAG:unique
-armour	Horns of Bynden	Runemastered Rusted Greathelm	FLAG:unique
+armour	Horns of Brynden	Rusted Greathelm	FLAG:unique
+armour	Horns of Brynden	Runemastered Rusted Greathelm	FLAG:unique
 armour	Horror's Flight	Engraved Bracers	FLAG:unique
 armour	Reverie	Shaman Mantle	FLAG:unique
 armour	Reverie	Runemastered Shaman Mantle	FLAG:unique
-armour	Hyrri's Ire	Armoured Vest	FLAG:unique
-armour	Hyrri's Ire	Runemastered Armoured Vest	FLAG:unique
+armour	Hyrri's Ire	Adorned Coat	FLAG:unique
+armour	Hyrri's Ire	Runemastered Adorned Coat	FLAG:unique
 armour	Icetomb	Mail Vestments	FLAG:unique
 armour	Icetomb	Runemastered Mail Vestments	FLAG:unique
 armour	Idle Hands	Sectioned Bracers	FLAG:unique
@@ -1458,6 +1620,8 @@ armour	Indigon	Magus Tiara	FLAG:unique
 armour	Indigon	Runemastered Magus Tiara	FLAG:unique
 armour	Innsmouth	Shabby Hood	FLAG:unique
 armour	Innsmouth	Runemastered Shabby Hood	FLAG:unique
+armour	Irongrasp	Knight Armour	FLAG:unique
+armour	Irongrasp	Runemastered Knight Armour	FLAG:unique
 armour	Irongrasp	Vagabond Armour	FLAG:unique
 armour	Irongrasp	Runemastered Vagabond Armour	FLAG:unique
 armour	Ironride	Visored Helm	FLAG:unique
@@ -1468,12 +1632,15 @@ armour	Kaltenhalt	Ridged Buckler	FLAG:unique
 armour	Kaltenhalt	Runemastered Ridged Buckler	FLAG:unique
 armour	Kaom's Heart	Conqueror Plate	FLAG:unique
 armour	Kaom's Heart	Runeforged Conqueror Plate	FLAG:unique
+armour	Kaom's Roots	Monument Greaves	FLAG:unique
 armour	Keeper of the Arc	Spiritbone Crown	FLAG:unique
 armour	Keeper of the Arc	Runemastered Spiritbone Crown	FLAG:unique
+armour	Killjoy	Buckled Wraps	FLAG:unique
+armour	Killjoy	Runemastered Buckled Wraps	FLAG:unique
 armour	Killjoy	Linen Wraps	FLAG:unique
 armour	Killjoy	Runemastered Linen Wraps	FLAG:unique
-armour	Kingsguard	Full Plate	FLAG:unique
-armour	Kingsguard	Runemastered Full Plate	FLAG:unique
+armour	The Biting Gale	Full Plate	FLAG:unique
+armour	The Biting Gale	Runemastered Full Plate	FLAG:unique
 armour	Kitoko's Current	Jewelled Gloves	FLAG:unique
 armour	Kitoko's Current	Runemastered Jewelled Gloves	FLAG:unique
 armour	Leer Cast	Hooded Mask	FLAG:unique
@@ -1513,6 +1680,7 @@ armour	Nightfall	Glacial Fortress	FLAG:unique
 armour	Nightfall	Runemastered Glacial Fortress	FLAG:unique
 armour	Nightscale	Pauascale Gloves	FLAG:unique
 armour	Nightscale	Runemastered Pauascale Gloves	FLAG:unique
+armour	Nightwalker	Frayed Shoes	FLAG:unique
 armour	Nocturne	Wooden Buckler	FLAG:unique
 armour	Nocturne	Runemastered Wooden Buckler	FLAG:unique
 armour	Northpaw	Suede Bracers	FLAG:unique
@@ -1531,8 +1699,9 @@ armour	Plaguefinger	Gauze Wraps	FLAG:unique
 armour	Plaguefinger	Runemastered Gauze Wraps	FLAG:unique
 armour	Powertread	Hunting Shoes	FLAG:unique
 armour	Powertread	Runemastered Hunting Shoes	FLAG:unique
-armour	Pragmatism	Explorer Armour	FLAG:unique
+armour	Pragmatism	Maji Platemail	FLAG:unique
 armour	Pragmatism	Runemastered Explorer Armour	FLAG:unique
+armour	Pragmatism	Explorer Armour	FLAG:unique
 armour	Prayers for Rain	Keth Raiment	FLAG:unique
 armour	Prayers for Rain	Runemastered Keth Raiment	FLAG:unique
 armour	Prism Guardian	Intricate Crest Shield	FLAG:unique
@@ -1542,7 +1711,7 @@ armour	Quatl's Molt	Runemastered Serpentscale Coat	FLAG:unique
 armour	Queen of the Forest	Smuggler Coat	FLAG:unique
 armour	Queen of the Forest	Runemastered Smuggler Coat	FLAG:unique
 armour	Radiant Grief	Lace Hood	FLAG:unique
-armour	Radiant Grief	Runeforged Lace Hood	FLAG:unique
+armour	Radiant Grief	Runemastered Lace Hood	FLAG:unique
 armour	Rathpith Globe	Sacred Focus	FLAG:unique
 armour	Rathpith Globe	Runemastered Plumed Focus	FLAG:unique
 armour	Rearguard	Blunt Quiver	FLAG:unique
@@ -1566,14 +1735,15 @@ armour	Scold's Bridle	Jade Tiara	FLAG:unique
 armour	Scold's Bridle	Runemastered Jade Tiara	FLAG:unique
 armour	Serpent's Lesson	Tonal Focus	FLAG:unique
 armour	Serpent's Lesson	Runemastered Tonal Focus	FLAG:unique
+armour	Seven-League Step	Featherweight Boots	FLAG:unique
 armour	Shackles of the Wretched	Aged Cuffs	FLAG:unique
 armour	Shackles of the Wretched	Runemastered Aged Cuffs	FLAG:unique
 armour	Shankgonne	Covered Sabatons	FLAG:unique
 armour	Shankgonne	Runemastered Covered Sabatons	FLAG:unique
 armour	Sierran Inheritance	Marabout Garb	FLAG:unique
 armour	Sierran Inheritance	Runemastered Marabout Garb	FLAG:unique
-armour	Silks of Veneration	Enlightened Robe	FLAG:unique
-armour	Silks of Veneration	Runemastered Enlightened Robe	FLAG:unique
+armour	Silks of Veneration	Arcane Raiment	FLAG:unique
+armour	Silks of Veneration	Runemastered Arcane Raiment	FLAG:unique
 armour	Silverthorne	Spiked Buckler	FLAG:unique
 armour	Silverthorne	Runemastered Spiked Buckler	FLAG:unique
 armour	Sine Aequo	Grand Manchettes	FLAG:unique
@@ -1584,8 +1754,11 @@ armour	Snakebite	Spined Bracers	FLAG:unique
 armour	Snakebite	Runemastered Spined Bracers	FLAG:unique
 armour	Solus Ipse	Grand Visage	FLAG:unique
 armour	Solus Ipse	Runemastered Grand Visage	FLAG:unique
+armour	Sorrowshroud	Ascetic Garb	FLAG:unique
 armour	Soul Mantle	Sacrificial Mantle	FLAG:unique
 armour	Soul Mantle	Runemastered Sacrificial Mantle	FLAG:unique
+armour	Spinehail	Penetrating Quiver	FLAG:unique
+armour	Stalwart Ode	Laminate Buckler	FLAG:unique
 armour	Starkonja's Head	Leatherbound Hood	FLAG:unique
 armour	Starkonja's Head	Runemastered Leatherbound Hood	FLAG:unique
 armour	Sunsplinter	Array Buckler	FLAG:unique
@@ -1610,26 +1783,30 @@ armour	The Brass Dome	Champion Cuirass	FLAG:unique
 armour	The Brass Dome	Runeforged Champion Cuirass	FLAG:unique
 armour	The Bringer of Rain	Decorated Helm	FLAG:unique
 armour	The Bringer of Rain	Runemastered Decorated Helm	FLAG:unique
+armour	The Celestial Brace	Destroyer Mitts	FLAG:unique
 armour	The Coming Calamity	Heroic Armour	FLAG:unique
 armour	The Coming Calamity	Runemastered Heroic Armour	FLAG:unique
 armour	The Covenant	Altar Robe	FLAG:unique
 armour	The Covenant	Runemastered Altar Robe	FLAG:unique
-armour	The Dancing Mirage	Wayfarer Jacket	FLAG:unique
-armour	The Dancing Mirage	Runemastered Wayfarer Jacket	FLAG:unique
+armour	Vow of Naoma	Wayfarer Jacket	FLAG:unique
+armour	Vow of Naoma	Runemastered Wayfarer Jacket	FLAG:unique
 armour	The Deepest Tower	Spiritbone Crown	FLAG:unique
 armour	The Devouring Diadem	Wicker Tiara	FLAG:unique
 armour	The Devouring Diadem	Runemastered Wicker Tiara	FLAG:unique
 armour	The Eternal Spark	Crystal Focus	FLAG:unique
 armour	The Eternal Spark	Runemastered Crystal Focus	FLAG:unique
 armour	The Fallen Formation	Lamellar Mail	FLAG:unique
+armour	The Hallowed Monarch	Lavish Crown	FLAG:unique
 armour	The Hollow Mask	Hewn Mask	FLAG:unique
 armour	The Hollow Mask	Runemastered Hewn Mask	FLAG:unique
+armour	The Honoured Dead	Closed Helm	FLAG:unique
 armour	The Road Warrior	Raider Plate	FLAG:unique
 armour	The Infinite Pursuit	Bronze Greaves	FLAG:unique
 armour	The Infinite Pursuit	Runemastered Bronze Greaves	FLAG:unique
 armour	The Knight-errant	Mail Sabatons	FLAG:unique
 armour	The Knight-errant	Runemastered Mail Sabatons	FLAG:unique
 armour	The Lethal Draw	Sacral Quiver	FLAG:unique
+armour	The Leviathan	Chieftain Cuirass	FLAG:unique
 armour	The Master's Reach	Tethering Bands	FLAG:unique
 armour	The Mutable Star	Cleric Vestments	FLAG:unique
 armour	The Mutable Star	Runemastered Cleric Vestments	FLAG:unique
@@ -1644,6 +1821,7 @@ armour	The Sunken Vessel	Runemastered Knight Armour	FLAG:unique
 armour	The Surrender	Vaal Tower Shield	FLAG:unique
 armour	The Surrender	Runemastered Vaal Tower Shield	FLAG:unique
 armour	The Surrender	Stone Tower Shield	FLAG:unique
+armour	The Thaumic Draw	Volant Quiver	FLAG:unique
 armour	The Three Dragons	Solid Mask	FLAG:unique
 armour	The Three Dragons	Runemastered Solid Mask	FLAG:unique
 armour	The Unleashed	Revered Vestments	FLAG:unique
@@ -1653,15 +1831,18 @@ armour	The Vertex	Runemastered Tribal Mask	FLAG:unique
 armour	The Vile Knight	Shielded Helm	FLAG:unique
 armour	The Vile Knight	Runemastered Shielded Helm	FLAG:unique
 armour	The Wailing Wall	Effigial Tower Shield	FLAG:unique
+armour	The Wanderer	Leather Vest	FLAG:unique
 armour	Threaded Light	Woven Focus	FLAG:unique
 armour	Threaded Light	Runemastered Woven Focus	FLAG:unique
 armour	Thrillsteel	Spired Greathelm	FLAG:unique
 armour	Thrillsteel	Runemastered Spired Greathelm	FLAG:unique
 armour	Thunderfist	Utility Wraps	FLAG:unique
 armour	Thunderfist	Runemastered Utility Wraps	FLAG:unique
-armour	Thunderstep	Steeltoe Boots	FLAG:unique
+armour	Thunderstep	Studded Boots	FLAG:unique
+armour	Thunderstep	Runemastered Studded Boots	FLAG:unique
 armour	Titanrot Cataphract	Maraketh Cuirass	FLAG:unique
 armour	Titanrot Cataphract	Runemastered Maraketh Cuirass	FLAG:unique
+armour	Torchoak Step	Reefsteel Greaves	FLAG:unique
 armour	Trampletoe	Trimmed Greaves	FLAG:unique
 armour	Trampletoe	Runemastered Trimmed Greaves	FLAG:unique
 armour	Treefingers	Riveted Mitts	FLAG:unique
@@ -1674,8 +1855,8 @@ armour	Vestige of Darkness	Tenebrous Crown	FLAG:unique
 armour	Vestige of Darkness	Runemastered Tenebrous Crown	FLAG:unique
 armour	Visage of Ayah	Beaded Circlet	FLAG:unique
 armour	Visage of Ayah	Runemastered Beaded Circlet	FLAG:unique
-armour	Vis Mortis	Plated Raiment	FLAG:unique
-armour	Vis Mortis	Runemastered Plated Raiment	FLAG:unique
+armour	Vis Mortis	Scholar's Raiment	FLAG:unique
+armour	Vis Mortis	Runemastered Scholar's Raiment	FLAG:unique
 armour	Voll's Protector	Plated Vestments	FLAG:unique
 armour	Voll's Protector	Runemastered Ironclad Vestments	FLAG:unique
 armour	Voll's Protector	Ironclad Vestments	FLAG:unique
@@ -1701,6 +1882,8 @@ armour	Wulfsbane	Painted Tower Shield	FLAG:unique
 armour	Wulfsbane	Runemastered Painted Tower Shield	FLAG:unique
 armour	Yriel's Fostering	Strider Vest	FLAG:unique
 armour	Yriel's Fostering	Runemastered Strider Vest	FLAG:unique
+armour	Zerphi's Serape	Reckoner Jacket	FLAG:unique
+armour	Zerphi's Serape	Runemastered Torment Jacket	FLAG:unique
 armour	Zerphi's Serape	Scalper's Jacket	FLAG:unique
 armour	Zerphi's Serape	Runemastered Scalper's Jacket	FLAG:unique
 currency		Preserved Rib	
@@ -1715,6 +1898,23 @@ currency		Preserved Vertebrae
 currency		Preserved Jawbone	
 currency		Ancient Jawbone	
 currency		Gnawed Jawbone	
+currency		Incurable Hide	
+currency		Undying Hide	
+currency		Scarlet Hide	
+currency		Sanguar Thread	
+currency		Bloodvial of Eldra	
+currency		Raw Bloodstone	
+currency		Auric Gold	
+currency		Eternal Gold	
+currency		Vermilion Gold	
+currency		Sanguar Oil	
+currency		Bloodvial of Komaki	
+currency		Bloodvial of Rithva	
+currency		Bloodvial of Sevira	
+currency		Sanguine Iron	
+currency		Sovereign Iron	
+currency		Crimson Iron	
+currency		Sanguar Resin	
 currency		Artificer's Orb	
 currency		Artificer's Shard	
 currency		Orb of Augmentation	
@@ -2008,6 +2208,7 @@ currency		Black Scythe Artifact
 currency		Order Artifact	
 currency		Sun Artifact	
 currency		Rogue's Marker	
+currency		Sacred Bloom	
 currency		Azmeri Reliquary Key	
 currency		Xesht's Reliquary Key	
 currency		Tangmazu's Reliquary Key	
@@ -2097,7 +2298,7 @@ currency		Ancient Rune of Detonation
 currency		Ancient Rune of Retaliation	
 currency		Rune of Vitality	
 currency		Rune of the Hunt	
-currency		Rune of Acrobatics	
+currency		Rune of Liberation	
 currency		Rune of Culmination	
 currency		Rune of Renown	
 currency		Rune of Accumulation	
@@ -2109,6 +2310,9 @@ currency		Rune of Consistency
 currency		Rune of Reach	
 currency		Rune of Vital Flame	
 currency		Rune of Confrontation	
+currency		Ancient Rune of Extraction	
+currency		Ancient Rune of Blades	
+currency		Ancient Rune of Mechanism	
 currency		Ancient Rune of the Titan	
 currency		Ancient Rune of Shattering	
 currency		Ancient Rune of Prowess	
@@ -2117,10 +2321,12 @@ currency		Ancient Rune of Discovery
 currency		Ancient Rune of Decay	
 currency		Ancient Rune of Witchcraft	
 currency		Legacy of Adonia's Ego	
+currency		Legacy of Aegis Aurora	
 currency		Legacy of Alkem Eira	
 currency		Legacy of Amor Mandragora	
 currency		Legacy of Ashrend	
 currency		Legacy of Blackbraid	
+currency		Legacy of Bluetongue	
 currency		Legacy of Brain Rattler	
 currency		Legacy of Bramblejack	
 currency		Legacy of Briarpatch	
@@ -2134,18 +2340,23 @@ currency		Legacy of Crown of Thorns
 currency		Legacy of Cursecarver	
 currency		Legacy of Deathblow	
 currency		Legacy of Deidbell	
+currency		Legacy of Dionadair	
 currency		Legacy of Duality	
+currency		Legacy of Dunkelhalt	
 currency		Legacy of Dusk Vigil	
-currency		Legacy of Edyrns Tusks	
+currency		Legacy of Edyrn's Tusks	
 currency		Legacy of Elevore	
 currency		Legacy of Erian's Cobble	
-currency		Legacy of A Worthy Foe	
+currency		Legacy of Ervig's Cane	
+currency		Legacy of Eyes of the Runefather	
 currency		Legacy of Ezomyte Peak	
 currency		Legacy of Facebreaker	
 currency		Legacy of Foxshade	
+currency		Legacy of Gatecrasher	
+currency		Legacy of Greentusk	
 currency		Legacy of Greymake	
 currency		Legacy of Hoghunt	
-currency		Legacy of Horns of Bynden	
+currency		Legacy of Horns of Brynden	
 currency		Legacy of Hrimnor's Hymn	
 currency		Legacy of Ironbound	
 currency		Legacy of Keeper of the Arc	
@@ -2158,13 +2369,17 @@ currency		Legacy of Oaksworn
 currency		Legacy of Obern's Bastion	
 currency		Legacy of Olrovasara	
 currency		Legacy of Quill Rain	
+currency		Legacy of Redbeak	
 currency		Legacy of Rondel de Ezo	
 currency		Legacy of Runeseeker's Call	
 currency		Legacy of Serle's Grit	
+currency		Legacy of Seske's Spoon	
+currency		Legacy of Shiversting	
 currency		Legacy of Spiteful Floret	
 currency		Legacy of Starkonja's Head	
 currency		Legacy of Svalinn	
 currency		Legacy of The Blood Thorn	
+currency		Legacy of The Fallen Formation	
 currency		Legacy of The Knight-errant	
 currency		Legacy of The Sentry	
 currency		Legacy of The Smiling Knight	
@@ -2176,6 +2391,7 @@ currency		Legacy of Twisted Empyrean
 currency		Legacy of Tyranny's Grip	
 currency		Legacy of Wanderlust	
 currency		Legacy of Wings of Caelyn	
+currency		Legacy of Winter's Bite	
 currency		Legacy of Wulfsbane	
 currency		Greater Rune of Leadership	
 currency		Craiceann's Rune of Warding	
@@ -2265,8 +2481,25 @@ currency		Tacati's Soul Core of Affliction
 currency		Cholotl's Soul Core of War	
 currency		Citaqualotl's Soul Core of Foulness	
 currency		Xipocado's Soul Core of Dominion	
+currency		Jiquani's Soul Core of Automation	
+currency		Jiquani's Soul Core of Malediction	
+currency		Jiquani's Soul Core of Targeting	
+currency		Jiquani's Soul Core of Rallying	
 currency		Zalatl's Soul Core of Insulation	
+currency		Jiquani's Soul Core of Radiance	
+currency		Jiquani's Soul Core of Severing	
+currency		Jiquani's Soul Core of Rippling	
+currency		Jiquani's Soul Core of Quaking	
+currency		Jiquani's Soul Core of Munitions	
+currency		Jiquani's Soul Core of Snares	
+currency		Jiquani's Soul Core of Abundance	
+currency		Jiquani's Soul Core of Squalls	
+currency		Jiquani's Soul Core of Thundering	
+currency		Atziri's Soul Core of Devotion	
 currency		Topotante's Soul Core of Dampening	
+currency		Atziri's Soul Core of Vitality	
+currency		Atziri's Soul Core of Alacrity	
+currency		Atziri's Soul Core of Inoculation	
 currency		Atmohua's Soul Core of Retreat	
 currency		Quipolatl's Soul Core of Flow	
 currency		Tzamoto's Soul Core of Ferocity	
@@ -2275,6 +2508,7 @@ currency		Opiloti's Soul Core of Assault
 currency		Guatelitzi's Soul Core of Endurance	
 currency		Soul Core of Quipolatl	
 currency		Soul Core of Atmohua	
+currency		Soul Core of Vizoma	
 currency		Bear Idol	
 currency		Boar Idol	
 currency		Cat Idol	
@@ -2329,10 +2563,12 @@ flask		Colossal Mana Flask
 flask		Gargantuan Mana Flask	
 flask		Transcendent Mana Flask	
 flask		Ultimate Mana Flask	
+flask		Anemic Flask	
 flask	Arakaali's Gift	Antidote Charm	FLAG:unique
 flask	Beira's Anguish	Dousing Charm	FLAG:unique
 flask	Blood of the Warrior	Gargantuan Life Flask	FLAG:unique
 flask	Breath of the Mountains	Sapphire Charm	FLAG:unique
+flask	Cradle of Blood	Anemic Flask	FLAG:unique
 flask	Forsaken Bangle	Amethyst Charm	FLAG:unique
 flask	For Utopia	Stone Charm	FLAG:unique
 flask	Lavianga's Spirits	Gargantuan Mana Flask	FLAG:unique
@@ -2349,6 +2585,7 @@ flask	Uhtred's Chalice	Transcendent Mana Flask	FLAG:unique
 flask	Valako's Roar	Topaz Charm	FLAG:unique
 gem		Alchemist's Boon	
 gem		Ancestral Cry	
+gem		Arcane Parry	
 gem		Archmage	
 gem		Armour Piercing Rounds	
 gem		Attrition	
@@ -2365,6 +2602,7 @@ gem		Snap
 gem		Combat Frenzy	
 gem		Convalescence	
 gem		Cull The Weak	
+gem		Cyclone	
 gem		Dark Effigy	
 gem		Defiance Banner	
 gem		Detonating Arrow	
@@ -2390,7 +2628,7 @@ gem		Freezing Mark
 gem		Freezing Salvo	
 gem		Frost Darts	
 gem		Frozen Locus	
-gem		Galvanic Shards	
+gem		Shockburst Shards	
 gem		Gas Arrow	
 gem		Gas Grenade	
 gem		Gathering Storm	
@@ -2414,8 +2652,9 @@ gem		Magma Barrier
 gem		Magnetic Salvo	
 gem		Mana Remnants	
 gem		Mantra of Destruction	
-gem		Mirage Archer	
+gem		Projected Mirage	
 gem		Molten Blast	
+gem		Molten Forge	
 gem		Mortar Cannon	
 gem		Oil Barrage	
 gem		Oil Grenade	
@@ -2434,9 +2673,11 @@ gem		Reaper's Invocation
 gem		Resonating Shield	
 gem		Sacrifice	
 gem		Scavenged Plating	
+gem		Scrap Collector	
+gem		Shadow Assault	
 gem		Shard Scavenger	
 gem		Shield Wall	
-gem		Shockburst Rounds	
+gem		Galvanic Rounds	
 gem		Shockchain Arrow	
 gem		Siege Cascade	
 gem		Siphon Elements	
@@ -2506,8 +2747,14 @@ gem		Barrier Invocation
 gem		Rampage	
 gem		Bind Spectre	
 gem		Bitter Dead	
+gem		Blade Conduit	
+gem		Blade of Night	
+gem		Blade Plunge	
+gem		Blade Vortex	
 gem		Blasphemy	
 gem		Blood Hunt	
+gem		Bloodied Blade	
+gem		Blood Rage	
 gem		Bone Offering	
 gem		Boneshatter	
 gem		Briarpatch	
@@ -2518,33 +2765,50 @@ gem		Cast on Freeze
 gem		Cast on Ignite	
 gem		Cast on Minion Death	
 gem		Cast on Shock	
+gem		Charged Slash	
 gem		Charged Staff	
+gem		Cloak of Darkness	
+gem		Cluster Trap	
+gem		Cobra Lash	
 gem		Comet	
+gem		Concussive Trap	
 gem		Conductive Runes	
 gem		Conductivity	
 gem		Contagion	
+gem		Contingency Plan	
 gem		Despair	
+gem		Detonate	
 gem		Detonate Dead	
 gem		Detonate Living	
 gem		Disengage	
+gem		Duplicity	
 gem		Earthquake	
+gem		Earthrend	
 gem		Earthshatter	
+gem		Echoing Strikes	
+gem		Eclipse	
+gem		Electrocution Trap	
 gem		Ember Fusillade	
 gem		Enfeeble	
+gem		Engage	
 gem		Escape Shot	
 gem		Essence Drain	
 gem		Eternal March	
 gem		Eternal Rage	
+gem		Ethereal Knives	
+gem		Eviscerate	
 gem		Explosive Transmutation	
 gem		Eye of Winter	
 gem		Falling Thunder	
 gem		Ferocious Roar	
 gem		Firestorm	
+gem		Fire Trap	
 gem		Flameblast	
 gem		Flame Wall	
 gem		Flammability	
 gem		Flicker Strike	
 gem		Fragments Of The Past	
+gem		Freezing Trap	
 gem		Frostbolt	
 gem		Frost Bomb	
 gem		Frostflame Nova	
@@ -2553,7 +2817,10 @@ gem		Furious Slam
 gem		Ghost Dance	
 gem		Glacial Cascade	
 gem		Glacial Lance	
+gem		Gladiator's Prowess	
+gem		Grim Bargain	
 gem		Grim Pillars	
+gem		Haemorrhage	
 gem		Herald of Ash	
 gem		Herald of Ice	
 gem		Herald of Thunder	
@@ -2564,6 +2831,8 @@ gem		Ice Nova
 gem		Ice Strike	
 gem		Incinerate	
 gem		Infernal Cry	
+gem		Intimidate	
+gem		Jagged Edge	
 gem		Killing Palm	
 gem		Leap Slam	
 gem		Leylines	
@@ -2573,27 +2842,40 @@ gem		Lightning Spear
 gem		Lightning Warp	
 gem		Lingering Illusion	
 gem		Mana Tempest	
+gem		Nightmare	
+gem		Null Trap	
 gem		Orb of Storms	
 gem		Pain Offering	
+gem		Perforate	
+gem		Pestilent Volley	
 gem		Plague Bearer	
+gem		Poison Trap	
 gem		Powered by Verisium	
 gem		Rain of Arrows	
 gem		Rain of Blades	
+gem		Rain of Steel	
 gem		Raise Zombie	
 gem		Rapid Assault	
 gem		Refutation	
 gem		Remnants of Kalguur	
+gem		Rending Dash	
 gem		Repulsion	
 gem		Rhoa Mount	
 gem		Artillery Ballista	
 gem		Rolling Magma	
 gem		Rolling Slam	
 gem		Runic Reprieve	
+gem		Sandblast	
+gem		Sand Scour	
 gem		Savage Fury	
+gem		Seething Metal	
 gem		Seismic Cry	
+gem		Shadow Extraction	
 gem		Shattering Palm	
 gem		Shield Charge	
+gem		Shock and Awe	
 gem		Shockwave Totem	
+gem		Shroud	
 gem		Skeletal Arsonist	
 gem		Skeletal Brute	
 gem		Skeletal Cleric	
@@ -2601,12 +2883,16 @@ gem		Skeletal Frost Mage
 gem		Skeletal Reaver	
 gem		Skeletal Sniper	
 gem		Skeletal Storm Mage	
+gem		Skewer	
 gem		Skyfall	
+gem		Slicing Winds	
 gem		Sniper's Mark	
+gem		Soul Extraction	
 gem		Spark	
 gem		Spearfield	
 gem		Spell Totem	
 gem		Spiral Volley	
+gem		Spirits of Solerai	
 gem		Staggering Palm	
 gem		Sunder	
 gem		Supercharged Slam	
@@ -2638,6 +2924,8 @@ gem		Uncut Skill Gem (Level 7)
 gem		Uncut Skill Gem (Level 8)	
 gem		Uncut Skill Gem (Level 9)	
 gem		Verisium Manifestations	
+gem		Viper's Bite	
+gem		Viper Strike	
 gem		Volcanic Fissure	
 gem		Volcano	
 gem		Voltaic Barrier	
@@ -2646,50 +2934,66 @@ gem		Vulnerability
 gem		Walking Calamity	
 gem		Wardbound Minions	
 gem		Wave of Frost	
+gem		Weaver's Trap	
 gem		Whirling Assault	
+gem		Whirling Blades	
 gem		Whirling Slash	
+gem		Whispers of the Damned	
 gem		Wind Blast	
 gem		Wolf Pack	
 gem		Pounce	
-gem		Projectile Acceleration I	
-gem		Projectile Acceleration III	
-gem		Projectile Acceleration II	
+gem		Worldcutter	
+gem		Projectile Acceleration	
+gem		Ballistics	
+gem		Phasing	
+gem		Abundant Remnants I	
+gem		Abundant Remnants II	
 gem		Aftershock I	
 gem		Aftershock II	
 gem		Ahn's Citadel	
 gem		Ailith's Chimes	
-gem		Ambush	
+gem		Find Weakness	
+gem		Amplification	
+gem		Ancestral Advantage	
 gem		Arcane Surge	
 gem		Rapid Casting I	
-gem		Rapid Casting III	
+gem		Shifting Rapid Casting	
 gem		Rapid Casting II	
 gem		Atalui's Bloodletting	
+gem		Atmospheric Mana	
+gem		Beguiling Shades	
 gem		Behead I	
 gem		Behead II	
 gem		Bhatair's Vengeance	
 gem		Biting Frost I	
 gem		Biting Frost II	
+gem		Blade Eruption	
 gem		Blazing Critical	
-gem		Blind I	
-gem		Blind II	
+gem		Surprise Attack	
+gem		Blinding Potency	
 gem		Bloodlust	
+gem		Bloodthirst	
+gem		Blood Reave	
 gem		Knockback	
-gem		Bounty I	
+gem		Bounty	
 gem		Bounty II	
+gem		Breaking Pin	
 gem		Break Posture	
 gem		Brittle Armour	
 gem		Brutality I	
-gem		Brutality III	
+gem		Pure Brutality	
 gem		Brutality II	
 gem		Brutus' Brain	
 gem		Heightened Accuracy I	
 gem		Heightened Accuracy II	
 gem		Burning Inscription	
 gem		Bursting Plague	
+gem		Calculated Traps	
 gem		Cannibalism I	
 gem		Cannibalism II	
 gem		Catalysing Elements	
 gem		Chain I	
+gem		Chain Reaction	
 gem		Chain III	
 gem		Chain II	
 gem		Chaos Attunement	
@@ -2697,14 +3001,17 @@ gem		Chaos Mastery
 gem		Charged Mark	
 gem		Clarity I	
 gem		Clarity II	
+gem		Cleaving Stance	
 gem		Close Combat I	
 gem		Close Combat II	
+gem		Cloud Of Vipers	
 gem		Cold Exposure	
 gem		Cold Attunement	
 gem		Cold Mastery	
-gem		Cold Penetration	
+gem		Elemental Penetration	
 gem		Combo Finisher I	
 gem		Combo Finisher II	
+gem		Combustion	
 gem		Escalating Poison	
 gem		Concentrated Area	
 gem		Concussive Runes	
@@ -2716,35 +3023,41 @@ gem		Corrosion
 gem		Corrupting Cry I	
 gem		Paquate's Pact	
 gem		Corrupting Cry II	
-gem		Shock Conduction	
+gem		Shock Conduction I	
 gem		Shock Conduction II	
 gem		Creeping Chill	
 gem		Crescendo I	
-gem		Crescendo III	
+gem		Ancestral Crescendo	
 gem		Crescendo II	
+gem		Dark Torture	
 gem		Coursing Current	
 gem		Deadly Herald	
 gem		Deadly Poison I	
 gem		Deadly Poison II	
-gem		Projectile Deceleration I	
-gem		Projectile Deceleration II	
+gem		Decay	
+gem		Heavy Projectiles I	
+gem		Heavy Projectiles II	
 gem		Deep Cuts I	
 gem		Deep Cuts II	
 gem		Deep Freeze	
+gem		Defensive Stance	
 gem		Armour Demolisher I	
 gem		Armour Demolisher II	
 gem		Lasting Ground	
 gem		Devastate	
 gem		Daze	
+gem		Dismember I	
+gem		Dismember II	
 gem		Drain Ailments	
+gem		Durability II	
 gem		Echoing Cry	
 gem		Einhar's Beastrite	
 gem		Electrocute	
 gem		Elemental Army	
 gem		Elemental Discharge	
 gem		Elemental Focus	
-gem		Empowered Sparks I	
-gem		Empowered Sparks II	
+gem		Charged Sparks	
+gem		Polar Sparks	
 gem		Slow Potency	
 gem		Energy Barrier	
 gem		Enraged Warcry I	
@@ -2753,35 +3066,40 @@ gem		Poison I
 gem		Poison III	
 gem		Poison II	
 gem		Eonyr's Thunder	
+gem		Eroding Sands	
+gem		Escalating Totems	
 gem		Essence Harvest	
 gem		Eternal Flame I	
-gem		Eternal Flame III	
+gem		Inferno	
 gem		Eternal Flame II	
 gem		Eternal Mark	
+gem		Excision	
 gem		Execute I	
 gem		Execute III	
 gem		Execute II	
 gem		Expand	
 gem		Exploit Weakness	
 gem		Accelerated Growth	
-gem		Accelerated Growth II	
+gem		Malignant Growth	
+gem		Explosive Retreat	
 gem		Exposing Cry	
-gem		Fan The Flames	
+gem		Fan The Flames I	
 gem		Fan The Flames II	
 gem		Compressed Duration I	
 gem		Compressed Duration II	
 gem		Feeding Frenzy I	
 gem		Feeding Frenzy II	
 gem		Fiery Death	
+gem		Ancestral Inferno	
 gem		Fire Exposure	
 gem		Fire Attunement	
 gem		Fire Mastery	
-gem		Fire Penetration I	
 gem		Fire Penetration II	
 gem		Fist Of Kalguur	
 gem		Fist of War I	
 gem		Fist of War III	
 gem		Fist of War II	
+gem		Font of Anger	
 gem		Font of Blood	
 gem		Font of Mana	
 gem		Font of Rage	
@@ -2790,8 +3108,14 @@ gem		Fortress I
 gem		Fortress II	
 gem		Frostfire	
 gem		Frost Nexus	
+gem		Galvanising Blades I	
+gem		Galvanising Blades II	
 gem		Freeze	
+gem		Glorious Carnage	
 gem		Gorge	
+gem		Gouge	
+gem		Greatwolf's Bane	
+gem		Growing Storm	
 gem		Healing Runes	
 gem		Heavy Swing	
 gem		Heightened Curse	
@@ -2799,6 +3123,7 @@ gem		Herbalism I
 gem		Herbalism II	
 gem		Hex Bloom	
 gem		Hourglass	
+gem		Hyrri's Draw	
 gem		Ice Bite I	
 gem		Ice Bite II	
 gem		Ignite I	
@@ -2806,18 +3131,24 @@ gem		Ignite III
 gem		Ignite II	
 gem		Immolate	
 gem		Impact Shockwave	
+gem		Impaling Blade I	
+gem		Impaling Blade III	
+gem		Impaling Blade II	
 gem		Impending Doom	
-gem		Inexorable Critical I	
-gem		Inexorable Critical II	
+gem		Imminent Doom	
+gem		Inexorable Critical	
+gem		Avowed Inexorable Critical	
+gem		Infernal Empowerment	
 gem		Infernal Legion I	
 gem		Infernal Legion III	
 gem		Infernal Legion II	
 gem		Cooldown Recovery I	
 gem		Cooldown Recovery II	
+gem		Inner Rage	
 gem		Efficiency I	
 gem		Efficiency II	
-gem		Jagged Ground I	
-gem		Jagged Ground II	
+gem		Jagged Ground	
+gem		Tectonic Ground	
 gem		Bleed I	
 gem		Bleed IV	
 gem		Bleed III	
@@ -2832,19 +3163,20 @@ gem		Life Leech II
 gem		Lightning Exposure	
 gem		Lightning Attunement	
 gem		Lightning Mastery	
-gem		Lightning Penetration	
+gem		Viridi's Lead	
 gem		Lockdown	
 gem		Longshot I	
 gem		Longshot II	
+gem		Lunar Bombardment	
 gem		Magnified Area I	
 gem		Magnified Area II	
 gem		Maim	
 gem		Mana Bounty	
 gem		Mana Flare	
-gem		Mark of Siphoning	
+gem		Mark of Siphoning I	
 gem		Mark of Siphoning II	
 gem		Rapid Attacks I	
-gem		Rapid Attacks III	
+gem		Frantic Rapid Attacks	
 gem		Rapid Attacks II	
 gem		Meat Shield I	
 gem		Meat Shield II	
@@ -2853,18 +3185,24 @@ gem		Minion Splash I
 gem		Minion Splash II	
 gem		Mobility	
 gem		Momentum	
+gem		Multitrap	
 gem		Murderous Intent	
 gem		Neural Overload	
-gem		Nova Projectiles I	
-gem		Nova Projectiles II	
+gem		Ngamahu's Fire	
+gem		Nova Projectiles	
+gem		Burst Nova	
 gem		Oisín's Oath	
 gem		Olroth's Hubris	
 gem		Opening Move	
+gem		Open Wound	
+gem		Open Wound II	
 gem		Overabundance I	
 gem		Overabundance II	
-gem		Overcharge	
+gem		Overchannel	
+gem		Overamplification	
 gem		Stun I	
-gem		Stun III	
+gem		Overpowering Fury	
+gem		Relentless Stun	
 gem		Stun II	
 gem		Perpetual Charge	
 gem		Prolonged Duration I	
@@ -2873,48 +3211,71 @@ gem		Physical Mastery
 gem		Pierce I	
 gem		Pierce III	
 gem		Pierce II	
-gem		Pin I	
+gem		Pin	
+gem		Pinned	
 gem		Pinpoint Critical	
 gem		Pin III	
 gem		Pin II	
-gem		Practical Magic I	
+gem		Planned Fuse	
+gem		Practical Magic	
 gem		Practical Magic II	
 gem		Precision I	
 gem		Precision II	
 gem		Premeditation	
 gem		Elemental Armament I	
-gem		Elemental Armament III	
+gem		Elemental Confluence	
 gem		Elemental Armament II	
 gem		Charge Profusion I	
 gem		Charge Profusion II	
+gem		Prolonged Electrocution	
+gem		Puppet Master I	
+gem		Puppet Master II	
+gem		Quench	
 gem		Rage I	
 gem		Rage III	
 gem		Rage II	
 gem		Rending Apex	
+gem		Reprieve	
+gem		Resilient Shades I	
+gem		Resilient Shades II	
 gem		Rising Tempest	
 gem		Runeforged Blades	
 gem		Runic Extraction	
 gem		Runic Infusion	
 gem		Ruthless	
+gem		Sand and Death	
+gem		Sandstorm	
 gem		Multishot I	
 gem		Multishot II	
 gem		Scouring Flame	
 gem		Searing Flame I	
+gem		Searing Flame III	
 gem		Searing Flame II	
 gem		Second Wind I	
 gem		Second Wind III	
 gem		Second Wind II	
+gem		Sevira's Devotion	
+gem		Sevira's Malice	
+gem		Sharpened Blades	
+gem		Shattering Parry	
 gem		Shock Siphon	
+gem		Silas' Hunger	
+gem		Sitting Duck	
+gem		Skitterbots	
 gem		Tectonic Slams	
+gem		Solerai's Spite	
 gem		Soul Drain	
 gem		Mana Leech	
+gem		Spectral Staggershot	
+gem		Spectral Twinshot	
 gem		Spell Echo	
-gem		Armour Break I	
+gem		Armour Break	
 gem		Armour Break III	
 gem		Armour Break II	
 gem		Stormfire	
+gem		Stunforged	
 gem		Supercritical	
-gem		Thrill of the Kill	
+gem		Thrill of the Kill I	
 gem		Thrill of the Kill II	
 gem		Unbreakable	
 gem		Uncut Support Gem	
@@ -2924,11 +3285,15 @@ gem		Uncut Support Gem (Level 3)
 gem		Uncut Support Gem (Level 4)	
 gem		Uncut Support Gem (Level 5)	
 gem		Unleash	
+gem		Unstable Ground	
 gem		Uruk's Smelting	
+gem		Vampirism	
 gem		Vilenta's Propulsion	
 gem		Vitality I	
 gem		Vitality II	
+gem		Volatile Shades	
 gem		Wildfire	
+gem		Wind Blades	
 gem		Window of Opportunity I	
 gem		Window of Opportunity II	
 gem		Wind Wave	
@@ -2946,11 +3311,11 @@ gem		Alignment I
 gem		Alignment III	
 gem		Alignment II	
 gem		Amanamu's Tithe	
-gem		Ambrosia	
+gem		Ambrosia I	
 gem		Ambrosia II	
 gem		Ammo Conservation I	
 gem		Arjun's Medal	
-gem		Ammo Conservation III	
+gem		Measured Ammo Conservation	
 gem		Ammo Conservation II	
 gem		Ancestral Aid	
 gem		Ancestral Call I	
@@ -2962,6 +3327,7 @@ gem		Arakaali's Lust
 gem		Arbiter's Ignition	
 gem		Arbiter's Reach	
 gem		Armour Explosion	
+gem		Armour Implosion	
 gem		Arms Length	
 gem		Astral Projection	
 gem		Atziri's Allure	
@@ -2973,7 +3339,7 @@ gem		Barbs III
 gem		Barbs II	
 gem		Battershout	
 gem		Bidding I	
-gem		Bidding III	
+gem		Master's Will	
 gem		Bidding II	
 gem		Blindside	
 gem		Hobble	
@@ -2998,9 +3364,11 @@ gem		Charged Shots I
 gem		Charged Shots II	
 gem		Charm Bounty	
 gem		Clash	
+gem		Cold Inhibitor	
 gem		Ratha's Assault	
 gem		Commandment	
 gem		Commiserate	
+gem		Conceal	
 gem		Concoct I	
 gem		Concoct II	
 gem		Considered Casting	
@@ -3009,6 +3377,7 @@ gem		Corpse Conservation
 gem		Crackling Barrier	
 gem		Crater	
 gem		Crazed Minions	
+gem		From the Icy Brink	
 gem		Crystalline Shards	
 gem		Culling Strike I	
 gem		Culling Strike II	
@@ -3017,10 +3386,12 @@ gem		Culmination II
 gem		Cursed Ground	
 gem		Danse Macabre	
 gem		Daresso's Passion	
+gem		Darktongue's Reproach	
 gem		Dauntless	
 gem		Dazing Cry	
 gem		Dazzle	
 gem		Deadly Resolve	
+gem		Deatheater	
 gem		Deathmarch	
 gem		Decaying Hex	
 gem		Defy I	
@@ -3042,7 +3413,7 @@ gem		Persistent Ground II
 gem		Double Barrel I	
 gem		Double Barrel III	
 gem		Double Barrel II	
-gem		Durability	
+gem		Durability I	
 gem		Embitter	
 gem		Enduring Impact I	
 gem		Enduring Impact II	
@@ -3059,21 +3430,23 @@ gem		Short Fuse II
 gem		Extraction	
 gem		Ferocity	
 gem		Selfless Remnants	
+gem		Fire Inhibitor	
 gem		First Blood	
-gem		Flamepierce	
+gem		Innocence's Ambition	
 gem		Flow	
 gem		Fluke	
 gem		Ixchel's Torment	
 gem		Focused Curse	
-gem		Freezefork	
-gem		Fresh Clip I	
-gem		Fresh Clip II	
+gem		Sin's Lament	
+gem		Fresh Clip	
+gem		Rapid Clip	
 gem		Frozen Spite	
 gem		Gambleshot	
 gem		Garukhan's Resolve	
 gem		Glacier	
 gem		Cirel's Cultivation	
 gem		Greatwood II	
+gem		Grounding Rod	
 gem		Guatelitzi's Ablation	
 gem		Haemocrystals	
 gem		Hardy Totems I	
@@ -3091,12 +3464,13 @@ gem		Impale
 gem		Boundless Energy I	
 gem		Boundless Energy II	
 gem		Incision	
-gem		Inhibitor	
+gem		Infusion Inhibitor	
+gem		Charge Inhibitor	
 gem		Innervate	
 gem		Intense Agony	
-gem		Remnant Potency I	
+gem		Remnant Potency	
 gem		Remnant Potency III	
-gem		Remnant Potency II	
+gem		Remnant Resonance	
 gem		Reinforced Totems I	
 gem		Reinforced Totems II	
 gem		Kalisa's Crescendo	
@@ -3106,14 +3480,17 @@ gem		Kulemak's Dominion
 gem		Kurgal's Leash	
 gem		Last Gasp	
 gem		Leverage	
-gem		Living Lightning	
+gem		Lightning Inhibitor	
+gem		Living Lightning I	
 gem		Living Lightning II	
 gem		Long Fuse I	
 gem		Long Fuse II	
 gem		Loyalty	
+gem		Lundara's Gale	
 gem		Magnetic Remnants	
 gem		Malady	
 gem		Medved's Felling	
+gem		Meginord's Pride	
 gem		Minion Instability	
 gem		Minion Pact I	
 gem		Minion Pact II	
@@ -3132,8 +3509,8 @@ gem		Dominus' Grasp
 gem		Poison Spores	
 gem		Potential	
 gem		Practiced Combo	
-gem		Profanity I	
-gem		Profanity II	
+gem		Profanity	
+gem		Pervasive Profanity	
 gem		Prototype Seventeen	
 gem		Punch Through	
 gem		Pursuit I	
@@ -3149,7 +3526,7 @@ gem		Overreach
 gem		Rearm I	
 gem		Rearm II	
 gem		Refraction I	
-gem		Refraction III	
+gem		Subjugation	
 gem		Refraction II	
 gem		Retaliate I	
 gem		Retaliate II	
@@ -3166,7 +3543,7 @@ gem		Rime
 gem		Rip	
 gem		Ritualistic Curse	
 gem		Romira's Requital	
-gem		Rupture	
+gem		Compound Fracture	
 gem		Rusted Spikes	
 gem		Sacrificial Lamb I	
 gem		Sacrificial Lamb II	
@@ -3175,13 +3552,14 @@ gem		See Red
 gem		Seraph's Heart	
 gem		Shocking Leap	
 gem		Electromagnetism	
-gem		Mark for Death	
+gem		Mark for Death I	
 gem		Mark for Death II	
 gem		Skittering Stone I	
 gem		Skittering Stone II	
 gem		Spar	
 gem		Spectral Volley	
 gem		Spell Cascade	
+gem		Splintering Ice	
 gem		Splinter Totem I	
 gem		Splinter Totem II	
 gem		Static Shocks	
@@ -3198,7 +3576,7 @@ gem		Styrn's Ferocity
 gem		Styrn's Mountain	
 gem		Encroaching Ground	
 gem		Swift Affliction I	
-gem		Swift Affliction III	
+gem		Acute Affliction	
 gem		Swift Affliction II	
 gem		Syzygy	
 gem		Tacati's Ire	
@@ -3226,8 +3604,8 @@ gem		Unerring Power
 gem		Unsteady Tempo	
 gem		Untouchable	
 gem		Unyielding	
-gem		Upheaval I	
-gem		Upheaval II	
+gem		Upheaval	
+gem		Seismic Upheaval	
 gem		Upwelling I	
 gem		Upwelling II	
 gem		Uul-Netol's Embrace	
@@ -3243,6 +3621,7 @@ gem		Vorana's Siege
 gem		Vruun's Aftermath	
 gem		Vruun's Inevitability	
 gem		Warm Blooded	
+gem		Wasting Hex	
 gem		Wildshards I	
 gem		Sione's Temper	
 gem		Wildshards II	
@@ -3271,6 +3650,7 @@ jewel	Grand Spectrum	Sapphire	FLAG:unique
 jewel	Heart of the Well	Diamond	FLAG:unique
 jewel	Heroic Tragedy	Timeless Jewel	FLAG:unique
 jewel	Megalomaniac	Diamond	FLAG:unique
+jewel	Pale Sovereign's Demand	Diamond	FLAG:unique
 jewel	Prism of Belief	Diamond	FLAG:unique
 jewel	Split Personality	Ruby	FLAG:unique
 jewel	The Adorned	Diamond	FLAG:unique
@@ -3279,6 +3659,9 @@ jewel	Voices	Sapphire	FLAG:unique
 map		Kulemak's Invitation	
 map		Idol of Estazunti	
 map		Breachlord Sac	
+map		Sevira's First Signet	
+map		Sevira's Third Signet	
+map		Sevira's Second Signet	
 map		Raven's Reflection	
 map		The Triskelion Reforged	
 map		Head of the King	
@@ -3340,18 +3723,28 @@ map	Unforeseen Consequences	Abyss Tablet	FLAG:unique
 map	Visions of Paradise	Irradiated Tablet	FLAG:unique
 map	Wraeclast Besieged	Breach Tablet	FLAG:unique
 weapon		Glass Shank	
-weapon		Kris Knife	
+weapon		Phantom Kris	
+weapon		Spectral Kris	
 weapon		Parrying Dagger	
-weapon		Arcane Dirk	
+weapon		Charged Dirk	
+weapon		Storm Dagger	
 weapon		Cinquedea	
 weapon		Crone Knife	
+weapon		Hexed Blade	
 weapon		Simple Dagger	
+weapon		Honed Dagger	
 weapon		Skinning Knife	
 weapon		Moon Dagger	
+weapon		Crescent Dagger	
 weapon		Engraved Knife	
+weapon		Ornate Knife	
 weapon		Obsidian Dagger	
+weapon		Midnight Dirk	
 weapon		Bloodletting Dagger	
+weapon		Ritual Dagger	
 weapon		Mail Breaker	
+weapon		Plate Piercer	
+weapon		Winged Dagger	
 weapon		Splintered Flail	
 weapon		Icicle Flail	
 weapon		Tearing Flail	
@@ -3381,6 +3774,7 @@ weapon		Boarding Hatchet
 weapon		Wooden Club	
 weapon		Jade Club	
 weapon		Akoyan Club	
+weapon		Lumen Mace	
 weapon		Execratus Hammer	
 weapon		Torment Club	
 weapon		Runemastered Torment Club	
@@ -3416,8 +3810,9 @@ weapon		Runeforged Morning Star
 weapon		Hardwood Spear	
 weapon		Seaglass Spear	
 weapon		Akoyan Spear	
-weapon		Sword Spear	
+weapon		Bladed Spear	
 weapon		Striking Spear	
+weapon		Temple Spear	
 weapon		Helix Spear	
 weapon		Ironhead Spear	
 weapon		Steelhead Spear	
@@ -3451,22 +3846,34 @@ weapon		Runeforged Forked Spear
 weapon		Runeforged Barbed Spear	
 weapon		Shortsword	
 weapon		Runic Shortsword	
-weapon		Messer	
+weapon		Kalguuran Shortsword	
+weapon		Kopis	
 weapon		Commander Sword	
+weapon		Imperial Sword	
+weapon		Falchion	
+weapon		Gothic Sword	
+weapon		Vampiric Sword	
 weapon		Dark Blade	
 weapon		Broadsword	
-weapon		Vampiric Blade	
+weapon		Sanctuary Sword	
+weapon		Mortuary Sword	
 weapon		Scimitar	
+weapon		Sabre	
 weapon		Charred Shortsword	
+weapon		Molten Shortsword	
 weapon		Sickle Sword	
-weapon		Falchion	
+weapon		Slaughter Blade	
+weapon		Machete	
 weapon		Treasured Blade	
 weapon		Cutlass	
+weapon		Messer	
 weapon		Rattling Sceptre	
 weapon		Wrath Sceptre	
+weapon		Chronal Sceptre	
 weapon		Stoic Sceptre	
 weapon		Omen Sceptre	
 weapon		Shrine Sceptre	
+weapon		Clasped Sceptre	
 weapon		Withered Wand	
 weapon		Dueling Wand	
 weapon		Bone Wand	
@@ -3475,11 +3882,17 @@ weapon		Siphoning Wand
 weapon		Volatile Wand	
 weapon		Galvanic Wand	
 weapon		Acrid Wand	
+weapon		Frigid Wand	
+weapon		Searing Wand	
 weapon		Twisted Wand	
 weapon		Runic Fork	
 weapon		Runemastered Runic Fork	
 weapon		Crude Bow	
 weapon		Tribal Bow	
+weapon		Chieftain Bow	
+weapon		Double Limb Bow	
+weapon		Greatbow	
+weapon		Warbow	
 weapon		Heavy Bow	
 weapon		Shortbow	
 weapon		Snakewood Shortbow	
@@ -3513,6 +3926,10 @@ weapon		Runeforged Zealot Bow
 weapon		Makeshift Crossbow	
 weapon		Piercing Crossbow	
 weapon		Elegant Crossbow	
+weapon		Cumbrous Crossbow	
+weapon		Dedalian Crossbow	
+weapon		Esoteric Crossbow	
+weapon		Extravagant Crossbow	
 weapon		Trarthan Cannon	
 weapon		Tense Crossbow	
 weapon		Taut Crossbow	
@@ -3527,6 +3944,7 @@ weapon		Dyad Crossbow
 weapon		Twin Crossbow	
 weapon		Gemini Crossbow	
 weapon		Alloy Crossbow	
+weapon		Intricate Crossbow	
 weapon		Bombard Crossbow	
 weapon		Cannonade Crossbow	
 weapon		Siege Crossbow	
@@ -3534,6 +3952,8 @@ weapon		Construct Crossbow
 weapon		Bleak Crossbow	
 weapon		Desolate Crossbow	
 weapon		Blackfire Crossbow	
+weapon		Infernal Crossbow	
+weapon		Conscripted Instrument	
 weapon		Runeforged Makeshift Crossbow	
 weapon		Runeforged Tense Crossbow	
 weapon		Runemastered Tense Crossbow	
@@ -3542,7 +3962,10 @@ weapon		Runemastered Dyad Crossbow
 weapon		Wrapped Quarterstaff	
 weapon		Smooth Quarterstaff	
 weapon		Dreaming Quarterstaff	
-weapon		Wyrm Quarterstaff	
+weapon		Anima Quarterstaff	
+weapon		Pious Quarterstaff	
+weapon		Graceful Quarterstaff	
+weapon		Aeonic Quarterstaff	
 weapon		Long Quarterstaff	
 weapon		Reaching Quarterstaff	
 weapon		Striking Quarterstaff	
@@ -3580,15 +4003,21 @@ weapon		Sanctified Staff
 weapon		Ravenous Staff	
 weapon		Gelid Staff	
 weapon		Voltaic Staff	
+weapon		Druidic Staff	
 weapon		Pyrophyte Staff	
 weapon		Chiming Staff	
+weapon		Rending Staff	
 weapon		Reaping Staff	
 weapon		Permafrost Staff	
 weapon		Reflecting Staff	
 weapon		Perching Staff	
+weapon		Rotwood Oar	
 weapon		Changeling Talisman	
 weapon		Lumbering Talisman	
 weapon		Jade Talisman	
+weapon		Roaring Talisman	
+weapon		Wingbeat Talisman	
+weapon		Condemned Talisman	
 weapon		Nettle Talisman	
 weapon		Spiny Talisman	
 weapon		Cinderbark Talisman	
@@ -3614,6 +4043,28 @@ weapon		Runemastered Nettle Talisman
 weapon		Runeforged Familial Talisman	
 weapon		Runemastered Familial Talisman	
 weapon		Runeforged Vicious Talisman	
+weapon		Basket Trap	
+weapon		Lead Trap	
+weapon		Heavy Trap	
+weapon		Medallion Trap	
+weapon		Clockwork Trap	
+weapon		Mechanised Trap	
+weapon		Refined Trap	
+weapon		Masterwork Trap	
+weapon		Clay Trap	
+weapon		Clamping Trap	
+weapon		Jaw Trap	
+weapon		Urn Trap	
+weapon		Amphora Trap	
+weapon		Brazier Trap	
+weapon		Arsonist's Trap	
+weapon		Bladed Trap	
+weapon		Lethal Trap	
+weapon		Spike Trap	
+weapon		Conduit Trap	
+weapon		Voltaic Trap	
+weapon		Snare Trap	
+weapon		Hook Trap	
 weapon		Splitting Greataxe	
 weapon		Ember Greataxe	
 weapon		Ceremonial Halberd	
@@ -3630,6 +4081,8 @@ weapon		Reaver Glaive
 weapon		Felled Greatclub	
 weapon		Totemic Greatclub	
 weapon		Tawhoan Greatclub	
+weapon		Greatmace	
+weapon		Precise Greathammer	
 weapon		Giant Maul	
 weapon		Oak Greathammer	
 weapon		Snakewood Greathammer	
@@ -3666,40 +4119,65 @@ weapon		Runeforged Leaden Greathammer
 weapon		Runeforged Crumbling Maul	
 weapon		Runeforged Pointed Maul	
 weapon		Corroded Longsword	
-weapon		Ancient Greatblade	
-weapon		Flanged Greatblade	
+weapon		Chieftain Sword	
+weapon		Ancestral Sword	
+weapon		Claymore	
+weapon		Twilight Longsword	
+weapon		Ornate Longsword	
+weapon		Montante	
 weapon		Regalia Longsword	
-weapon		Ultra Greatsword	
-weapon		Iron Greatsword	
-weapon		Blessed Claymore	
-weapon		Broad Greatsword	
-weapon		Rippled Greatsword	
-weapon		Arced Longsword	
-weapon		Stone Greatsword	
-weapon		Obsidian Greatsword	
-weapon		Keen Greatsword	
+weapon		Holy Longsword	
+weapon		Dread Longsword	
+weapon		Tyrant Blade	
+weapon		Greatsword	
+weapon		Bastard Sword	
+weapon		Vampiric Longsword	
+weapon		Hungering Longsword	
+weapon		Rippled Longsword	
+weapon		Flamberge	
+weapon		Ritual Sword	
+weapon		Khanda	
+weapon		Arced Blade	
+weapon		Lithe Blade	
+weapon		Flourished Longsword	
+weapon		Balanced Longsword	
+weapon		Saw Blade	
+weapon		Arming Longsword	
+weapon		Covetous Blade	
+weapon		Cursed Blade	
+weapon		Runeforged Bastard Sword	
+weapon		Runemastered Vampiric Longsword	
+weapon		Runeforged Arced Blade	
 weapon	Adonia's Ego	Siphoning Wand	FLAG:unique
+weapon	Agnar	Vampiric Longsword	FLAG:unique
+weapon	Agnar	Runemastered Vampiric Longsword	FLAG:unique
+weapon	Ako's Answer	Barrier Quarterstaff	FLAG:unique
 weapon	Amor Mandragora	Changeling Talisman	FLAG:unique
 weapon	Amor Mandragora	Runeforged Changeling Talisman	FLAG:unique
+weapon	Ancestral Arbalest	Piercing Crossbow	FLAG:unique
+weapon	Ashcaller	Searing Wand	FLAG:unique
 weapon	Atziri's Contempt	Pronged Spear	FLAG:unique
 weapon	Atziri's Rule	Reflecting Staff	FLAG:unique
+weapon	Belmund's Bane	Winged Dagger	FLAG:unique
+weapon	Benevolence	Commander Sword	FLAG:unique
 weapon	Bluetongue	Shortsword	FLAG:unique
 weapon	Brain Rattler	Studded Greatclub	FLAG:unique
-weapon	Brain Rattler	Runemastered Studded Greatclub	FLAG:unique
 weapon	Brain Rattler	Runeforged Studded Greatclub	FLAG:unique
+weapon	Brain Rattler	Runemastered Studded Greatclub	FLAG:unique
 weapon	Brutus' Lead Sprinkler	Morning Star	FLAG:unique
 weapon	Brutus' Lead Sprinkler	Runeforged Morning Star	FLAG:unique
 weapon	Brynhand's Mark	Wooden Club	FLAG:unique
-weapon	Brynhand's Mark	Runemastered Wooden Club	FLAG:unique
 weapon	Brynhand's Mark	Runeforged Wooden Club	FLAG:unique
+weapon	Brynhand's Mark	Runemastered Wooden Club	FLAG:unique
 weapon	Chainsting	Hunting Spear	FLAG:unique
 weapon	Chainsting	Runeforged Hunting Spear	FLAG:unique
 weapon	Chober Chaber	Leaden Greathammer	FLAG:unique
 weapon	Chober Chaber	Runeforged Leaden Greathammer	FLAG:unique
-weapon	Collapsing Horizon	Wyrm Quarterstaff	FLAG:unique
+weapon	Collapsing Horizon	Aeonic Quarterstaff	FLAG:unique
 weapon	Cursecarver	Acrid Wand	FLAG:unique
 weapon	Daevata's Wind	War Spear	FLAG:unique
 weapon	Daevata's Wind	Runeforged War Spear	FLAG:unique
+weapon	Death's Hand	Clasped Sceptre	FLAG:unique
 weapon	Death's Harp	Dualstring Bow	FLAG:unique
 weapon	Death's Harp	Runeforged Dualstring Bow	FLAG:unique
 weapon	Doomfletch	Composite Bow	FLAG:unique
@@ -3711,59 +4189,68 @@ weapon	Duality	Warding Quarterstaff	FLAG:unique
 weapon	Duality	Runemastered Warding Quarterstaff	FLAG:unique
 weapon	Dusk Vigil	Ashen Staff	FLAG:unique
 weapon	Earthbound	Voltaic Staff	FLAG:unique
+weapon	Edge of Confluence	Arced Blade	FLAG:unique
+weapon	Elysium	Sickle Sword	FLAG:unique
 weapon	Enezun's Charge	Volatile Wand	FLAG:unique
+weapon	Ervig's Cane	Druidic Staff	FLAG:unique
 weapon	Fairgraves' Curse	Artillery Bow	FLAG:unique
 weapon	Font of Power	Omen Sceptre	FLAG:unique
 weapon	Frostbreath	Slim Mace	FLAG:unique
 weapon	Frostbreath	Runeforged Slim Mace	FLAG:unique
 weapon	Fury of the King	Ashbark Talisman	FLAG:unique
+weapon	Grasp of Undeath	Galvanic Wand	FLAG:unique
+weapon	Greentusk	Sanctuary Sword	FLAG:unique
 weapon	Guiding Palm	Shrine Sceptre	FLAG:unique
 weapon	Guiding Palm of the Eye	Shrine Sceptre	FLAG:unique
 weapon	Guiding Palm of the Heart	Shrine Sceptre	FLAG:unique
 weapon	Guiding Palm of the Mind	Shrine Sceptre	FLAG:unique
+weapon	Hand of Weeping Black	Rattling Sceptre	FLAG:unique
+weapon	Hiltless	Arced Blade	FLAG:unique
+weapon	Hiltless	Runeforged Arced Blade	FLAG:unique
 weapon	Hoghunt	Felled Greatclub	FLAG:unique
-weapon	Hoghunt	Runemastered Felled Greatclub	FLAG:unique
 weapon	Hoghunt	Runeforged Felled Greatclub	FLAG:unique
+weapon	Hoghunt	Runemastered Felled Greatclub	FLAG:unique
 weapon	Hrimnor's Hymn	Oak Greathammer	FLAG:unique
 weapon	Hrimnor's Hymn	Runemastered Oak Greathammer	FLAG:unique
 weapon	Hrimnor's Hymn	Runeforged Oak Greathammer	FLAG:unique
 weapon	Hysseg's Claw	Familial Talisman	FLAG:unique
 weapon	Hysseg's Claw	Runeforged Familial Talisman	FLAG:unique
 weapon	Hysseg's Claw	Runemastered Familial Talisman	FLAG:unique
-weapon	INCOMPLETE	Dull Hatchet	FLAG:unique
 weapon	INCOMPLETE	Charred Shortsword	FLAG:unique
-weapon	INCOMPLETE	Crone Knife	FLAG:unique
-weapon	INCOMPLETE	Hook Axe	FLAG:unique
-weapon	INCOMPLETE	Splitting Greataxe	FLAG:unique
-weapon	INCOMPLETE	Corroded Longsword	FLAG:unique
-weapon	INCOMPLETE	Splintered Flail	FLAG:unique
-weapon	INCOMPLETE	Iron Greatsword	FLAG:unique
-weapon	INCOMPLETE	Bearded Axe	FLAG:unique
-weapon	INCOMPLETE	Light Halberd	FLAG:unique
-weapon	INCOMPLETE	Broadsword	FLAG:unique
-weapon	INCOMPLETE	Chain Flail	FLAG:unique
-weapon	INCOMPLETE	Broad Greatsword	FLAG:unique
-weapon	INCOMPLETE	Executioner Greataxe	FLAG:unique
-weapon	INCOMPLETE	Arched Greataxe	FLAG:unique
-weapon	INCOMPLETE	Rippled Greatsword	FLAG:unique
-weapon	INCOMPLETE	Simple Dagger	FLAG:unique
 weapon	INCOMPLETE	Skinning Knife	FLAG:unique
+weapon	INCOMPLETE	Dull Hatchet	FLAG:unique
+weapon	INCOMPLETE	Light Halberd	FLAG:unique
+weapon	INCOMPLETE	Rippled Longsword	FLAG:unique
+weapon	INCOMPLETE	Chain Flail	FLAG:unique
+weapon	INCOMPLETE	Hook Axe	FLAG:unique
+weapon	INCOMPLETE	Corroded Longsword	FLAG:unique
+weapon	INCOMPLETE	Ritual Sword	FLAG:unique
+weapon	INCOMPLETE	Simple Dagger	FLAG:unique
+weapon	INCOMPLETE	Broadsword	FLAG:unique
+weapon	INCOMPLETE	Bastard Sword	FLAG:unique
+weapon	INCOMPLETE	Bearded Axe	FLAG:unique
+weapon	INCOMPLETE	Splintered Flail	FLAG:unique
+weapon	INCOMPLETE	Arched Greataxe	FLAG:unique
 weapon	INCOMPLETE	Moon Dagger	FLAG:unique
 weapon	INCOMPLETE	Holy Flail	FLAG:unique
+weapon	INCOMPLETE	Splitting Greataxe	FLAG:unique
+weapon	INCOMPLETE	Executioner Greataxe	FLAG:unique
 weapon	INCOMPLETE	Hunting Spear	FLAG:unique
 weapon	INCOMPLETE	War Spear	FLAG:unique
-weapon	INCOMPLETE	Blessed Claymore	FLAG:unique
+weapon	INCOMPLETE	Vampiric Longsword	FLAG:unique
 weapon	INCOMPLETE	Twin Flail	FLAG:unique
 weapon	INCOMPLETE	Bandit Hatchet	FLAG:unique
-weapon	INCOMPLETE	Vampiric Blade	FLAG:unique
+weapon	INCOMPLETE	Sanctuary Sword	FLAG:unique
 weapon	INCOMPLETE	Elegant Glaive	FLAG:unique
 weapon	INCOMPLETE	Extended Cleaver	FLAG:unique
+weapon	INCOMPLETE	Crone Knife	FLAG:unique
 weapon	INCOMPLETE	Ironhead Spear	FLAG:unique
 weapon	Ironbound	Warden Bow	FLAG:unique
 weapon	Ironbound	Runeforged Warden Bow	FLAG:unique
 weapon	Lifesprig	Attuned Wand	FLAG:unique
 weapon	Liminal Coil	Twisted Wand	FLAG:unique
 weapon	Lioneye's Glare	Heavy Bow	FLAG:unique
+weapon	Makoto	Cursed Blade	FLAG:unique
 weapon	Marohi Erqi	Totemic Greatclub	FLAG:unique
 weapon	Matsya	Crescent Quarterstaff	FLAG:unique
 weapon	Matsya	Runeforged Crescent Quarterstaff	FLAG:unique
@@ -3776,7 +4263,9 @@ weapon	Nazir's Judgement	Runeforged Steelpoint Quarterstaff	FLAG:unique
 weapon	Nebuloch	Execratus Hammer	FLAG:unique
 weapon	Olrovasara	Torment Club	FLAG:unique
 weapon	Olrovasara	Runemastered Torment Club	FLAG:unique
+weapon	Oro's Sacrifice	Twilight Longsword	FLAG:unique
 weapon	Palm of the Dreamer	Shrine Sceptre	FLAG:unique
+weapon	Penance	Conscripted Instrument	FLAG:unique
 weapon	Periphery	Heartwood Shortbow	FLAG:unique
 weapon	Pillar of the Caged God	Long Quarterstaff	FLAG:unique
 weapon	Pillar of the Caged God	Runeforged Long Quarterstaff	FLAG:unique
@@ -3790,13 +4279,16 @@ weapon	Rampart Raptor	Runemastered Tense Crossbow	FLAG:unique
 weapon	Rampart Raptor	Runeforged Tense Crossbow	FLAG:unique
 weapon	Redbeak	Shortsword	FLAG:unique
 weapon	Redemption	Trarthan Cannon	FLAG:unique
-weapon	Runeseeker's Call	Runemastered Runic Fork	FLAG:unique
+weapon	Riptide	Seaglass Spear	FLAG:unique
 weapon	Runeseeker's Call	Runic Fork	FLAG:unique
+weapon	Runeseeker's Call	Runemastered Runic Fork	FLAG:unique
+weapon	Sable Edge	Covetous Blade	FLAG:unique
 weapon	Sacred Flame	Shrine Sceptre	FLAG:unique
 weapon	Sadist's Mercy	Flanged Mace	FLAG:unique
 weapon	Saitha's Spear	Barbed Spear	FLAG:unique
 weapon	Saitha's Spear	Runeforged Barbed Spear	FLAG:unique
 weapon	Sanguine Diviner	Bone Wand	FLAG:unique
+weapon	Screamcatcher	Roaring Staff	FLAG:unique
 weapon	Sculpted Suffering	Warpick	FLAG:unique
 weapon	Sculpted Suffering	Runeforged Warpick	FLAG:unique
 weapon	Seeing Stars	Marching Mace	FLAG:unique
@@ -3804,6 +4296,10 @@ weapon	Seeing Stars	Runeforged Marching Mace	FLAG:unique
 weapon	Seeing Stars	Plated Mace	FLAG:unique
 weapon	Serle's Grit	Kalguuran Forgehammer	FLAG:unique
 weapon	Serle's Grit	Runeforged Kalguuran Forgehammer	FLAG:unique
+weapon	Seske's Spoon	Crone Knife	FLAG:unique
+weapon	Shattered Moon	Frigid Wand	FLAG:unique
+weapon	Shiversting	Bastard Sword	FLAG:unique
+weapon	Shiversting	Runeforged Bastard Sword	FLAG:unique
 weapon	Shyaba	Temple Maul	FLAG:unique
 weapon	Shyaba	Runeforged Temple Maul	FLAG:unique
 weapon	Sire of Shards	Chiming Staff	FLAG:unique
@@ -3831,17 +4327,20 @@ weapon	The Dancing Dervish	Scimitar	FLAG:unique
 weapon	The Dark Defiler	Rattling Sceptre	FLAG:unique
 weapon	The Empty Roar	Cultist Greathammer	FLAG:unique
 weapon	The Empty Roar	Runeforged Cultist Greathammer	FLAG:unique
+weapon	The Flame of Hope	Tribal Bow	FLAG:unique
 weapon	The Flesh Poppet	Vicious Talisman	FLAG:unique
 weapon	The Flesh Poppet	Runeforged Vicious Talisman	FLAG:unique
 weapon	The Hammer of Faith	Giant Maul	FLAG:unique
 weapon	The Last Lament	Desolate Crossbow	FLAG:unique
 weapon	The Ordained	Grand Spear	FLAG:unique
 weapon	The Raven's Flock	Perching Staff	FLAG:unique
+weapon	The Sands of Time	Chronal Sceptre	FLAG:unique
 weapon	The Searing Touch	Pyrophyte Staff	FLAG:unique
 weapon	The Sentry	Gothic Quarterstaff	FLAG:unique
 weapon	The Sentry	Runeforged Gothic Quarterstaff	FLAG:unique
 weapon	The Sentry	Runemastered Gothic Quarterstaff	FLAG:unique
 weapon	The Unborn Lich	Ravenous Staff	FLAG:unique
+weapon	The Watcher in the Dark	Rotwood Oar	FLAG:unique
 weapon	The Whispering Ice	Permafrost Staff	FLAG:unique
 weapon	The Wicked Quill	Withered Wand	FLAG:unique
 weapon	Tidebreaker	Pointed Maul	FLAG:unique
@@ -3855,9 +4354,11 @@ weapon	Twisted Empyrean	Runemastered Aberrant Sledge	FLAG:unique
 weapon	Tyranny's Grip	Ironhead Spear	FLAG:unique
 weapon	Tyranny's Grip	Runemastered Ironhead Spear	FLAG:unique
 weapon	Tyranny's Grip	Runeforged Ironhead Spear	FLAG:unique
+weapon	Viper's Pledge	Bloodletting Dagger	FLAG:unique
 weapon	Voltaxic Rift	Fanatic Bow	FLAG:unique
 weapon	Widowhail	Crude Bow	FLAG:unique
 weapon	Widowhail	Runeforged Crude Bow	FLAG:unique
+weapon	Windripper	Greatbow	FLAG:unique
 weapon	Winter's Bite	Glass Shank	FLAG:unique
 weapon	Wylund's Stake	Smithing Hammer	FLAG:unique
 sanctum		Urn Relic	

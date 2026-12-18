@@ -2,19 +2,23 @@
 
 # POE2 reference TSVs
 
-**已產出（2026-07-28 重產，聯盟 Runes of Aldur，來源為交易頁 localStorage）：**
+**已產出（2026-12-18 重產，POE2 1.0 聯盟 Conquerors of Wraeclast，來源為 `/api/trade2/data/*` 的 plain HTTP 回應）：**
 
 | 檔名 | 欄位 | 筆數 |
 |---|---|--:|
-| `stats.tsv` | `group<TAB>id<TAB>text`（`#` = 數值佔位符） | 8234 |
-| `items.tsv` | `category<TAB>name<TAB>type<TAB>flags`（唯一裝有 name 且 flags 為 `FLAG:unique`，基底只有 type） | 3880（含 771 唯一裝） |
-| `static.tsv` | `群組<TAB>id<TAB>名稱` | 780 |
+| `stats.tsv` | `group<TAB>id<TAB>text`（`#` = 數值佔位符） | 9463 |
+| `items.tsv` | `category<TAB>name<TAB>type<TAB>flags`（唯一裝有 name 且 flags 為 `FLAG:unique`，基底只有 type） | 4381（含 846 唯一裝） |
+| `static.tsv` | `群組<TAB>id<TAB>名稱` | 673 |
 
-`static.tsv` 的群組欄放的是**群組 label**（`Abyssal Bones`、`Uncut Gems`，含空格），與 POE1 那份一致；2026-07-28 之前放的是群組 id（`Abyss`、`UncutGems`），舊 grep pattern 要跟著改。另外裡面有 27 筆 `id == "sep"` 的分隔列（POE1 有 23 筆），是站台資料自帶的 UI 分隔符，查通貨時記得濾掉。
+`static.tsv` 的群組欄放的是**群組 label**（`Abyssal Bones`、`Uncut Gems`，含空格），與 POE1 那份一致；2026-07-28 之前放的是群組 id（`Abyss`、`UncutGems`），舊 grep pattern 要跟著改。另外裡面有 26 筆 `id == "sep"` 的分隔列（0.5 時 27 筆；POE1 有 23 筆），是站台資料自帶的 UI 分隔符，查通貨時記得濾掉。
+
+1.0 的 static 資料裡 `LineageSupportGems`（Lineage Support Gems）與 `Misc` 兩個群組**仍存在但是空的**，所以 `static.tsv` 不再有這兩個群組的列；要找傳承輔助寶石改查 `items.tsv` 的 `gem` 類。
+
+**1.0 重產時（2026-12-18）的版本差異**，給還留著 0.5 筆記的人對照：stats 新增 1350／消失 121／原文改寫 315 個 id（同一效果換新 id 的例子：`Gain additional Stun Threshold equal to #% of maximum Energy Shield` → `Add #% of maximum Energy Shield to your Stun Threshold`；Culling Strike、Overkill 亦同）；items +614／−113；static +42／−148（消失的主要是 0.5 聯盟的 `legacy-of-*`）。
 
 ## ⚠ 一列一筆是硬性前提
 
-這些表是逐行 grep 的，所以**一筆資料永遠只能佔一行**。POE2 有 7159 筆詞綴原文含換行（例如 `explicit.stat_1013492127` = `Spells fire # additional Projectiles\nSpells fire Projectiles in a circle`），產檔時一律把換行轉義成字面 `\n`、tab 轉成 `\t`。
+這些表是逐行 grep 的，所以**一筆資料永遠只能佔一行**。POE2 有不少詞綴原文含換行（1.0 重產時 129 筆）（例如 `explicit.stat_1013492127` = `Spells fire # additional Projectiles\nSpells fire Projectiles in a circle`），產檔時一律把換行轉義成字面 `\n`、tab 轉成 `\t`。
 
 **這條規範是補寫的：** 初版 POE2 表沒做轉義，留下 **115 行斷行殘骸**（一筆被拆成多行，尾巴變成只有 1 欄、沒有 id 的孤行），用整段文字 grep 會漏抓。2026-07-28 重產修正。重產完務必跑這兩個 assert：
 
