@@ -227,6 +227,23 @@ skill 的 `scripts/` 只收**使用者指定要長期維護**的常用功能
 **載入舊版天賦樹的 build 時，引擎 log 會有十幾行 `missing node <id>`**（實測：0.5 版樹的存檔）。
 計算照常完成；GUI 開同一份檔是否也有同樣的訊息**沒有對照過**，數字要當真之前請使用者在 GUI 對一次。
 
+**有些技能在 PoB 裡吃不到「近戰」加成，PoB 會把它們算成 0。**
+（2026-12-20，PoB-PoE2 v0.26.0，剔骨 Eviscerate 實測，使用者在遊戲內確認）
+- **原因**：技能資料（`Data/Skills/act_*.lua`）的 `skillTypes` 有 `Melee`，但 `statSets[1].baseFlags` 是空的。
+  算傷害時用的 `mainSkill.skillCfg.flags` 因此沒有 `ModFlag.Melee`（256）。
+- **後果**：天賦上的「X% increased Melee Damage」，在 PoB 裡對這個技能 ×1.0000。
+  但遊戲裡照樣有效（使用者點了一顆 10% 近戰傷害，技能傷害確實上升）。
+- 拿 PoB 挑天賦、比較節點時，這些點會被排到最後。剔骨的實例就是一直漏掉近戰傷害點，選了較差的點。
+- **怎麼偵測**：
+  - 在設定頁的自訂詞綴加「10% increased Melee Damage」，看主技能傷害有沒有變。
+  - 或檢查 `bit.band(mainSkill.skillCfg.flags, 256)`。
+- **怎麼修正估算**：把路徑上的近戰傷害換成等量的「X% increased Attack Damage」自訂詞綴再量。兩者對近戰攻擊技能是同一個「增加」加總。
+- 其他帶近戰條件的加成（近戰攻速、近戰暴擊等）也可能一樣被當成 0，用到時逐一用同樣方法確認。
+- **PoB 的修正狀態（2026-12-20 查）**：
+  - 已有人回報：issue #2824（Cyclone）、#2843（Bloodied Blade、Charged Slash；留言提到 Eviscerate）。
+  - dev 分支 2026-12-17 合併的 PR #2750 改成依遊戲資料推斷 baseFlags，剔骨已有 `attack`、`melee`。
+  - 0.26.0 之後的版本才會帶這個修正。PoB 更新後，先用上面的偵測方法確認，不必再手動修正的話就把這段縮短。
+
 **尚未實測的部分**（碰到時自己驗證，驗完寫回文件）：
 
 - 召喚物、圖騰、持續傷害類的 build；永恆珠寶；多個 item set／skill set／config set 的切換。
