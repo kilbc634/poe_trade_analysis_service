@@ -149,7 +149,17 @@ def purchase(x, y):
     return True
 
 
-def main(purchase_fn=purchase):
+def deposit():
+    """角色已回到自己藏身處：把剛買到的那一件（背包左上角第一格）存進倉庫。"""
+    import depositor
+    from stash_click import ahk, SAFE_MOUSE_POS
+
+    depositor.main(mode=depositor.MODE_FIRST)
+    # 游標移回安全位置，避免下一單停在物品上彈出 tooltip 擋住 normal_UI
+    ahk.mouse_move(SAFE_MOUSE_POS[0], SAFE_MOUSE_POS[1], speed=0)
+
+
+def main(purchase_fn=purchase, deposit_fn=None):
     if not POESESSID:
         raise SystemExit("POESESSID 為空（環境變數或專案根目錄的 .poesessid）")
     if not QUERY_IDS:
@@ -162,6 +172,13 @@ def main(purchase_fn=purchase):
     if purchase_fn is purchase:
         # 先載入影像辨識 / AHK 模組，資源或校準有問題就在連線前報錯，而不是等到第一單
         import loading_wait, stash_click  # noqa: F401
+        if deposit_fn is None:
+            # 存倉用的區域 / 模板目前只有 poe2 有；載不起來就只買不存
+            try:
+                import depositor  # noqa: F401
+                deposit_fn = deposit
+            except Exception as e:
+                print(f"[MAIN] 存倉資源載入失敗（{type(e).__name__}: {e}），本次只購買、不存倉")
 
     events = queue.Queue()
     hello = {
@@ -195,10 +212,13 @@ def main(purchase_fn=purchase):
               f"@ {time.strftime('%H:%M:%S')}")
         try:
             ok = purchase_fn(ev["x"], ev["y"])
+            if ok and deposit_fn:
+                # 買到一單就存一次；存完才回報 ready，這段期間雲端不會搶單
+                deposit_fn()
         except Exception:
             # 流程中途出錯時角色位置不明，不回報 ready，免得雲端又把角色傳走
             traceback.print_exc()
-            print("[MAIN] 購買流程出錯，停止接單。請確認角色狀態後重新執行")
+            print("[MAIN] 購買 / 存倉流程出錯，停止接單。請確認角色狀態後重新執行")
             return
 
         if ok:

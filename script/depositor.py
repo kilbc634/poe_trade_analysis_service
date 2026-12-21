@@ -1,5 +1,6 @@
 import time
 import sys, os
+from datetime import datetime
 import cv2
 
 # 取得根目錄路徑（讓 from setting import 可用）
@@ -31,6 +32,27 @@ INV_ROWS = 5
 INV_COLS = 8
 CELL_W = inventory_rect["width"] / INV_COLS
 CELL_H = inventory_rect["height"] / INV_ROWS
+
+# === 存入模式 ===
+MODE_ALL = "all"      # 預設：前 40 格全部點一遍
+MODE_FIRST = "first"  # 只點左上角第一格（scavenger 每買一單就存一次時用）
+MODES = (MODE_ALL, MODE_FIRST)
+
+# === MODE_FIRST 的物品紀錄 ===
+# 存入前先對第一格按 Ctrl+C 複製物品資訊，寫進 log 當作「確實買到」的紀錄。
+# 每次啟動一個新檔，檔名帶啟動時間；第一次寫入時才建立（沒買到東西就不會有檔案）
+PURCHASE_LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scavenger_logs")
+PURCHASE_LOG = os.path.join(
+    PURCHASE_LOG_DIR, f"purchases_{datetime.now().strftime('%Y%m%d-%H%M%S')}.log")
+HOVER_SETTLE = 0.3    # 游標停到格子上後，等 tooltip 出現的秒數
+COPY_TIMEOUT = 1.5    # 按下 Ctrl+C 後等剪貼簿有內容的秒數
+# 上一次複製到的物品資訊（同一次執行內）。這次複製到一模一樣的內容，
+# 代表上次沒存進倉庫、東西還留在第一格
+_last_copied = None
+
+
+class DepositFailed(RuntimeError):
+    """上一單的物品還留在背包第一格：存倉沒有成功。"""
 
 
 def _rect_center(rect):
@@ -69,39 +91,100 @@ def wait_until_both_ui_open(timeout=UI_CHECK_TIMEOUT):
     return False
 
 
-def deposit_all():
-    """ctrl 全程按住，逐格 ctrl+左鍵把背包前 40 格丟進倉庫。
-    由最左 col 起、每 col 由上至下點 5 格，再往右換下一 col（由上至下、由左至右）。
-    每格點該格中心，格間平滑移動約 0.5 秒，每點完一格停頓 1 秒；最後放開 ctrl。"""
+def _cell_center(col, row):
+    return (int(inventory_rect["x"] + col * CELL_W + CELL_W / 2),
+            int(inventory_rect["y"] + row * CELL_H + CELL_H / 2))
+
+
+def _copy_hovered_item():
+    """游標已停在物品上：清空剪貼簿 → Ctrl+C → 回傳複製到的物品資訊（格子是空的則回傳空字串）。"""
+    time.sleep(HOVER_SETTLE)
+    ahk.set_clipboard("")
+    ahk.send_input("^c")
+    t_start = time.time()
+    while time.time() - t_start < COPY_TIMEOUT:
+        text = (ahk.get_clipboard() or "").replace("\r\n", "\n").strip()
+        if text:
+            return text
+        time.sleep(0.05)
+    return ""
+
+
+def _append_log(entry):
+    os.makedirs(os.path.dirname(PURCHASE_LOG), exist_ok=True)
+    with open(PURCHASE_LOG, "a", encoding="utf-8") as f:
+        f.write(entry)
+
+
+def _record_item(text):
+    """把複製到的物品資訊寫進 PURCHASE_LOG；與上一次一模一樣就丟 DepositFailed。"""
+    global _last_copied
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    if not text:
+        print("[STASH] 第一格複製不到物品資訊（格子是空的？），照常點擊")
+        _append_log(f"===== {stamp} 第一格複製不到物品資訊 =====\n\n")
+        return
+
+    if text == _last_copied:
+        _append_log(f"===== {stamp} 存倉失敗：第一格的物品與上一次相同 =====\n\n")
+        raise DepositFailed("第一格的物品資訊與上一次一模一樣：上一單沒有存進倉庫，東西還留在背包")
+
+    _append_log(f"===== {stamp} =====\n{text}\n\n")
+    _last_copied = text
+    print("[STASH] 買到：" + " | ".join(text.split("\n")[:4]))
+
+
+def deposit(mode=MODE_ALL):
+    """ctrl 全程按住，逐格 ctrl+左鍵把背包的格子丟進倉庫。
+    MODE_ALL：前 40 格，由最左 col 起、每 col 由上至下點 5 格，再往右換下一 col。
+    MODE_FIRST：只點左上角第一格；點之前先複製物品資訊寫 log，
+                並與上一次比對，一模一樣就丟 DepositFailed（上一單沒存進去）。
+    每格點該格中心，格間平滑移動約 0.5 秒，每點完一格停頓 0.5 秒；最後放開 ctrl。"""
+    if mode == MODE_FIRST:
+        cells = [(0, 0)]
+        # 先把游標停到第一格、複製並檢查，通過了才按 ctrl 點下去
+        smooth_move_to(*_cell_center(0, 0), duration=0.5)
+        _record_item(_copy_hovered_item())
+    else:
+        cells = [(col, row) for col in range(INV_COLS) for row in range(INV_ROWS)]
+
     ahk.key_down("Ctrl")
     time.sleep(0.1)
     try:
-        for col in range(INV_COLS):
-            for row in range(INV_ROWS):
-                tx = int(inventory_rect["x"] + col * CELL_W + CELL_W / 2)
-                ty = int(inventory_rect["y"] + row * CELL_H + CELL_H / 2)
-                smooth_move_to(tx, ty, duration=0.5)
-                _left_click()
-                time.sleep(0.5)
+        for col, row in cells:
+            tx, ty = _cell_center(col, row)
+            smooth_move_to(tx, ty, duration=0.5)
+            _left_click()
+            time.sleep(0.5)
     finally:
         ahk.key_up("Ctrl")
-    print("[STASH] 已存入背包前 40 格")
+    print("[STASH] 已存入背包" + ("左上角第一格" if mode == MODE_FIRST else "前 40 格"))
 
 
-def main():
-    print(f"[CFG] REALM={REALM}")
+def main(mode=MODE_ALL):
+    """mode：MODE_ALL（預設，前 40 格全部點一遍）或 MODE_FIRST（只點左上角第一格）。
+    回傳是否有做存入（倉庫/背包 UI 沒開起來時為 False）。"""
+    if mode not in MODES:
+        raise ValueError(f"mode 必須是 {MODES} 其中之一，收到 {mode!r}")
+    print(f"[CFG] REALM={REALM} mode={mode}")
     # 1. 假設角色目前閒置在自己的藏身處
     # 2~3. 點擊藏身處倉庫物件並等待走過去互動
     open_stash()
     # 4. 檢查倉庫 + 背包 UI 是否都已開啟
     if not wait_until_both_ui_open():
         print("[ABORT] 倉庫/背包 UI 未開啟，中止存倉")
-        return
-    # 5. 把背包前 40 格全部 ctrl+左鍵存入倉庫
-    deposit_all()
+        return False
+    # 5. 依模式把背包的格子 ctrl+左鍵存入倉庫
+    deposit(mode)
     print("[DONE] 存倉完成")
+    return True
 
 
 if __name__ == "__main__":
+    # 用法：python depositor.py [all|first]，不帶參數 = all
+    cli_mode = sys.argv[1] if len(sys.argv) > 1 else MODE_ALL
+    if cli_mode not in MODES:
+        raise SystemExit(f"用法：python depositor.py [{'|'.join(MODES)}]")
     time.sleep(10)
-    main()
+    main(cli_mode)

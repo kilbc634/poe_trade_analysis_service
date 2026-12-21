@@ -20,9 +20,9 @@ Path of Exile（流亡黯道）官方交易站的**自動監聽 + 自動購買**
 | `worker/selenium_runner.py` + `worker/interceptor.js` | 服務端（**已棄用**） | `app.py` 專用：舊版 selenium 截包 |
 | `script/auto_run.py` | Local | **入口腳本**：互動詢問次數（1~100），循環執行 `wholesalers → depositor`（開始前倒數 10 秒、每次循環間隔 10 秒） |
 | `worker/scavenger_cloud.py` | 服務端 | **Live Search 搶單服務**：等本地連進來（wss，port 19998），依本地給的查詢目標監聽 live search，收到掛單即 fetch + whisper（發動傳送），成功後通知本地接手購買。本地連線一斷就停止監聽 |
-| `script/scavenger.py` | Local | **Live Search 搶快版**：連到雲端的 `scavenger_cloud`，交出 POESESSID 與 `QUERY_IDS`（全部都監聽），收到傳送通知後做影像辨識購買 |
+| `script/scavenger.py` | Local | **Live Search 搶快版**：連到雲端的 `scavenger_cloud`，交出 POESESSID 與 `QUERY_IDS`（全部都監聽），收到傳送通知後做影像辨識購買，每買到一單就用 `depositor` 的 `first` 模式存倉一次 |
 | `script/wholesalers.py` | Local | **一般搜尋輪詢版**（不搶快）：本地解碼 `QUERY_IDS[0]` 得到 payload → 輪詢搜尋 → whisper → 影像辨識購買。查詢目標取 `QUERY_IDS[0]` |
-| `script/depositor.py` | Local | **背包存倉**：走到藏身處倉庫物件 → 檢查倉庫/背包 UI → ctrl 全程按住，逐格把背包前 40 格（5×8）存入倉庫 |
+| `script/depositor.py` | Local | **背包存倉**：走到藏身處倉庫物件 → 檢查倉庫/背包 UI → ctrl 全程按住，逐格把背包前 40 格（5×8）存入倉庫。模式 `first` 只點左上角第一格（`python depositor.py first`，或 `main(mode=MODE_FIRST)`）：點之前先 Ctrl+C 複製物品資訊寫進 `script/scavenger_logs/purchases_<啟動時間>.log`，內容與上一次一模一樣就視為上一單沒存進去，丟 `DepositFailed` 終止 |
 | `script/loading_wait.py` / `stash_click.py` / `util_image.py` / `util_config.py` | Local | 影像辨識（OpenCV）、滑鼠操作（AHK）、區域設定 |
 | `script/selector.py` | Local | 校準工具：按 F3 框選螢幕區域，產生 `resource/<realm>/*.ini/.png` |
 | `script/resource/poe1/`、`poe2/` | Local | 各 realm 的影像辨識區域座標與模板：`loading_mask`、`normal_UI`、`stash_table`（購買用）；`stash_object`、`stash_ui`、`inventory_ui`、`inventory_grid`（存倉用，目前僅 poe2） |
@@ -143,7 +143,7 @@ python auto_run.py
   ```bash
   cd script && python scavenger.py
   ```
-  連到雲端的 `scavenger_cloud`（需先部署，見上方）→ 雲端監聽 `QUERY_IDS` 的全部查詢，收到掛單即 fetch + whisper → 通知本地 → 影像辨識購買 → 回藏身處後回報雲端，才會搶下一單。
+  連到雲端的 `scavenger_cloud`（需先部署，見上方）→ 雲端監聽 `QUERY_IDS` 的全部查詢，收到掛單即 fetch + whisper → 通知本地 → 影像辨識購買 → 回藏身處 → 把背包左上角第一格存入倉庫 → 回報雲端，才會搶下一單。
   - 執行前角色要在**自己的藏身處**。
   - 只搶有 `hideout_token`（即刻購買）的掛單；一次只處理一單，購買期間進來的掛單直接放棄。
   - 與雲端斷線時會自動重連，斷線期間雲端不監聽、不搶單。
