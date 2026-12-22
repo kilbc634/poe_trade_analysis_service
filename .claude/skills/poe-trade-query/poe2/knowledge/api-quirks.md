@@ -48,3 +48,19 @@ When the user wants the stat **without runes** (their sockets are spoken for):
 - life: `explicit.stat_3299347043` (`# to maximum Life`). Both the single life mod and the hybrid life mod use this id, and they sum.
 - total elemental res: a `weight2` group `{"type":"weight2","value":{"min":80},"filters":[fire, cold, lightning explicit ids with "value":{"weight":1}]}` (ids `explicit.stat_3372524247` / `_4220027924` / `_1671376347`). This leaves out "+#% to X and Chaos Resistances" dual lines, so it undercounts a little. It never overcounts.
 - Verified: gloves, explicit life ≥ 140 + that weight group ≥ 80 → 100/100 fetched items passed a local parse of `explicitMods`.
+
+## Gold fee: `listing.fee` (2026-12-22, 1.0)
+
+Each fetched listing carries `listing.fee`, the gold the buyer pays on top of the price; it never goes to the seller. Measured:
+- **It does not depend on the asking price.** Every listing of the same unique has the same fee, whether priced at 1 chaos or 10 div, and whatever its item level.
+- **For normal items it rises with item level.** Normal Breach Tablet: ilvl 66 → 730, 70 → 780, 75 → 840, 80 → 880, 81 → 885.
+- **Unique tablets fall into just two fee values.**
+  - 7,603: Wraeclast Besieged, Clear Skies, Freedom of Faith, Cruel Hegemony, Season of the Hunt, Mastered Domain.
+  - 14,707: Unforeseen Consequences, The Grand Project, Visions of Paradise.
+- **Only compare uniques from the general drop pool.** Boss-only uniques carry fees that are out of line with how common they are on the market (user correction 2026-12-22; sources from poe2wiki):
+  - Darkness Enthroned (drops only from Vessel of Kulemak): 21,124, while priced at 1 ex.
+  - Ingenuity (drops only from The King in the Mists): 13,557.
+- **Within the general pool the fee follows rarity.**
+  - Belts: Mageblood 20,136 > Headhunter 19,593 >> Meginord's Girdle 6,366 > Midnight Braid 4,945.
+  - Unique tablets: the 14,707 tier is also where The Grand Project and Visions of Paradise sit, and both were rare in player chancing data.
+  - Too few points to pin down the curve. poe2wiki `Asynchronous trading` quotes GGG: the fee is "a multiplier per level of what the shop prices are". The wiki adds that it depends on rarity tier, drop level and other factors; the formula is unknown. So the fee can rank items by rarity, but it cannot be converted into drop odds.
