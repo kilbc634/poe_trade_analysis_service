@@ -39,3 +39,12 @@ Method and when to use it: [`../../common/purchase-verification.md`](../../commo
 - Query: `{"query": {"status": {"option": "any"}, "filters": {"trade_filters": {"filters": {"account": {"input": "<名稱>#<四位數>"}}}}}, "sort": {"price": "asc"}}` — no category or name needed; 13 listings came back from one search plus two fetches.
 - A stash tab priced as a whole shows up per item as `listing.price = {"type": "~price", "amount": 999, "currency": "divine"}`, and `listing.stash.name` is the tab's note text (`"~price 999 divine"`). That is how the bought items were told apart from 2 unrelated `~b/o 1 chaos` items in another tab.
 - Crafting progress is readable from the fetch result: `sockets` (count), `socketedItems[].typeLine` (which runes), `runeMods`, Quality in `properties`, crafted/essence mods among `explicitMods`. An anoint, when present, comes back in `enchantMods` (not observed on this run: the amulet had none yet, and the check correctly reported it as missing).
+
+## Pseudo totals include rune mods — use explicit ids when runes must not count (2026-12-21, 1.0)
+
+`pseudo.pseudo_total_life` / `pseudo_total_elemental_resistance` add up **rune mods as well as explicit mods** (measured: a Bound Cuffs with explicit `+135 to maximum Life` plus a `+75 to maximum Life` rune matched `pseudo_total_life ≥ 140`). On armour a Greater Body Rune is +75 life and a Greater Storm/Glacial/Desert Rune is +18% res, so a pseudo filter lets through many items that only qualify because of their runes. In one run, 46 of 80 uncorrupted gloves returned by a pseudo-filtered search failed the explicit-only check.
+
+When the user wants the stat **without runes** (their sockets are spoken for):
+- life: `explicit.stat_3299347043` (`# to maximum Life`). Both the single life mod and the hybrid life mod use this id, and they sum.
+- total elemental res: a `weight2` group `{"type":"weight2","value":{"min":80},"filters":[fire, cold, lightning explicit ids with "value":{"weight":1}]}` (ids `explicit.stat_3372524247` / `_4220027924` / `_1671376347`). This leaves out "+#% to X and Chaos Resistances" dual lines, so it undercounts a little. It never overcounts.
+- Verified: gloves, explicit life ≥ 140 + that weight group ≥ 80 → 100/100 fetched items passed a local parse of `explicitMods`.
