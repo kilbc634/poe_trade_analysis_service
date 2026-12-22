@@ -1,8 +1,13 @@
 ---
 name: poe-build-lab
-description: Run a multi-agent "research lab" that develops a Path of Exile 1 build from a deliberately vague premise — several independent research units (each a researcher agent plus an on-demand auditor) explore on their own, then share a pull-only local message board, and each delivers saved Path of Building files plus a write-up. You act as the controller — you prepare the premise, launch and supervise the units without steering them, verify what they deliver and report to the user. Use ONLY when the user explicitly asks to run the research lab / research units / 研究單位 / 研究單元 on a build idea; never start it on your own, because one round runs for hours and processes hundreds of millions of tokens. This skill is process and decisions only — it contains no build knowledge and no Path of Building mechanics; for those the agents read the project's other skills as they are at the time (pob-operator, poe-wiki, poedb-mods, poe-ninja-builds, poe-trade-query).
+description: "[DEPRECATED — sealed 2026-12-23: results were poor over several test rounds; kept for reference only] Run a multi-agent \"research lab\" that develops a Path of Exile 1 build from a deliberately vague premise — several independent research units (each a researcher agent plus an on-demand auditor) explore on their own, then share a pull-only local message board, and each delivers saved Path of Building files plus a write-up. You act as the controller — you prepare the premise, launch and supervise the units without steering them, verify what they deliver and report to the user. Runs ONLY when the user types /poe-build-lab themselves; never start it on your own and never suggest it, because one round runs for hours and processes hundreds of millions of tokens. This skill is process and decisions only — it contains no build knowledge and no Path of Building mechanics; for those the agents read the project's other skills as they are at the time (pob-operator, poe-wiki, poedb-mods, poe-ninja-builds, poe-trade-query)."
+disable-model-invocation: true
 allowed-tools: Bash(python:*) Bash(py:*) Read Write Edit Grep Glob
 ---
+
+> 🚫 **已棄用（2026-12-23 封印）。** 使用者實測幾輪後判定效果很差，這個 skill 只留著備查，不再維護。
+> 只有使用者親自輸入 `/poe-build-lab` 才會執行（frontmatter 已設 `disable-model-invocation: true`）；
+> 不要主動啟動、不要向使用者推薦它，也不要把這裡的流程搬去別的任務套用。流派相關的需求改走 `poe-build-upgrade`、`pob-operator` 等其他 skill。
 
 > **POE1**｜最後實跑：**2026-11-14**（三輪，各 3 個研究單位）
 >
@@ -37,7 +42,7 @@ allowed-tools: Bash(python:*) Bash(py:*) Read Write Edit Grep Glob
 
 ## 什麼時候用、什麼時候不用
 
-- **只有使用者明確要求跑研究單位時才用。** 一輪 3 個單位、2 小時，實測處理量約 2.5 億到 5.5 億 token（見「用量」），而且會把使用者的額度用完。
+- **已棄用：只有使用者親自輸入 `/poe-build-lab` 時才用。** 一輪 3 個單位、2 小時，實測處理量約 2.5 億到 5.5 億 token（見「用量」），而且會把使用者的額度用完。
 - 使用者的 Claude Code 視窗要開著整輪。工作階段結束，研究單位和留言板都會停。
 - 問題只是「這個配置在 PoB 裡多少傷害」「這件裝備值不值得買」→ 不是這個 skill，用對應的工具 skill。
 
