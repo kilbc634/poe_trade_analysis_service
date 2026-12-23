@@ -149,12 +149,13 @@ def purchase(x, y):
     return True
 
 
-def deposit():
-    """角色已回到自己藏身處：把剛買到的那一件（背包左上角第一格）存進倉庫。"""
+def deposit(price=None):
+    """角色已回到自己藏身處：把剛買到的那一件（背包左上角第一格）存進倉庫。
+    price＝雲端回報的掛單標價，會寫進購買紀錄。"""
     import depositor
     from stash_click import ahk, SAFE_MOUSE_POS
 
-    depositor.main(mode=depositor.MODE_FIRST)
+    depositor.main(mode=depositor.MODE_FIRST, price=price)
     # 游標移回安全位置，避免下一單停在物品上彈出 tooltip 擋住 normal_UI
     ahk.mouse_move(SAFE_MOUSE_POS[0], SAFE_MOUSE_POS[1], speed=0)
 
@@ -210,11 +211,13 @@ def main(purchase_fn=purchase, deposit_fn=None):
         print(f"[HIT {ev['tag']}] {ev['summary']} "
               f"(fetch {ev['fetch_ms']} ms, whisper {ev['whisper_ms']} ms) → 接手購買 "
               f"@ {time.strftime('%H:%M:%S')}")
+        # 雲端回報的摘要是「名稱 - 價格」，標價取最後一段（例 "3 exalted"）
+        price = ev["summary"].rpartition(" - ")[2]
         try:
             ok = purchase_fn(ev["x"], ev["y"])
             if ok and deposit_fn:
                 # 買到一單就存一次；存完才回報 ready，這段期間雲端不會搶單
-                deposit_fn()
+                deposit_fn(price)
         except Exception:
             # 流程中途出錯時角色位置不明，不回報 ready，免得雲端又把角色傳走
             traceback.print_exc()
