@@ -4,7 +4,7 @@
 For each of the 134 tablet suffixes in tablet_suffixes.json (8 bases), search the
 trade site for tablets of that base that carry the suffix (any value, any other
 mods, 10 uses left, Instant Buyout) and record the 5 cheapest listings. Also
-records each base's white (Normal rarity, no mods, 10 uses) price. Combinations
+records each base's white (Normal rarity, no mods, uncorrupted, 10 uses) price. Combinations
 of suffixes are NOT scanned.
 
 Output: a JSON cache (resumable) and a Markdown table ranking suffixes by
@@ -115,10 +115,12 @@ class Trade:
                 time.sleep(15)
         sys.exit("giving up after repeated failures")
 
-    def cheapest(self, base_type, stat_ids, rarity):
+    def cheapest(self, base_type, stat_ids, rarity, uncorrupted=False):
         filters = [{"id": i} for i in stat_ids] + [{"id": USES, "value": {"min": 10}}]
-        q = {"query": {"status": {"option": "securable"}, "type": base_type,
-                       "filters": {"type_filters": {"filters": {"rarity": {"option": rarity}}}},
+        f = {"type_filters": {"filters": {"rarity": {"option": rarity}}}}
+        if uncorrupted:  # a corrupted tablet can no longer be crafted, so it is not a white base
+            f["misc_filters"] = {"filters": {"corrupted": {"option": "false"}}}
+        q = {"query": {"status": {"option": "securable"}, "type": base_type, "filters": f,
                        "stats": [{"type": "and", "filters": filters}]},
              "sort": {"price": "asc"}}
         r = self.call(f"/search/poe2/{self.league}", q, "search")
@@ -178,7 +180,7 @@ def main():
         key = base if kind == "white" else f"{base}|{job[5]}"
         if key in cache[kind]:
             continue
-        res = t.cheapest(typ, ids, rarity)
+        res = t.cheapest(typ, ids, rarity, uncorrupted=(kind == "white"))
         res["base"] = base
         if kind == "suffix":
             res["text"] = job[5]
@@ -207,7 +209,7 @@ def main():
     md = [f"# POE2 tablet suffix price floors ({league})", "",
           f"Scanned from {cache['started']}; rates from the Currency Exchange, 1 div = {rate.get('divine', 0):.1f} ex.",
           "floor = 5th cheapest listing carrying the suffix (any rarity but unique, 10 uses, Instant Buyout); "
-          "white = median of the 10 cheapest Normal-rarity tablets of that base; x = floor / white. "
+          "white = median of the 10 cheapest uncorrupted Normal-rarity tablets of that base; x = floor / white. "
           "Asking prices, not sales.", "",
           "| Base | White (ex) | Listings |", "|---|---|---|"]
     md += [f"| {b} | {white[b]:.1f} | {cache['white'][b].get('total')} |" if white.get(b) else f"| {b} | - | 0 |"

@@ -45,7 +45,7 @@
 
 | 物品 | 數量 | 查價方式 |
 |---|---|---|
-| 白底碑牌（普通稀有度、10 次使用） | 1 | `tablet_suffix_scan.py` 的 white 欄；或 `poe-trade-query`，條件 `rarity: normal`＋`pseudo.pseudo_number_of_uses_remaining ≥ 10` |
+| 白底碑牌（普通稀有度、未腐化、10 次使用） | 1 | `tablet_suffix_scan.py` 的 white 欄；或 `poe-trade-query`，條件 `rarity: normal`＋`misc_filters.corrupted: false`＋`pseudo.pseudo_number_of_uses_remaining ≥ 10` |
 | 蛻變石 Orb of Transmutation | 1 | `poe-currency-price` |
 | 增幅石 Orb of Augmentation | 1 | `poe-currency-price` |
 | 點金石 Orb of Alchemy | 魔法階段沒中時 1 | `poe-currency-price` |
@@ -53,7 +53,8 @@
 - **成本要用白底，不能用「最便宜的同種碑牌」。** 交易站上最便宜的同種碑牌，幾乎都是詞綴已滿、沒人要的稀有碑牌。
   - 它們已經用掉了「做成稀有」那一步，只剩混沌石能動，所以沒人要、價格低。
   - 白底是這條製作路線的起點，買的人多，所以通常比較貴（2026-12-23 實測 8 種裡有 7 種如此，譫妄例外）。
-- **總督碑牌的白底**在交易站只有個位數的掛單，價格分散，不適合拿來做。
+- **白底要排除已腐化的**：腐化後就不能再製作。2026-12-23 實測，普通稀有度的碑牌幾乎沒有已腐化的（每種 0–5 件），而且價格反而比較高，所以目前不影響白底價，但條件還是要加。碑牌要用遠古灌注器（Ancient Infuser）才能腐化（poe2wiki `Precursor tablet`）。
+- **總督碑牌的白底**在交易站只有個位數的掛單，其中約一半已腐化，價格分散，不適合拿來做。
 
 ## 收益物品：基本穩定收益
 
