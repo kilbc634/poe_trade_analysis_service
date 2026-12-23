@@ -17,6 +17,7 @@ description: A growing collection of Path of Exile currency-making strategies (f
 ```
 strategies/poe1/   POE1 only — INDEX.md + 策略檔
 strategies/poe2/   POE2 only — INDEX.md + 策略檔
+scripts/poe2/      POE2 only — 策略檔會用到的查價腳本與資料檔（用法寫在引用它的策略檔裡）
 ```
 
 ## Step 0 — 先決定是哪一款遊戲

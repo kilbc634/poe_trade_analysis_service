@@ -1,0 +1,989 @@
+{
+ "_about": {
+  "game": "POE2 only",
+  "version": "1.0 Conquerors of Wraeclast",
+  "verified": "2026-12-22",
+  "what": "All Base Suffix families of the 8 Precursor Tablet bases (poe2db 1.0), each mapped to trade stat ids that were seen on real tablet listings.",
+  "notes": [
+   "poe2db shows Shrines/Strongboxes as one hybrid '(70-100)% increased chance ... + 1 additional ...'; live 1.0 listings only carry the chance line, so they are queried by the chance stat alone.",
+   "Temple '1 extra pack' and '(30-60)% chance for an extra packs' are two separate suffixes on live listings.",
+   "Overseer's 'Map contains (1-2) additional Shrines/Essences/Azmeri Spirits/Strongboxes' use the 'Areas with Powerful Map Bosses' stat ids, not the generic ones with the same text.",
+   "Abyss 'Map contains 1 additional Abysses' is explicit.stat_1070816711 ('Map contains an additional Abyss'); explicit.stat_3490187949 with similar text returned 0 tablets.",
+   "Prefixes are identical on all 8 bases and are not in this file."
+  ]
+ },
+ "bases": {
+  "Abyss": {
+   "type": "Abyss Tablet",
+   "zh": "深淵碑牌"
+  },
+  "Breach": {
+   "type": "Breach Tablet",
+   "zh": "裂痕碑牌"
+  },
+  "Delirium": {
+   "type": "Delirium Tablet",
+   "zh": "譫妄碑牌"
+  },
+  "Ritual": {
+   "type": "Ritual Tablet",
+   "zh": "祭祀碑牌"
+  },
+  "Irradiated": {
+   "type": "Irradiated Tablet",
+   "zh": "輻照碑牌"
+  },
+  "Overseer": {
+   "type": "Overseer Tablet",
+   "zh": "總督碑牌"
+  },
+  "Expedition": {
+   "type": "Expedition Tablet",
+   "zh": "探險碑牌"
+  },
+  "Temple": {
+   "type": "Temple Tablet",
+   "zh": "神廟碑牌"
+  }
+ },
+ "suffixes": [
+  {
+   "base": "Abyss",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Abysses in Map spawn (20—30)% increased Monsters",
+   "stat_ids": [
+    "explicit.stat_944630113"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "(2—3) additional Rare Monsters are spawned from Abysses in Map",
+   "stat_ids": [
+    "explicit.stat_243380454"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Abyssal Monsters have (8—12)% increased Effectiveness for each closed Pit, up to 100%",
+   "stat_ids": [
+    "explicit.stat_664606484"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Abysses in Map have (10—20)% increased chance to lead to an Abyssal Depths",
+   "stat_ids": [
+    "explicit.stat_2722831300"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map contains 1 additional Abysses",
+   "stat_ids": [
+    "explicit.stat_1070816711"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Abyss Pits in Map are twice as likely to have Rewards",
+   "stat_ids": [
+    "explicit.stat_4256531808"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "Map has (20—40)% chance to contain four additional Abysses",
+   "stat_ids": [
+    "explicit.stat_2890355696"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "(20—30)% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+   "stat_ids": [
+    "explicit.stat_2789248444"
+   ]
+  },
+  {
+   "base": "Abyss",
+   "text": "(20—30)% increased chance for Desecrated Currency from Abysses in Map",
+   "stat_ids": [
+    "explicit.stat_1710200734"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "(30—60)% increased Quantity of Hiveblood found in Map",
+   "stat_ids": [
+    "explicit.stat_2778285247"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "(30—60)% increased Quantity of Wombgifts found in Map",
+   "stat_ids": [
+    "explicit.stat_472809816"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Wombgifts have (10—30)% chance to drop one Level higher in Map",
+   "stat_ids": [
+    "explicit.stat_2889272422"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Unstable Breaches in Map have (20—50)% increased chance to contain Vruun, Marshal of Xesht",
+   "stat_ids": [
+    "explicit.stat_2433436306"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Unstable Breaches in Map spawn (1—2) additional Rare Monsters when Stabilised",
+   "stat_ids": [
+    "explicit.stat_3762913035"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "(5—20)% increased Effectiveness of Rare Breach Monsters in Map",
+   "stat_ids": [
+    "explicit.stat_2895378479"
+   ]
+  },
+  {
+   "base": "Breach",
+   "text": "Breaches in Map have (5—15)% increased Pack Size",
+   "stat_ids": [
+    "explicit.stat_1210760818"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "(15—30)% increased Stack size of Simulacrum Splinters found in Map",
+   "stat_ids": [
+    "explicit.stat_3836551197"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Delirium Fog in Map lasts (6—12) additional seconds before dissipating",
+   "stat_ids": [
+    "explicit.stat_3226351972"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Delirium Fog in Map dissipates (30—20)% slower",
+   "stat_ids": [
+    "explicit.stat_3350944114"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Delirium Fog in Map applies (15—30)% increased Deliriousness to Players",
+   "stat_ids": [
+    "explicit.stat_1769611692"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Delirium Monsters in Map have (15—30)% increased Pack Size",
+   "stat_ids": [
+    "explicit.stat_3465791711"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Delirium Fog in Map spawns (15—30)% increased Fracturing Mirrors",
+   "stat_ids": [
+    "explicit.stat_551040294"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for (3—5) seconds",
+   "stat_ids": [
+    "explicit.stat_2323782229"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Delirium Encounters in Map are (15—30)% more likely to spawn Unique Bosses",
+   "stat_ids": [
+    "explicit.stat_3962960008"
+   ]
+  },
+  {
+   "base": "Delirium",
+   "text": "Delirium Fog in Map spawns (12—26)% increased Mirror Shards",
+   "stat_ids": [
+    "explicit.stat_900933517"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Monsters Sacrificed at Ritual Altars in Map grant (18—30)% increased Tribute",
+   "stat_ids": [
+    "explicit.stat_159726667"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Rerolling Favours at Ritual Altars in Map costs (30—20)% reduced Tribute",
+   "stat_ids": [
+    "explicit.stat_2282052746"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Deferring Favours at Ritual Altars in Map costs (30—20)% reduced Tribute",
+   "stat_ids": [
+    "explicit.stat_1345835998"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Favours Deferred at Ritual Altars in Map reappear (25—40)% sooner",
+   "stat_ids": [
+    "explicit.stat_28208665"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Ritual Altars in Map allow rerolling Favours (1—3) additional times",
+   "stat_ids": [
+    "explicit.stat_120737942"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Favours Rerolled at Ritual Altars in Map have (3—6)% chance to cost no Tribute",
+   "stat_ids": [
+    "explicit.stat_937291386"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Revived Monsters from Ritual Altars in Map have (35—70)% increased chance to be Magic",
+   "stat_ids": [
+    "explicit.stat_1031644647"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Revived Monsters from Ritual Altars in Map have (25—40)% increased chance to be Rare",
+   "stat_ids": [
+    "explicit.stat_3979184174"
+   ]
+  },
+  {
+   "base": "Ritual",
+   "text": "Ritual Favours in Map have (35—70)% increased chance to be Omens",
+   "stat_ids": [
+    "explicit.stat_4219853180"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Irradiated",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map contains (1—2) additional Strongboxes",
+   "stat_ids": [
+    "explicit.stat_3040603554"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map contains (1—2) additional Shrines",
+   "stat_ids": [
+    "explicit.stat_3042527515"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map contains (1—2) additional Essences",
+   "stat_ids": [
+    "explicit.stat_395808938"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map contains (1—2) additional Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_775597083"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "(18—30)% increased Quantity of Waystones dropped by Map Bosses",
+   "stat_ids": [
+    "explicit.stat_1457896329"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "Map Bosses grant (40—80)% increased Experience",
+   "stat_ids": [
+    "explicit.stat_3860150265"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "(35—60)% increased Rarity of Items dropped by Map Bosses",
+   "stat_ids": [
+    "explicit.stat_4255069232"
+   ]
+  },
+  {
+   "base": "Overseer",
+   "text": "(13—20)% increased Quantity of Items dropped by Map Bosses",
+   "stat_ids": [
+    "explicit.stat_3119172063"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "(5—10)% increased Expedition Explosive Area of Effect in Map",
+   "stat_ids": [
+    "explicit.stat_3039133122"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "(15—25)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+   "stat_ids": [
+    "explicit.stat_1083387327"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Map contains (15—25)% increased number of Runic Monster Markers",
+   "stat_ids": [
+    "explicit.stat_1640965354"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Monsters from Verisium Remnants drop (15—25)% increased Verisium",
+   "stat_ids": [
+    "explicit.stat_3520418269"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "The first (1—2) unearthed Runic Monsters will be Rare Monsters in Map",
+   "stat_ids": [
+    "explicit.stat_3963944561"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Expeditions contain (1—2) Additional Verisium Sentries in Map",
+   "stat_ids": [
+    "explicit.stat_1109460697"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "(15—25)% increased Expedition Monster Rarity in Mapexpedition elite pack size +% [20]",
+   "stat_ids": [
+    "explicit.stat_2905096233"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Expeditions contain 1 Additional Bosses encased in ice in Map",
+   "stat_ids": [
+    "explicit.stat_1183698646"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Expeditions contain (1—2) buried Strongboxes in Map",
+   "stat_ids": [
+    "explicit.stat_181823691"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Expeditions contain (1—2) Vaal Relics in Map",
+   "stat_ids": [
+    "explicit.stat_2852112245"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Expeditions have +(30—40)% Surpassing chance to contain an additional Verisium Remnant",
+   "stat_ids": [
+    "explicit.stat_3653794255"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Expeditions have +(30—40)% Surpassing chance to Duplicate Runic Monsters in Map",
+   "stat_ids": [
+    "explicit.stat_779964546"
+   ]
+  },
+  {
+   "base": "Expedition",
+   "text": "Verisium Remnants have +(25—35)% chance to add an additional Runic Modifier in Map",
+   "stat_ids": [
+    "explicit.stat_3871299443"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "(30—40)% increased Quantity of Waystones found in Map",
+   "stat_ids": [
+    "explicit.stat_2777224821"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Map has (70—100)% increased chance to contain Shrines",
+   "stat_ids": [
+    "explicit.stat_689816330"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Map has (70—100)% increased chance to contain Strongboxes",
+   "stat_ids": [
+    "explicit.stat_4279535856"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Map has (70—100)% increased chance to contain Essences",
+   "stat_ids": [
+    "explicit.stat_1825943485"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
+   "stat_ids": [
+    "explicit.stat_3815617979"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
+   "stat_ids": [
+    "explicit.stat_1352729973"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
+   "stat_ids": [
+    "explicit.stat_267210597"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Map has 1 additional random Modifiers",
+   "stat_ids": [
+    "explicit.stat_588512487"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "stat_ids": [
+    "explicit.stat_3371085671"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "(10—30)% increased Pack Size for Monsters around Vaal Beacons in Map",
+   "stat_ids": [
+    "explicit.stat_890040946"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "1 extra pack of Monsters around Vaal Beacons in Map",
+   "stat_ids": [
+    "explicit.stat_3294218801"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "(25—50)% increased chance Vaal Beacons summon additional Monsters in Map",
+   "stat_ids": [
+    "explicit.stat_632698321"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "(5—10)% chance to gain an additional Crystal from Vaal Beacons in Map",
+   "stat_ids": [
+    "explicit.stat_1940774881"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "(10—25)% chance to add a Vaal Beacon Unique Monster to the Map",
+   "stat_ids": [
+    "explicit.stat_3937291366"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "(30—60)% increased chance Vaal Beacon Chests are Rare in Map",
+   "stat_ids": [
+    "explicit.stat_2514439422"
+   ]
+  },
+  {
+   "base": "Temple",
+   "text": "(30—60)% chance for an extra packs of Monsters around Vaal Beacons in Map",
+   "stat_ids": [
+    "explicit.stat_1359775981"
+   ]
+  }
+ ]
+}
