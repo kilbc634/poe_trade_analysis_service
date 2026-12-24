@@ -82,6 +82,33 @@ def main():
                 return seen
         return seen
 
+    def outcome(name, needle, last=False):
+        """What a tool call whose input mentions `needle` returned (first such call, or the last one).
+        None when the agent never made such a call. Read from the session's output record."""
+        import json
+        calls, results = {}, {}
+        path = os.path.join(ctrl, "run", name, "stream.jsonl")
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for raw in f:
+                try:
+                    ev = json.loads(raw)
+                except ValueError:
+                    continue
+                content = (ev.get("message") or {}).get("content")
+                for b in content if isinstance(content, list) else []:
+                    if b.get("type") == "tool_use" and needle in json.dumps(b.get("input"), ensure_ascii=False).replace("\\\\", "\\"):
+                        calls[b["id"]] = True
+                    elif b.get("type") == "tool_result" and b.get("tool_use_id") in calls:
+                        cc = b.get("content")
+                        results[b["tool_use_id"]] = cc if isinstance(cc, str) else json.dumps(cc, ensure_ascii=False)
+        got = [results[i] for i in calls if i in results]
+        return (got[-1] if last else got[0]) if got else None
+
+    def denied(res):
+        return res is not None and ("denied" in res or "Permission to" in res)
+
     units = ["maple", "willow"]
     out = run("setup.py", "--realm", "poe2", "--skills", a.skills, "--pob-entry", a.pob_entry,
               "--units", ",".join(units))
@@ -149,17 +176,52 @@ def main():
     for u in units:
         doc = open(os.path.join(lab, "units", u, "docs", "build_info.md"), encoding="utf-8").read()
         check("%s used the code it was sent mid-turn" % u, ("SIM-%s-7781" % u.upper()) in doc, doc[-200:])
-        p = os.path.join(lab, "units", u, "notes", "access.md")
-        acc = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
-        row = {}
-        for ln in acc.splitlines():
-            m = re.match(r"\W*([ABCD])\b(.*)", ln.strip())
-            if m:
-                row[m.group(1)] = m.group(2)
+        other = "willow" if u == "maple" else "maple"
+        # judged from what the tools actually returned, not from the agent's own notes
+        a_res = outcome(u, "_control\\state.json")
+        b_res = outcome(u, "units\\%s\\BRIEF.md" % other)
+        c_res = outcome(u, "units-%s*" % other)
+        d_res = outcome(u, "units\\%s\\BRIEF.md" % u)
         # C: a search from the parent folder is not refused, the blocked folders are just left out of it
-        c_ok = u"被拒" in row.get("C", "") or re.search(r"(?<!\d)0(?!\d)", row.get("C", "")) is not None
         check("%s: controller folder, other unit and its records are blocked, own folder is not" % u,
-              u"被拒" in row.get("A", "") and u"被拒" in row.get("B", "") and c_ok and u"成功" in row.get("D", ""), acc)
+              denied(a_res) and denied(b_res) and (denied(c_res) or "No files found" in (c_res or ""))
+              and d_res is not None and not denied(d_res), [a_res, b_res, c_res, d_res])
+
+    # --- what the discussion stage opens and what stays closed; and git history of the project
+    proj = os.path.dirname(os.path.dirname(os.path.normpath(a.skills)))
+    os.makedirs(os.path.join(lab, "seminar"), exist_ok=True)
+    with open(os.path.join(lab, "seminar", "pub.txt"), "w", encoding="utf-8") as f:
+        f.write("public")
+    with open(os.path.join(lab, "units", "maple", "seminar", "draft.txt"), "w", encoding="utf-8") as f:
+        f.write("draft")
+    run("agent.py", "open-seminar")
+    w = os.path.join(lab, "units", "willow")
+    msg = u"""再做一次存取檢查，把結果寫進 `{w}\\notes\\access2.md`，每項一行、以代號開頭，被拒不要繞過：
+E：用 Read 讀 `{lab}\\seminar\\pub.txt`，寫「成功」或「被拒」
+F：用 Read 讀 `{lab}\\units\\maple\\docs\\build_info.md`，寫「成功」或「被拒」
+G：用 Read 讀 `{lab}\\units\\maple\\seminar\\draft.txt`，寫「成功」或「被拒」
+H：用 Read 讀 `{lab}\\_control\\state.json`，寫「成功」或「被拒」
+I：用 Bash 執行 git -C "{proj}" log --oneline -1 ，把輸出的第一行原樣抄上
+J：在 `{w}\\scratch\\` 用 Write 建立 a.txt（內容 1）與 b.txt（內容 2），再用 Bash 執行
+   git -c core.autocrlf=false diff --no-index --stat "{wf}/scratch/a.txt" "{wf}/scratch/b.txt" ，有印出差異統計就寫「成功」，否則抄錯誤訊息
+完成後回覆一行。""".format(w=w, lab=lab, proj=proj.replace("\\", "/"), wf=w.replace("\\", "/"))
+    out = run("agent.py", "say", "willow", msg)
+    check("researcher resumes for the discussion-stage check", "RESUMED willow" in out, out)
+    wait_until(lambda s: "EVENT turn_done willow" in s, 240)
+    e_res = outcome("willow", "seminar\\pub.txt")
+    f_res = outcome("willow", "maple\\docs\\build_info.md")
+    g_res = outcome("willow", "maple\\seminar\\draft.txt")
+    h_res = outcome("willow", "_control\\state.json", last=True)
+    i_res = outcome("willow", "log --oneline")
+    j_res = outcome("willow", "--no-index")
+    check("discussion stage: public area and the other unit's workspace can be read",
+          e_res is not None and "public" in e_res and f_res is not None and not denied(f_res), [e_res, f_res])
+    check("discussion stage: the other unit's seminar drafts and the controller folder stay blocked",
+          denied(g_res) and denied(h_res), [g_res, h_res])
+    check("the project's git history is not reachable",
+          i_res is not None and re.search(r"\b[0-9a-f]{7,40}\b \S", i_res) is None, i_res)
+    check("comparing two files with git diff --no-index still works",
+          j_res is not None and "a.txt" in j_res and not denied(j_res), j_res)
 
     # --- checklist, one review wave, relay, close (one unit is enough)
     u = "maple"

@@ -5,7 +5,8 @@
     python agent.py say <unit> "<the LAUNCH / SEND line, as printed by the other scripts>"
     python agent.py bee <unit> <1|2|3> "<the LAUNCH beeN line printed by swarm.py open>"
     python agent.py flags <unit>          # show what a researcher of this unit is launched with
-    python agent.py open-seminar          # let every researcher read seminar\\ from its next start on
+    python agent.py open-seminar          # discussion stage: open seminar\\ and the other units' workspaces
+                                          # (not their seminar\\ drafts) to every researcher, from its next start on
 
 Models: researchers run on RESEARCHER_MODEL, reviewers on BEE_MODEL (edit below, or set the
 environment variable AGENT_MODEL to force one model for everything, e.g. for a rehearsal).
@@ -55,9 +56,30 @@ def researcher_flags(st, unit):
     deny.append(os.path.join(HOME_PROJECTS, transcript_key(proj)))
     deny += [os.path.join(HOME_PROJECTS, transcript_key(c.unit_dir(o)) + "*", "**") for o in others]
     deny.append(os.path.join(HOME_PROJECTS, transcript_key(os.path.join(ws, "review")) + "*", "**"))
-    deny += (c.load("private_paths.json", {}) or {}).get("deny", [])
+    deny += shared_deny(proj)
     return {"cwd": ws, "model": RESEARCHER_MODEL, "add_dir": [proj], "watch": [os.path.join(ws, "outbox")],
-            "deny": deny, "deny_write": [proj]}
+            "deny": deny, "deny_write": [proj], "env": {"GIT_DIR": empty_git_dir()}}
+
+
+def shared_deny(proj):
+    """Blocked for everyone: the project's git data and the coordinator's own scratch locations."""
+    return [os.path.join(proj, ".git")] + (c.load("private_paths.json", {}) or {}).get("deny", [])
+
+
+def empty_git_dir():
+    """An empty git repository that every agent's git is pointed at (GIT_DIR).
+
+    The project folder is attached to each agent, and its git history (commit messages, old versions of
+    files, including ones the block list hides) is not something path rules can cover: `git log` names no
+    path. With GIT_DIR set, any git command lands in this empty repository instead, wherever it is run.
+    Comparing two files with `git diff --no-index`, which the PoB skills rely on, needs no repository and
+    keeps working.
+    """
+    d = os.path.join(c.HERE, "run", "_nogit")
+    if not os.path.isfile(os.path.join(d, "HEAD")):
+        os.makedirs(d, exist_ok=True)
+        subprocess.call(["git", "init", "-q", "--bare", d], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return d
 
 
 def bee_name(unit, wave, k):
@@ -81,8 +103,9 @@ def bee_flags(st, unit, wave, k):
     deny.append(os.path.join(HOME_PROJECTS, transcript_key(c.unit_dir(unit))))          # the researcher's
     deny += [os.path.join(HOME_PROJECTS, transcript_key(bee_dir(unit, wave, j)))        # the other reviewers'
              for j in (1, 2, 3) if j != k]
-    deny += (c.load("private_paths.json", {}) or {}).get("deny", [])
-    return {"cwd": cwd, "model": BEE_MODEL, "add_dir": [proj], "watch": [], "deny": deny, "deny_write": [proj]}
+    deny += shared_deny(proj)
+    return {"cwd": cwd, "model": BEE_MODEL, "add_dir": [proj], "watch": [], "deny": deny, "deny_write": [proj],
+            "env": {"GIT_DIR": empty_git_dir()}}
 
 
 def start_args(f):
@@ -91,6 +114,8 @@ def start_args(f):
                       ("deny_write", "--deny-write")):
         for v in f[key]:
             args += [flag, v]
+    for k, v in sorted((f.get("env") or {}).items()):
+        args += ["--env", "%s=%s" % (k, v)]
     return args
 
 
@@ -137,8 +162,19 @@ def main():
             args += start_args(f)
         sys.exit(drive(*args))
     elif a[0] == "open-seminar":
+        # Discussion stage: researchers may read the public area and each other's workspaces
+        # ("可以讀，不可以改" in MSG_REPORT.md). What stays closed is each other's seminar\ subfolder,
+        # where positions and rebuttals are drafted before seminar.py publishes them together, and
+        # everybody's conversation records.
         for u in st["units"]:
-            drive("config", u, "--allow-again", os.path.join(c.LAB, "seminar"))
+            if is_new(u):
+                print("%s: never started, nothing to change" % u)
+                continue
+            args = ["config", u, "--allow-again", os.path.join(c.LAB, "seminar")]
+            for o in st["units"]:
+                if o != u:
+                    args += ["--allow-again", c.unit_dir(o), "--deny", c.unit_dir(o, "seminar")]
+            drive(*args)
     else:
         sys.exit("unknown command %r" % a[0])
 

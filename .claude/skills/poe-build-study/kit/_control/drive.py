@@ -382,7 +382,8 @@ class Driver(object):
         flags = (CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW) if WIN else 0
         try:
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errf,
-                                    cwd=c["cwd"], env=clean_env(), creationflags=flags)
+                                    cwd=c["cwd"], env=dict(clean_env(), **(c.get("env") or {})),
+                                    creationflags=flags)
         except Exception as e:
             self.log("launch failed", e)
             emit(p, "crashed", reason="launch failed: %s" % e)
@@ -648,6 +649,7 @@ def cmd_say(a):
                "allowed": [x for x in (a.allow or "").split(",") if x],
                "add_dirs": a.add_dir or [], "watch": [os.path.abspath(w) for w in (a.watch or [])],
                "deny": a.deny or [], "deny_write": a.deny_write or [],
+               "env": dict(kv.split("=", 1) for kv in (a.env or []) if "=" in kv),
                "effort": a.effort, "extra_args": a.extra or [], "configured_at": now_iso()}
         write_json(p.config, cfg)
         # files already in a watched folder are not news
@@ -969,6 +971,8 @@ def main():
                    help="folder (or glob) the session may not read or write; enforced (repeatable)")
     s.add_argument("--deny-write", action="append",
                    help="folder (or glob) the session may read but not write; enforced (repeatable)")
+    s.add_argument("--env", action="append", metavar="KEY=VALUE",
+                   help="environment variable for the session's process (repeatable)")
     s.add_argument("--effort")
     s.add_argument("--extra", nargs=argparse.REMAINDER, help="everything after this is passed to claude as is")
     s.set_defaults(fn=cmd_say)
