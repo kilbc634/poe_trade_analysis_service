@@ -54,7 +54,7 @@ def main():
         premise = "（使用者沒有另外提供背景說明。）"
 
     for u in st["units"]:
-        for d in ("notes", os.path.join("notes", "raw"), "pob", "docs", "scratch", "review", "seminar", "inbox"):
+        for d in ("notes", os.path.join("notes", "raw"), "pob", "docs", "scratch", "review", "seminar", "inbox", "outbox"):
             os.makedirs(unit_dir(u, d), exist_ok=True)
         doc = unit_dir(u, "docs", "build_info.md")
         if not os.path.exists(doc):
@@ -65,7 +65,8 @@ def main():
         save("state.json", st)
         save("swarm.json", {u: {"stage": "researching", "wave": 0, "alive": [1, 2, 3], "ended": {}, "history": []} for u in st["units"]})
     print("units ready: %s" % ", ".join(st["units"]))
-    print("next: put each character at units\\<unit>\\pob\\original.xml, then launch the researchers:")
+    print("next: put each character at units\\<unit>\\pob\\original.xml, then launch each researcher with")
+    print("      python agent.py say <unit> \"<the text after ::>\"")
     for u in st["units"]:
         print("LAUNCH %s :: 你是一位研究員。請先完整閱讀 %s 再開始。" % (u, unit_dir(u, "BRIEF.md")))
 

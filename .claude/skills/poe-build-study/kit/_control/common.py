@@ -4,6 +4,10 @@ import io, json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAB = os.path.dirname(HERE)
 UNITS = os.path.join(LAB, "units")
+# Claude Code's own folders: conversation records and scratch space. Agents are kept out of both.
+CLAUDE_HOME = os.path.join(os.path.expanduser("~"), ".claude")
+CLAUDE_TEMP = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Temp", "claude") \
+    if os.name == "nt" else "/tmp/claude"
 REALMS = {
     "poe1": {"GAME": "Path of Exile 1", "POB_SKILL": "pob-operator", "POB_STATE": ".pob-operator"},
     "poe2": {"GAME": "Path of Exile 2", "POB_SKILL": "pob2-operator", "POB_STATE": ".pob2-operator"},
@@ -53,7 +57,8 @@ def need_unit(st, unit):
 
 
 def base_values(st, unit=None):
-    v = dict(REALMS[st["realm"]], LAB=LAB, SKILLS=st["skills"], POB_ENTRY=st["pob_entry"])
+    v = dict(REALMS[st["realm"]], LAB=LAB, SKILLS=st["skills"], POB_ENTRY=st["pob_entry"],
+             CLAUDE_HOME=CLAUDE_HOME, CLAUDE_TEMP=CLAUDE_TEMP)
     if unit:
         v.update(UNIT=unit, WS=unit_dir(unit), SLOT="study-%s" % unit)
     return v
@@ -82,7 +87,8 @@ def inbox(unit, kind, text):
 
 
 def send(unit, path):
-    """The one line the controller passes on with SendMessage. The text itself stays out of its context."""
+    """The one line the controller passes on (python agent.py say <unit> "<line>"). The text itself stays
+    out of the controller's context."""
     print("SEND %s :: 請完整閱讀 %s 並照裡面的指示做。" % (unit, path))
 
 

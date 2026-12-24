@@ -1,9 +1,9 @@
-"""Controller: recover a file from an agent's transcript when its file-writing tool refused to write it.
+"""Controller: recover a file from an agent's output record when its file-writing tool refused to write it.
 
 Use only when an agent reports that it could not write a file and put the full text in its final message
 instead, after a marker line of its own.
 
-    python extract_doc.py "<...\\subagents\\agent-<id>.jsonl>" "<marker line>" "<absolute path to write>"
+    python extract_doc.py "<lab>\\_control\\run\\<name>\\stream.jsonl" "<marker line>" "<absolute path to write>"
 
 Writes the text that follows the last occurrence of the marker, exactly as the agent wrote it.
 """
