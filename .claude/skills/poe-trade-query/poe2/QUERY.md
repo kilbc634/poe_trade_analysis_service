@@ -21,10 +21,10 @@ The fastest reliable pattern — skip UI form-filling entirely:
    ```
    Returns `{id: <query_id>, result: [item hashes], total}`. On bad input you get `error.message` (e.g. unknown stat id) — fix and retry.
 
-   No browser open? Plain HTTP works just as well — but the User-Agent must be a **full, realistic browser UA string**; a bare `Mozilla/5.0` gets a Cloudflare 403 (verified 2026-07). If `.poe_cookies.json` exists in the project root, also send its cookies (see `../common/tricks.md` — cookie cache):
+   No browser open? Plain HTTP works just as well — but the User-Agent must be a **full, realistic browser UA string**; a bare `Mozilla/5.0` gets a Cloudflare 403 (verified 2026-07). **Read the UA from `.poe_cookies.json` (`user_agent`) in the project root; do not type one in** — a UA that does not fit the session gets the POESESSID revoked (`../common/tricks.md` — "UA 紀律：絕對不要寫死 UA", which also covers a missing file). When the file exists, also send its cookies (same file — cookie cache):
    ```bash
-   curl -s -H "Content-Type: application/json" \
-     -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36" \
+   UA=$(python -c "import json;print(json.load(open('.poe_cookies.json',encoding='utf-8'))['user_agent'])")
+   test -n "$UA" && curl -s -H "Content-Type: application/json" -A "$UA" \
      -X POST --data @query.json "https://www.pathofexile.com/api/trade2/search/poe2/Conquerors%20of%20Wraeclast"
    ```
 3. To show the user: `playwright-cli goto "https://www.pathofexile.com/trade2/search/poe2/{league}/{query_id}"` — the UI loads with all filters filled in and results listed.

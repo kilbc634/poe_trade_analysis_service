@@ -77,7 +77,13 @@ Build every URL from this table using `REALM` + `LEAGUE` from `setting.py` — *
    # like an expired token. On search/fetch it silently lands on the anonymous pool's
    # hidden ~30-request quota and its ~600s penalty — i.e. a missing file reads as
    # "the rate limit got strict". Gate it, and treat the gate failing as "no token".
-   test -s .poesessid && curl -s -H "Cookie: POESESSID=$(cat .poesessid)" https://www.pathofexile.com/api/profile
+   #
+   # The User-Agent is read from .poe_cookies.json (`user_agent`), never typed in by hand:
+   # a UA that does not fit the session gets the POESESSID revoked. The rule and its reasons
+   # are in ../poe-trade-query/common/tricks.md, "UA 紀律：絕對不要寫死 UA". If the file is
+   # missing, $UA is empty and the gate below sends nothing; that section says what to do then.
+   UA=$(python -c "import json;print(json.load(open('.poe_cookies.json',encoding='utf-8'))['user_agent'])")
+   test -s .poesessid && test -n "$UA" && curl -s -A "$UA" -H "Cookie: POESESSID=$(cat .poesessid)" https://www.pathofexile.com/api/profile
    ```
    PowerShell needs no such gate — `Get-Content` on a missing file throws. Neither do the
    Python entry points: `setting.py` yields `''`, `gear_combo_optimizer_poe2.py` prints a
