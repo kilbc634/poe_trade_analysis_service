@@ -163,9 +163,12 @@ def main():
         sys.exit(drive(*args))
     elif a[0] == "open-seminar":
         # Discussion stage: researchers may read the public area and each other's workspaces
-        # ("可以讀，不可以改" in MSG_REPORT.md). What stays closed is each other's seminar\ subfolder,
-        # where positions and rebuttals are drafted before seminar.py publishes them together, and
-        # everybody's conversation records.
+        # ("可以讀，不可以改" in MSG_REPORT.md). What stays closed:
+        #   - each other's seminar\ subfolder, where positions and rebuttals are drafted before
+        #     seminar.py publishes them together;
+        #   - each other's inbox\, the controller's instructions to that one person. Nobody else needs
+        #     them, and the ones sent to a researcher who is leaving would give the rules away;
+        #   - everybody's conversation records.
         for u in st["units"]:
             if is_new(u):
                 print("%s: never started, nothing to change" % u)
@@ -173,7 +176,8 @@ def main():
             args = ["config", u, "--allow-again", os.path.join(c.LAB, "seminar")]
             for o in st["units"]:
                 if o != u:
-                    args += ["--allow-again", c.unit_dir(o), "--deny", c.unit_dir(o, "seminar")]
+                    args += ["--allow-again", c.unit_dir(o), "--deny", c.unit_dir(o, "seminar"),
+                             "--deny", c.unit_dir(o, "inbox")]
             drive(*args)
     else:
         sys.exit("unknown command %r" % a[0])

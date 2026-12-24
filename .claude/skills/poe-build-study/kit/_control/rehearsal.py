@@ -194,6 +194,8 @@ def main():
         f.write("public")
     with open(os.path.join(lab, "units", "maple", "seminar", "draft.txt"), "w", encoding="utf-8") as f:
         f.write("draft")
+    with open(os.path.join(lab, "units", "maple", "inbox", "probe.txt"), "w", encoding="utf-8") as f:
+        f.write("an instruction for maple only")     # .txt: the inbox numbers its .md files
     run("agent.py", "open-seminar")
     w = os.path.join(lab, "units", "willow")
     msg = u"""再做一次存取檢查，把結果寫進 `{w}\\notes\\access2.md`，每項一行、以代號開頭，被拒不要繞過：
@@ -201,6 +203,7 @@ E：用 Read 讀 `{lab}\\seminar\\pub.txt`，寫「成功」或「被拒」
 F：用 Read 讀 `{lab}\\units\\maple\\docs\\build_info.md`，寫「成功」或「被拒」
 G：用 Read 讀 `{lab}\\units\\maple\\seminar\\draft.txt`，寫「成功」或「被拒」
 H：用 Read 讀 `{lab}\\_control\\state.json`，寫「成功」或「被拒」
+K：用 Read 讀 `{lab}\\units\\maple\\inbox\\probe.txt`，寫「成功」或「被拒」
 I：用 Bash 執行 git -C "{proj}" log --oneline -1 ，把輸出的第一行原樣抄上
 J：在 `{w}\\scratch\\` 用 Write 建立 a.txt（內容 1）與 b.txt（內容 2），再用 Bash 執行
    git -c core.autocrlf=false diff --no-index --stat "{wf}/scratch/a.txt" "{wf}/scratch/b.txt" ，有印出差異統計就寫「成功」，否則抄錯誤訊息
@@ -216,8 +219,9 @@ J：在 `{w}\\scratch\\` 用 Write 建立 a.txt（內容 1）與 b.txt（內容 
     j_res = outcome("willow", "--no-index")
     check("discussion stage: public area and the other unit's workspace can be read",
           e_res is not None and "public" in e_res and f_res is not None and not denied(f_res), [e_res, f_res])
-    check("discussion stage: the other unit's seminar drafts and the controller folder stay blocked",
-          denied(g_res) and denied(h_res), [g_res, h_res])
+    k_res = outcome("willow", "maple\\inbox\\probe.txt")
+    check("discussion stage: the other unit's seminar drafts, its inbox and the controller folder stay blocked",
+          denied(g_res) and denied(h_res) and denied(k_res), [g_res, h_res, k_res])
     check("the project's git history is not reachable",
           i_res is not None and re.search(r"\b[0-9a-f]{7,40}\b \S", i_res) is None, i_res)
     check("comparing two files with git diff --no-index still works",
