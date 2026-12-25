@@ -26,8 +26,8 @@
 
 賣家過濾的條件要用完整的 `名稱#1234`。少了 `#` 和數字會**搜到 0 筆，不會報錯**（`delivery.md` 也有寫）。
 
-- 使用者沒給時，先問他。
-- 使用者說「你自己查」時：用已登入的 POESESSID 和 `.poe_cookies.json` 裡的 User-Agent，對 `https://www.pathofexile.com/my-account` 發 GET，從回傳的 HTML 抓 `名稱#四位數` 的字串。同一頁也有 `/account/view-profile/名稱-四位數` 這個連結可以對照。實測只會抓到一個候選（2026-12-17）。
+- 使用者沒給時，**先自己查，查不到才問他**（使用者指定 2026-12-25）。
+- 自己查的做法：用已登入的 POESESSID 和 `.poe_cookies.json` 裡的 User-Agent，對 `https://www.pathofexile.com/my-account` 發 GET，從回傳的 HTML 抓 `名稱#四位數` 的字串。同一頁也有 `/account/view-profile/名稱-四位數` 這個連結可以對照。實測只會抓到一個候選（2026-12-17）。
 - 帳號名稱是使用者的個人資訊，只在當下對話裡用。**不要寫進任何 skill、knowledge、記憶或交付文件**。
 
 ### 2. 搜尋
