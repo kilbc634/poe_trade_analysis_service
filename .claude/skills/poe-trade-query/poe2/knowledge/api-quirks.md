@@ -64,3 +64,16 @@ Each fetched listing carries `listing.fee`, the gold the buyer pays on top of th
   - Belts: Mageblood 20,136 > Headhunter 19,593 >> Meginord's Girdle 6,366 > Midnight Braid 4,945.
   - Unique tablets: the 14,707 tier is also where The Grand Project and Visions of Paradise sit, and both were rare in player chancing data.
   - Too few points to pin down the curve. poe2wiki `Asynchronous trading` quotes GGG: the fee is "a multiplier per level of what the shop prices are". The wiki adds that it depends on rarity tier, drop level and other factors; the formula is unknown. So the fee can rank items by rarity, but it cannot be converted into drop odds.
+
+## Liveness: a fetched listing that has sold carries `"gone": true` (2026-12-25, 1.0)
+
+- A fetch by id still returns sold or delisted listings, with `item` and `listing.price` intact. The only difference is an extra top-level key **`gone: true`** on that result entry. Checking for a non-empty `listing.price` is not a liveness test — 50 pooled ids all passed it while several of them were already sold.
+- This makes re-validating a pool cheap: batch the ids ten at a time through fetch and drop the ones with `gone`. It spends the fetch budget, not the search budget, which is the scarcer of the two; the limits and how to pace against them are in [`../../common/rate-limits.md`](../../common/rate-limits.md).
+- Turnover measured over about one hour on 2026-12-25 (Conquerors of Wraeclast, cheapest-first pools): 45 of 197 two-handed swords and rings were gone, against 30 of 440 body armours, helmets, gloves, amulets and belts. Re-validate right before choosing, and again right before delivering.
+- The seller-filtered search for the purchase link then needs only one call per chosen item, with every condition given up front instead of narrowing in stages. The combination that put all 18 items tried (rare weapons, armour, rings, amulets, belts) at 1 to 5 results on the first search:
+  - `query.type` = the item's base type (`item.baseType`)
+  - `filters.trade_filters.filters.account.input` = `listing.account.name`, discriminator included
+  - `filters.type_filters.filters.ilvl` with `min` = `max` = `item.ilvl` (plus `rarity: nonunique`)
+  - `filters.equipment_filters.filters.pdps.min` or `.ar.min` = the value in `item.extended` minus 1, for weapons and armour; jewellery needs nothing more
+  - The listing's id in `result` confirms it is the right one; the same response is the link (`.../trade2/search/poe2/<league>/<id>`).
+
