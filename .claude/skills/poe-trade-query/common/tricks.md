@@ -2,11 +2,11 @@
 
 Hard-won facts about how the trade **site** behaves, and about method that doesn't depend on which game you're pricing. Check before trusting a filter to do what its name suggests.
 
-> **What belongs here:** transport (Cloudflare, auth, rate limits) and method skeletons. **What does NOT:** any stat id, filter field name, currency, item, mechanic, price, or mod-text format — those live in `<realm>/knowledge/`. See `../SKILL.md`.
+> **What belongs here:** transport (Cloudflare, auth) and method skeletons. **Rate limits and request pacing have their own file: [rate-limits.md](rate-limits.md)** — read its rules before sending any request. **What does NOT:** any stat id, filter field name, currency, item, mechanic, price, or mod-text format — those live in `<realm>/knowledge/`. See `../SKILL.md`.
 >
 > **⚠ 跨 realm 適用性：** most of what follows was measured against **POE2's** endpoints, because that's where the bulk work has been done. The *mechanisms* are site-level and hold on POE1; the *numbers* need per-realm confirmation. Status as of **2026-07-28**:
-> - **Confirmed on POE1 too:** fetch batch cap = **10** hashes, search result window = **100** hashes (`poe1/QUERY.md`), and the rate-limit budget being **one shared pool across both games** (see below).
-> - **Still POE2-only measurements:** the rate-limit tuples snapshot, the anonymous hidden-quota threshold (~30 fetches), and the safe inter-request floors. Don't quote those as POE1 fact until someone has measured them there — but do expect the same shapes.
+> - **Confirmed on POE1 too:** fetch batch cap = **10** hashes, search result window = **100** hashes (`poe1/QUERY.md`).
+> - Which rate-limit numbers were measured on which game is tracked in [rate-limits.md](rate-limits.md).
 
 ## Cloudflare 403 on plain HTTP: it's the User-Agent (純 HTTP 被 CF 擋：UA 是關鍵)
 
@@ -14,7 +14,7 @@ Controlled test 2026-07 against the search POST: bare `User-Agent: Mozilla/5.0` 
 
 **Escalation ladder if a plain-HTTP call still gets blocked (user-confirmed policy 2026-07):**
 1. Full realistic UA (usually enough — Cloudflare scores a normal UA high). **Which UA is not a free choice:** it is the `user_agent` stored in `.poe_cookies.json`, not a string typed in by hand — a UA that does not fit the session gets the POESESSID revoked. Read "UA 紀律：絕對不要寫死 UA" further down before sending anything.
-2. Add cookies from `.poe_cookies.json` (project root, gitignored) — holds `POESESSID`, `cf_clearance`, and the UA they were captured under. `cf_clearance` is bound to **IP + UA**, so always send it with the stored `user_agent` (but it is only needed for the Cloudflare-gated `/data/*` endpoints, NOT search/fetch). Do NOT store POETOKEN (short-lived login-only OAuth JWT, not needed for trade APIs). **A logged-in POESESSID matters for far more than whisper/buy: it puts search/fetch on a SEPARATE, near-unlimited rate-limit pool** — see "The header counters are a DECOY" below. Prefer sourcing it from `setting.py` over the cookie cache for bulk jobs — `setting.py` resolves env → `.poesessid` (the single manual slot, gitignored). For ad-hoc `curl` outside Python, substitute it at call time **and gate it** (`test -s .poesessid && curl … "Cookie: POESESSID=$(cat .poesessid)"` — an ungated missing file goes out anonymous and looks like success, see "POESESSID 的存放" below) and never read the value into the conversation. Full arrangement: the "POESESSID 的存放" section below.
+2. Add cookies from `.poe_cookies.json` (project root, gitignored) — holds `POESESSID`, `cf_clearance`, and the UA they were captured under. `cf_clearance` is bound to **IP + UA**, so always send it with the stored `user_agent` (but it is only needed for the Cloudflare-gated `/data/*` endpoints, NOT search/fetch). Do NOT store POETOKEN (short-lived login-only OAuth JWT, not needed for trade APIs). **A logged-in POESESSID matters for far more than whisper/buy: it puts search/fetch on a SEPARATE rate-limit pool without the anonymous hidden quota** — see [rate-limits.md](rate-limits.md). Prefer sourcing it from `setting.py` over the cookie cache for bulk jobs — `setting.py` resolves env → `.poesessid` (the single manual slot, gitignored). For ad-hoc `curl` outside Python, substitute it at call time **and gate it** (`test -s .poesessid && curl … "Cookie: POESESSID=$(cat .poesessid)"` — an ungated missing file goes out anonymous and looks like success, see "POESESSID 的存放" below) and never read the value into the conversation. Full arrangement: the "POESESSID 的存放" section below.
 3. Still blocked → add full browser-parity headers (template from a real Chrome capture): `accept: */*`, `accept-language`, `origin: https://www.pathofexile.com`, `referer: <this realm's trade search page URL — see the realm's QUERY.md>`, `x-requested-with: XMLHttpRequest`, `sec-fetch-dest: empty`, `sec-fetch-mode: cors`, `sec-fetch-site: same-origin`, and the `sec-ch-ua*` client-hint family matching the UA (`sec-ch-ua: "Google Chrome";v="149", "Chromium";v="149", "Not)A;Brand";v="24"`, `sec-ch-ua-mobile: ?0`, `sec-ch-ua-platform: "Windows"`, …).
 4. Last resort → open-poe-trade headed browser, let the challenge clear, then go back to plain HTTP.
 
@@ -27,83 +27,11 @@ Controlled test 2026-07 against the search POST: bare `User-Agent: Mozilla/5.0` 
 >
 > **Ready-made:** `.claude/skills/open-poe-trade/refresh_poe_cookies.py` does the export + write (with a downgrade guard, and it re-reads the file to report what actually landed). It is allowlisted in `.claude/settings.local.json`, so it runs unattended. Details in that skill's **Step 4**.
 
-In-page `fetch` (browser already open) remains a valid alternative to 2–4. Rate-limit etiquette applies on every path: batch fetches at the endpoint's cap (**≤10 hashes — confirmed on both POE1 and POE2**), and hold the inter-request floors below (**search 2s / fetch 1.5s**, measured safe on the authed pool).
+In-page `fetch` (browser already open) remains a valid alternative to 2–4. Batch fetches at the endpoint's cap (**≤10 hashes — confirmed on both POE1 and POE2**). Pacing and rate limits apply on every path: follow [rate-limits.md](rate-limits.md).
 
-## Rate-limit headers: the actual rules (官方限流規則與 header 語義)
+## Rate limits and pacing → [rate-limits.md](rate-limits.md)
 
-Official docs: <https://www.pathofexile.com/developer/docs/index#ratelimits>. Every trade API response carries:
-
-- `X-Rate-Limit-Policy` — policy name (search: `trade-search-request-limit`, fetch: `trade-fetch-request-limit`; per-policy budgets, shared across endpoints with the same policy)
-- `X-Rate-Limit-Rules` — active rule dimensions (`Ip`, sometimes `Account`, `Client`)
-- `X-Rate-Limit-<Rule>` — comma-list of `max_hits:period_s:penalty_s` (ALL windows apply simultaneously)
-- `X-Rate-Limit-<Rule>-State` — same shape: `current_hits:period_s:active_restriction_s` (3rd number >0 = currently locked out)
-- On breach: 429 + `Retry-After` (seconds until the restriction expires)
-
-Snapshot 2026-07-08, **POE2 endpoints** (dynamic — **reread at runtime, never hardcode**): **search** IP rule `8:10:60, 15:60:120, 60:300:1800`; **fetch** anon IP `12:4:10, 16:12:300`, but authed shows IP `12:4:60, 16:12:60` **plus** `Account 6:4:10`. These numbers drift between readings (search was `5:10:60,15:60:300,30:300:1800` on 07-05) — "limits can change at any time depending on our requirements", and observed `Retry-After` values (600/605s) match no published tuple. Parse the live headers.
-
-**Counters are per-policy** (verified): a fetch hit does not touch the search policy's `-State` and vice versa; the two budgets run in parallel. Within one pool a fired penalty is enforced across ALL trade endpoints (a fetch during a search-triggered lockout still 429s; see the 429 section below).
-
-**The budget IS shared across games — measured 2026-07-27.** Same POESESSID, searches interleaved POE1 → POE2 → POE1: all three returned `X-Rate-Limit-Policy: trade-search-request-limit`, and `X-Rate-Limit-Ip-State`'s long window counted straight through them — `11:10800` → `12:10800` → `13:10800`. The bucket is keyed on (IP × identity) and the policy is an endpoint-*family* name, not a per-game one. **So a bulk POE2 run eats POE1's budget and can lock you out of both.** Plan the two games as one pool.
-
-### The header counters are a DECOY — the real limiter is hidden and login-gated (2026-07-08, the big one)
-
-Measured directly with `ratelog.py` (2.5s spacing, per-request Ip-State logged). This overturns the old "just obey the headers" strategy:
-
-- **Anonymous fetch has an UNDOCUMENTED hidden quota.** The visible `X-Rate-Limit-Ip-State` sat steady at `2:4:0, ~5:12:0` — nowhere near the `12`/`16` caps — for **32 straight 200s, then request #33 returned 429 `Retry-After: 600` with NO `X-Rate-Limit-*` headers at all**. So `_throttle_wait()` (reacts only to visible near-cap counters) is **structurally blind** to what actually penalizes you. This is why bulk anon runs hit ~600s walls "for no reason" every ~30 requests. It is count-based over a multi-minute rolling window, not rate-based — slower spacing (6s vs 2.5s) only delays the wall. Anon fetch throughput is hard-capped ≈30 fetches / ~10 min.
-- **Authenticated (POESESSID) is a SEPARATE pool with no such wall.** Same endpoint/IP/instant: anon → 429 locked, authed → 200 clean. Authed adds an `Account` dimension (`Rules=Account,Ip`); crucially **even its `Ip` counter reads clean** while the anon `Ip` is locked — GGG keys the bucket on (IP × identity), so an anon IP penalty does NOT touch authed traffic. A 50-fetch back-to-back authed run hit **zero** penalties (anon died at 33). The hidden quota does not apply to logged-in traffic (or is far higher — untested past 50).
-- **Practical rule: always send a logged-in POESESSID for bulk work.** both `gear_combo_optimizer_poe1.py` and `gear_combo_optimizer_poe2.py` read it from `setting.py` by default and refuses to run anonymously unless `--anon` is passed (tiny jobs only). The 32-hex `POESESSID` authenticates search/fetch; `cf_clearance` is NOT needed for these (only `/data/*` is Cloudflare-gated). Detect an expired POESESSID at runtime: a cookie'd request coming back with `Rules=Ip` (no `Account`) did not authenticate → refresh it.
-- **Anti-rapid-click is yet another separate layer.** ~4 requests in ~2s returns 429 "wait 60s" while the visible state is only `4:10:0` (far below cap) — a burst guard the headers can't predict. Fixed inter-request floors are what prevent it, NOT the header logic.
-- **Measured floor (authed pool, 2026-07-08, user-requested speed test) — this bullet is the authoritative pacing number, everything else in this file defers to it: search 2s + fetch 1.5s is SAFE** when combined with the header-adaptive `_throttle_wait()`. A full 33-search / ~190-fetch-batch authed run at that pace hit **zero 429s**. Mechanics: at 2s the search window nears cap every ~2 POSTs and the throttle inserts a 5s wait (so effective search pace self-caps ~3.5s — faster fixed pacing than 2s buys nothing); fetch at 1.5s ran clean throughout, so the old 2.5s fetch floor was conservative. The floors only guard bursts; the adaptive throttle does the real work. (Anon pool untested at this pace — its hidden quota walls you anyway.)
-
-### 自適應配速取代「撞牆才罰站」（2026-08-03，POE1 authed 實測）
-
-上面那條「fetch 固定 1.5s」的建議**在長任務下是錯的**，而且錯得很貴。實測 POE1
-`trade-fetch-request-limit`（authed，逐項來自 header，不是推的）：
-
-| 規則 | 上限 | 換算永續配速 |
-|---|---|---|
-| Account | `6:4:10` | 0.67 s/req |
-| Ip | `12:4:60` | 0.33 s/req |
-| Ip | `16:12:60` | 0.75 s/req |
-| Ip | **`100:300:300`** | **3.0 s/req** |
-| Ip | **`1000:10800:1800`** | **10.8 s/req** |
-
-- **1.5s 固定間隔 ≈ 2.0 s/req，遠超 100/300s 那條的 3.0 s/req。** 所以長任務必然週期性撞牆。
-  一輪 `deep`（420 次 fetch）實測罰站 4 次、每次 300 秒 —— 35 分鐘裡有 20 分鐘在純等。
-- **真正的長跑天花板是 `1000:10800`（3 小時 1000 次）。** 撞到它的懲罰是 **1800 秒**。
-  一次完整的「pools + deep + verify」就會用掉 700–800 次，很容易摸到。
-- **舊的 `cur >= mx-1 → sleep(per)` 邏輯在這條規則上會睡 10800 秒（3 小時），看起來就像當機。**
-
-正解是**事前配速**：腳本自存每次請求的時間戳，發送前算出「再送一筆會不會超過任何窗口」，
-只睡到剛好有空位。實作見 `scripts/gear_combo_es_poe1.py` 的 `_rl_pace()` / `_rl_observe()`。
-三個關鍵設計：
-
-1. **補影時間戳要分層。** header 只給「窗口內用了幾次」，不給時間點；程序重啟後我方記錄是空的。
-   用伺服器計數回填，但**必須按巢狀窗口的帶狀區間分配**：「3h 內 788 次、5min 內 51 次」
-   代表 737 次落在 5min–3h 之間。把 788 平均鋪滿 3 小時，會有約 2.8% 誤落進 5 分鐘窗，
-   把緊窗計數灌水 —— 實測讓一個該等 65 秒的情境等了 574 秒。
-2. **保留伺服器保險，但只睡週期的 10%。** 事前配速是估計值（知道次數、不知道時間點），
-   可能猜錯。`cur >= mx-1` 時仍要停一下，因為自我等待永遠比吃 429 便宜
-   （100/300s 罰 300 秒、1000/10800 罰 1800 秒）。但睡整個週期太荒謬，睡 10% 就足以離開
-   臨界區，之後交給配速器自己收斂。
-3. **最低間隔 0.6 秒。** 站台的 anti-rapid-click 是獨立於所有公開窗口的一層（見上一節），
-   數學上合法的爆發照樣會被判連打。這個地板與窗口計算取大值。
-
-實測效果：一輪 180 列的重抓，全程等待 0.2–1.8 秒、**零罰站、22 秒完成**；
-模擬 3 小時額度打滿時配速器輸出 16.6 秒/次（＝該規則的永續配速），而非 3 小時。
-
-### Debunked: VPN IP switching does NOT help (2026-07-08)
-
-Tempting idea (a former `--vpn-pause` mode, now removed): pause on a long wait, switch VPN exit, resume — betting the penalty is per-IP. **Measured false.** Across manual VPN switches the anon `Retry-After` kept counting *down* continuously (600→538→468→331→clear) instead of resetting — the "clean window" was just the penalty timer expiring, not the IP change. Commercial VPN datacenter exits are also often pre-poisoned by other users' anon traffic (a freshly-switched exit 429'd on its first request). And the hidden anon quota is enforced regardless of IP. Switching VPN is dead weight; **logging in is the actual fix.** Kept the lesson, deleted the mode.
-
-## Rate-limit penalties are long and shared (429 懲罰期長且全 API 共用)
-
-**This section describes ANONYMOUS behavior — logging in (above) sidesteps most of it.** If you're stuck anonymous:
-- **The penalty blocks ALL trade API endpoints** (search *and* fetch) within the pool, not just the violated one. A fetch during the penalty just hangs on 429s — don't "use the other endpoint meanwhile".
-- **Never retry during the penalty.** Each blocked request risks re-extending it. Sleep the full `Retry-After` + a few seconds, then resume.
-- The fetch wall is the hidden ~30-request quota documented above (429 + ~600s, no headers), NOT the visible windows — it hits at ~14–33 batches regardless of 2.5s vs 6s spacing. For 60+ batch anon jobs, budget one ~600s penalty per ~25–30 batches, or front-load the must-have pools. The search POST budget is also small (~7–11 in a minute before a multi-minute 429).
-- **Always cache every search + every fetched batch to disk** keyed by (search, range) so a killed/crashed run resumes free — this is what makes penalty-sleeping and login-refresh restarts cost nothing.
-- Long waits → run the whole resume plan as one background script with 429-aware retry (read `Retry-After`, sleep, retry once), not foreground calls that time out mid-wait.
+Everything about rate-limit headers, the anonymous hidden quota, pacing, 429 handling and the VPN dead end moved to [rate-limits.md](rate-limits.md) (2026-12-25). Its rules are mandatory for any work that sends requests to the trade API.
 
 ## Deep-fetch a search's price ladder without re-searching (免重搜抓高價端)
 
@@ -182,7 +110,7 @@ token 放在專案根目錄的 **`.poesessid`**（單行純文字，gitignored�
 poe1 的 `transport()` 改走 `browser`、PowerShell 的 `Get-Content` 直接丟例外——這些都 fail 得很大聲。
 **唯一的陷阱是 ad-hoc 的 Bash 單行**：`$(cat .poesessid)` 在缺檔時只把錯誤寫到 stderr，
 命令替換得到空字串，於是 header 變成 `Cookie: POESESSID=` 而請求**照樣以匿名身分送出**，
-落進匿名池的隱藏配額（~30 次後 ~600 秒懲罰）。也就是說「檔案不見了」會被誤讀成「限流變嚴了」。
+落進匿名池的隱藏配額（見 [rate-limits.md](rate-limits.md)）。也就是說「檔案不見了」會被誤讀成「限流變嚴了」。
 所以 ad-hoc 取用一律加 `test -s .poesessid &&` 守門。
 
 取用方式（shell 替換、PowerShell 的 `.Trim()`、不要把值讀進對話）見
@@ -243,7 +171,7 @@ poe1 的 `transport()` 改走 `browser`、PowerShell 的 `Get-Content` 直接丟
   `FileNotFoundError: [WinError 2]`，要指到 `%APPDATA%\npm\playwright-cli.cmd`。
 
 在頁內就把詞綴解析完、只回傳精簡欄位（每件 ~10 個數字），別把整包 listing JSON 送回來——
-CLI 的 stdout 會直接進上下文。限流照樣要守：頁內同樣讀得到 `X-Rate-Limit-*`，把 header 節流搬進 JS。
+CLI 的 stdout 會直接進上下文。限流照樣要守（規則在 [rate-limits.md](rate-limits.md)）：頁內同樣讀得到 `X-Rate-Limit-*`，把 header 節流搬進 JS。
 
 ## 多部位配裝的精確解法：抗性截頂 + 3-D 後綴最大值 join（2026-07-28）
 

@@ -26,9 +26,10 @@ POE1 and POE2 are **two different games sharing one website**. The transport lay
 ## Directory map
 
 ```
-common/     realm-agnostic. Transport (Cloudflare/UA ladder, rate limits, 429 policy),
-            realm-agnostic method (ceiling probing, per-slot pooling + local optimization),
-            and the deliverable format. Safe to read on any realm.
+common/     realm-agnostic. Transport (Cloudflare/UA ladder), rate limits and pacing
+            (rate-limits.md — mandatory, see below), realm-agnostic method (ceiling probing,
+            per-slot pooling + local optimization), and the deliverable format.
+            Safe to read on any realm.
 poe1/       POE1 only — QUERY.md (endpoints + query schema), references/*.tsv, knowledge/
 poe2/       POE2 only — QUERY.md (endpoints + query schema), references/*.tsv, knowledge/
 scripts/    shared tooling (see each script's header for which realm profile is verified)
@@ -36,12 +37,22 @@ scripts/    shared tooling (see each script's header for which realm profile is 
 
 Every file under `poe1/` and `poe2/` opens with a banner naming its game, game version, and last-verified date. **If you are reading a file whose banner names the other game, you took a wrong turn — stop and back out.** Grep results are self-labelling too: the path contains `poe1/` or `poe2/`.
 
+## The rate-limit rule (no exceptions)
+
+**Before you send your first request to the trade API in a session — a script, a `curl`, or an in-page `fetch` — read [`common/rate-limits.md`](common/rate-limits.md) and follow its "必守規則" for every request after that.** This applies on either realm and however small the job looks.
+
+- The limits are not guessable, and GGG changes them with server load — possibly in the middle of a run. Read the rules and the counters from every response's headers; never hardcode them or cache the first reading. Search and fetch each have short windows *and* 5-minute and 3-hour windows, the budget is shared by both games, and a fixed `sleep` between requests does not keep you under the long ones. A breach locks every trade endpoint for anything from a minute to an hour (the long windows carry 1800 s and 3600 s penalties), and the user's task stops with it.
+- Do not pace with a fixed interval alone. Use the dynamic throttle that file specifies — after every response check every rule's state and wait when any is near its cap — keep the minimum gaps (search 2 s, fetch 0.6 s), log the rate-limit headers, and count the requests the job needs before starting.
+- On a 429: stop all trade requests, wait out the full `Retry-After`, and find out which rule tripped before resuming. Never retry during the penalty and never route around it.
+- The only work that skips this is work that sends nothing: composing a query JSON, or opening the results page in a browser for the user to look at.
+
 ## Reading protocol
 
 1. Realm decided (Step 0) → read `<realm>/QUERY.md`. That's the query model, endpoints, and filter reference. Read it before building any query.
 2. Consult the KB **before** building a query whenever the request involves a specific mod+slot combination, or any "how much is X worth" judgement. Grep `<realm>/knowledge/INDEX.md` and `common/INDEX.md` with keywords from the request — **try both 中文 and English terms** — and read only the files that hit. Don't preload the whole KB.
 3. If the KB says a combo is impossible, tell the user instead of running a doomed search.
-4. Prereqs for actually running things: **`open-poe-trade`** (gets the site open & logged in, and holds the realm→URL routing table), **`playwright-cli`** (browser mechanics).
+4. About to send requests yourself? [`common/rate-limits.md`](common/rate-limits.md) first — see "The rate-limit rule" above.
+5. Prereqs for actually running things: **`open-poe-trade`** (gets the site open & logged in, and holds the realm→URL routing table), **`playwright-cli`** (browser mechanics).
 
 ## Writing new facts back
 
