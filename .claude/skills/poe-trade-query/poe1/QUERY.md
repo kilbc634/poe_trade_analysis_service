@@ -40,7 +40,7 @@ POE1 lives under `/trade/` on the same site as POE2's `/trade2/`. The transport 
     使用者貼這種連結過來時就用這條路，不要先試 GET。
 - **搜尋回應存 100 個 result hash**（與 POE2 相同）——深抓價格階梯可用後段。
 - **`status.option` 五個值，與 POE2 完全相同**：`securable`（Instant Buyout）/ `available`（Instant Buyout and In Person）/ `onlineleague`（In Person, Online in League）/ `online`（In Person, Online）/ `any`。
-- **限流與 POE2 共用同一個池**（實測交錯打兩款遊戲，`trade-search-request-limit` 的 IP 計數連續累加）——詳見 [`../common/rate-limits.md`](../common/rate-limits.md)，自己發請求之前必讀。
+- **限流與配速**：規則在 [`../common/rate-limits.md`](../common/rate-limits.md)，自己發請求之前必讀。
 - **fetch 回傳結構**：`item.extended` 有 `ev`/`ar`/`es`/`ev_aug`/`base_defence_percentile`/`hashes`/`text`；`item.sockets` 存在（POE1 的插槽/連線系統）；`listing.price` 形如 `{type:'~b/o', amount:7, currency:'chaos'}`；有 `whisper_token` **或** `hideout_token`（二擇一，見下方 whisper 那節）；稀有裝另有 `note`（賣家標價註記）、`requirements`、`properties`。
 
 ### 詞綴回傳格式（稀有鞋實測，含 crafted）

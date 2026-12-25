@@ -1,4 +1,11 @@
 # -*- coding: utf-8 -*-
+# !! ==================== [配速規則已過時] 2026-12-25 ====================
+# !! 這支腳本的限流／配速寫法早於現行標準，檔內其他地方對配速的說明與修法建議
+# !! 也一樣過時。下次使用之前，先讀 ../common/rate-limits.md，把送請求的配速
+# !! 改成那份文件的做法，再執行。
+# !! PACING IS OUT OF DATE: read ../common/rate-limits.md and bring the request
+# !! pacing in line with it before running this script again.
+# !! ====================================================================
 """Multi-slot gear optimizer for POE1 /trade -- LIFE + ENERGY SHIELD objective
 with ATTRIBUTE requirements (生命+ES 加權、含屬性硬約束的多部位聯合求解).
 

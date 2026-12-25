@@ -10,7 +10,7 @@ Everything here was captured live from the POE2 trade site (`/trade2`, league fr
 
 ## Recommended flow: build via API, show via UI
 
-**Price-check tasks need no browser.** The search + fetch APIs work over plain HTTP (curl/httpx) with a full browser UA — anonymously too (response bodies are identical with/without the cookie). **But for any bulk job, send a logged-in `POESESSID` (default: read from `setting.py`).** Anonymous and authenticated traffic sit on *separate* rate-limit pools, and the anonymous pool has an undocumented hidden quota that walls you at ~30 fetches with a ~600s penalty; the authenticated pool doesn't (see [`../common/rate-limits.md`](../common/rate-limits.md) — the authenticated pool still has long-window limits, so pace it as that file says). `gear_combo_optimizer.py` reads `setting.py`'s POESESSID by default and only runs anonymously with `--anon`. Open the browser (via open-poe-trade) only when the user wants to *see* the results page; a logged-in session also matters for actions: whisper/direct-buy (`POST /api/trade2/whisper`), the live-search websocket, and in-page purchase buttons.
+**Price-check tasks need no browser.** The search + fetch APIs work over plain HTTP (curl/httpx) with a full browser UA — anonymously too (response bodies are identical with/without the cookie). **But for any bulk job, send a logged-in `POESESSID` (default: read from `setting.py`)** — the reason, and how to pace the requests, are in [`../common/rate-limits.md`](../common/rate-limits.md). `gear_combo_optimizer.py` reads `setting.py`'s POESESSID by default and only runs anonymously with `--anon`. Open the browser (via open-poe-trade) only when the user wants to *see* the results page; a logged-in session also matters for actions: whisper/direct-buy (`POST /api/trade2/whisper`), the live-search websocket, and in-page purchase buttons.
 
 The fastest reliable pattern — skip UI form-filling entirely:
 
@@ -28,7 +28,7 @@ The fastest reliable pattern — skip UI form-filling entirely:
      -X POST --data @query.json "https://www.pathofexile.com/api/trade2/search/poe2/Conquerors%20of%20Wraeclast"
    ```
 3. To show the user: `playwright-cli goto "https://www.pathofexile.com/trade2/search/poe2/{league}/{query_id}"` — the UI loads with all filters filled in and results listed.
-4. To read results programmatically: `GET /api/trade2/fetch/{hash1,hash2,...}?query={query_id}&realm=poe2` (≤10 hashes per call; see open-poe-trade for listing fields, whisper/hideout tokens, rate-limit headers).
+4. To read results programmatically: `GET /api/trade2/fetch/{hash1,hash2,...}?query={query_id}&realm=poe2` (≤10 hashes per call; see open-poe-trade for listing fields and whisper/hideout tokens; rate limits and pacing are in [`../common/rate-limits.md`](../common/rate-limits.md)).
 
 To reverse-engineer an existing search: `GET /api/trade2/search/poe2/{league}/{query_id}?realm=poe2` returns its full `query` JSON (works even for other people's query_ids).
 

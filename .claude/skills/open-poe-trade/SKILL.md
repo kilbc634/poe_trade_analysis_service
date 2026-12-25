@@ -59,6 +59,7 @@ Build every URL from this table using `REALM` + `LEAGUE` from `setting.py` — *
   - `X-Rate-Limit-Ip-State` — same shape, but the first number is the **current** hits used in that window (how close you are to the cap).
   - On breach: HTTP **429** + `Retry-After` (seconds to wait).
   - So: keep `-State` below `X-Rate-Limit-Ip`, and `sleep(Retry-After)` on a 429. Docs: <https://www.pathofexile.com/developer/docs#ratelimits>
+  - Note: this bullet only explains how to read the headers. Before sending requests yourself (a script, `curl`, an in-page `fetch` loop), the pacing rules to follow are in `poe-trade-query/common/rate-limits.md`.
 - **Other gotchas.** A fetched listing with `"gone": true` was just sold. `status.option = "securable"` means "Instant Buyout".
 
 ---

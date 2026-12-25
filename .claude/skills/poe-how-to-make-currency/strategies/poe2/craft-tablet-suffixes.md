@@ -134,10 +134,7 @@ python .claude/skills/poe-how-to-make-currency/scripts/poe2/tablet_suffix_scan.p
 - **輸出**：
   - 一份 JSON 快取，中斷後可以接著跑，`--fresh` 會重查全部。
   - 一份 Markdown 表，依「價格底線 ÷ 白底」排序。
-- **配速**照 `poe-trade-query/common/tricks.md`：
-  - 搜尋至少間隔 2 秒，抓資料至少間隔 1.5 秒。
-  - 任一條限流規則用到九成，就等該規則時間窗的一半；超過 1 小時的長規則只等 10%。
-  - 收到 429 就照 Retry-After 等。
+- **配速**：規則在 `poe-trade-query/common/rate-limits.md`，照那份文件。
 - **時間**：全跑一次約 145 次搜尋，10–20 分鐘。2026-12-22 實測，連續跑太快被鎖了 30 分鐘，所以不要拿掉配速。
 - **資料檔的條件對應**：每一條都用真實碑牌掛單上的條件編號核對過。有幾個要注意的地方寫在 JSON 的 `_about.notes` 裡：
   - 神殿、保險箱只用「提高機率」那一行查。
