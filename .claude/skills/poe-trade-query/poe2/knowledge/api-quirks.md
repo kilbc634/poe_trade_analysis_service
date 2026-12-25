@@ -77,3 +77,14 @@ Each fetched listing carries `listing.fee`, the gold the buyer pays on top of th
   - `filters.equipment_filters.filters.pdps.min` or `.ar.min` = the value in `item.extended` minus 1, for weapons and armour; jewellery needs nothing more
   - The listing's id in `result` confirms it is the right one; the same response is the link (`.../trade2/search/poe2/<league>/<id>`).
 
+## Socket-bound augments: not every socket is yours to refill (2026-12-25, 1.0)
+
+"Runes can be swapped" holds for ordinary runes only. Some named augments are **socket-bound** (插槽綁定): once socketed they can never be replaced, so that socket is gone for planning. Read `item.socketedItems` before assuming a socket is free.
+
+- **Astrid's Creativity** — "All Equipment: Can have 1 additional Crafted Modifier". Socket-bound (user-taught 2026-12-25). A two-socket sword carrying it has one socket left for a damage rune, so count 18% from a Greater Iron Rune, not 36%. 6 of 10 direct-buy two-handed swords with `+3 to Level of all Attack Skills` sampled that day had it.
+- **Cadigan's Epiphany** — "Gloves: Destroys all Augment Sockets on the item to create a Jewel Socket". The item's `sockets` then reads `[{type: rune}, {type: jewel}]`: the rune entry is the Epiphany itself, and the jewel socket is empty unless a second socketed item is listed. No rune can go in; a jewel can.
+- How to spot them in the fetch result: both have `Limited to: 1` among the socketed item's `properties`; ordinary runes do not. **Do not rely on `descrText`** — Astrid's Creativity's says it "can be replaced by other Augment", which contradicts the in-game socket-bound tag.
+- The item-level `runeMods` list is the combined effect of everything socketed (it showed "Can have 1 additional Crafted Modifier" and "Destroys all Augment Sockets…"), so an unfamiliar line among an item's rune mods is the cue to look at `socketedItems`.
+- Other things appear in `socketedItems` too: a skill granted by the item (a belt's "Purity of Fire", an amulet's "Unleash") is listed there with skill properties, not as an augment.
+- **"Grants Skill: X" mods carry no level in the mod text** — the level is the `Level` property of the matching `socketedItems` entry. When turning a listing into Path of Building item text, write it as `Grants Skill: Level N X`; without the level PoB assumes level 1. Measured 2026-12-25 with a belt's `Grants Skill: Purity of Fire`: PoB gave +22% fire resistance at the assumed level 1 and +28% at level 7, reserving no Spirit either way. The user bought one and confirmed in game: a level 7 Purity of Fire aura, +28% fire resistance, always on, no Spirit cost — so for valuation it is a fire-resistance mod.
+
