@@ -3,13 +3,13 @@
   "game": "POE2 only",
   "version": "1.0 Conquerors of Wraeclast",
   "verified": "2026-12-22",
-  "what": "All Base Suffix families of the 8 Precursor Tablet bases (poe2db 1.0), each mapped to trade stat ids that were seen on real tablet listings.",
+  "what": "All Base Suffix families of 7 Precursor Tablet bases (poe2db 1.0), each mapped to trade stat ids that were seen on real tablet listings. Overseer Tablet is deliberately left out.",
   "notes": [
    "poe2db shows Shrines/Strongboxes as one hybrid '(70-100)% increased chance ... + 1 additional ...'; live 1.0 listings only carry the chance line, so they are queried by the chance stat alone.",
    "Temple '1 extra pack' and '(30-60)% chance for an extra packs' are two separate suffixes on live listings.",
-   "Overseer's 'Map contains (1-2) additional Shrines/Essences/Azmeri Spirits/Strongboxes' use the 'Areas with Powerful Map Bosses' stat ids, not the generic ones with the same text.",
    "Abyss 'Map contains 1 additional Abysses' is explicit.stat_1070816711 ('Map contains an additional Abyss'); explicit.stat_3490187949 with similar text returned 0 tablets.",
-   "Prefixes are identical on all 8 bases and are not in this file."
+   "Prefixes are identical on all 8 tablet bases (Overseer included) and are not in this file.",
+   "Overseer Tablet was removed from this file on 2026-12-26 at the user's request (it does not need to be priced). Its 17 suffixes and their stat ids are in git history; its 'Map contains (1-2) additional X' lines used the 'Areas with Powerful Map Bosses' stat ids."
   ]
  },
  "bases": {
@@ -32,10 +32,6 @@
   "Irradiated": {
    "type": "Irradiated Tablet",
    "zh": "輻照碑牌"
-  },
-  "Overseer": {
-   "type": "Overseer Tablet",
-   "zh": "總督碑牌"
   },
   "Expedition": {
    "type": "Expedition Tablet",
@@ -598,125 +594,6 @@
    "text": "Unique Monsters have 1 additional Rare Modifiers",
    "stat_ids": [
     "explicit.stat_3371085671"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "(30—40)% increased Quantity of Waystones found in Map",
-   "stat_ids": [
-    "explicit.stat_2777224821"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map has (70—100)% increased chance to contain Shrines",
-   "stat_ids": [
-    "explicit.stat_689816330"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map has (70—100)% increased chance to contain Strongboxes",
-   "stat_ids": [
-    "explicit.stat_4279535856"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map has (70—100)% increased chance to contain Essences",
-   "stat_ids": [
-    "explicit.stat_1825943485"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map has (70—100)% increased chance to contain Azmeri Spirits",
-   "stat_ids": [
-    "explicit.stat_3815617979"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map has (70—100)% increased chance to contain Rogue Exiles",
-   "stat_ids": [
-    "explicit.stat_1352729973"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map has (70—100)% increased chance to contain a Summoning Circle",
-   "stat_ids": [
-    "explicit.stat_267210597"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map has 1 additional random Modifiers",
-   "stat_ids": [
-    "explicit.stat_588512487"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Unique Monsters have 1 additional Rare Modifiers",
-   "stat_ids": [
-    "explicit.stat_3371085671"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map contains (1—2) additional Strongboxes",
-   "stat_ids": [
-    "explicit.stat_3040603554"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map contains (1—2) additional Shrines",
-   "stat_ids": [
-    "explicit.stat_3042527515"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map contains (1—2) additional Essences",
-   "stat_ids": [
-    "explicit.stat_395808938"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map contains (1—2) additional Azmeri Spirits",
-   "stat_ids": [
-    "explicit.stat_775597083"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "(18—30)% increased Quantity of Waystones dropped by Map Bosses",
-   "stat_ids": [
-    "explicit.stat_1457896329"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "Map Bosses grant (40—80)% increased Experience",
-   "stat_ids": [
-    "explicit.stat_3860150265"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "(35—60)% increased Rarity of Items dropped by Map Bosses",
-   "stat_ids": [
-    "explicit.stat_4255069232"
-   ]
-  },
-  {
-   "base": "Overseer",
-   "text": "(13—20)% increased Quantity of Items dropped by Map Bosses",
-   "stat_ids": [
-    "explicit.stat_3119172063"
    ]
   },
   {

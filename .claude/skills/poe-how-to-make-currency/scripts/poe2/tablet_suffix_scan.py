@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """POE2 ONLY - price floor of every Precursor Tablet suffix, one suffix at a time.
 
-For each of the 134 tablet suffixes in tablet_suffixes.json (8 bases), search the
+For each of the 117 tablet suffixes in tablet_suffixes.json (7 bases; Overseer
+Tablet is deliberately not in the data file), search the
 trade site for tablets of that base that carry the suffix (any value, any other
 mods, 10 uses left, Instant Buyout) and record the 5 cheapest listings. Also
 records each base's white (Normal rarity, no mods, uncorrupted, 10 uses) price. Combinations
@@ -23,7 +24,7 @@ Pacing follows poe-trade-query/common/tricks.md (authed pool):
     window is at >= 90% of its cap, wait half its period (10% for windows longer
     than 1 h); if the server reports an active lockout, wait it out;
   * on 429, sleep Retry-After and retry. Never hammer during a penalty.
-A full run is ~145 searches + ~145 fetches; with the current limits
+A full run is ~124 searches + ~124 fetches; with the current limits
 (search 5/10s, 15/60s, 30/300s seen 2026-12-22) expect 10-20 minutes.
 """
 import argparse
@@ -157,7 +158,7 @@ def to_ex(listings, rate):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--bases", help="comma-separated base names (e.g. Ritual,Irradiated); default all 8")
+    ap.add_argument("--bases", help="comma-separated base names (e.g. Ritual,Irradiated); default all 7")
     ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "poe2_tablet_suffix_scan.json"))
     ap.add_argument("--fresh", action="store_true", help="ignore the cache")
     args = ap.parse_args()
