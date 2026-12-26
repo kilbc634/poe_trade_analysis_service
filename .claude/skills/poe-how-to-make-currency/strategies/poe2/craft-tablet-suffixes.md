@@ -2,7 +2,7 @@
 
 # 買白底碑牌賭後綴賣錢（Crafting Precursor Tablet Suffixes）
 
-> 收錄：**2026-12-23**｜最後驗證：**2026-12-23**｜遊戲版本 **POE2 1.0 Conquerors of Wraeclast**（詞綴機率來自 0.5 的社群數據）
+> 收錄：**2026-12-23**｜最後驗證：**2026-12-26**｜遊戲版本 **POE2 1.0 Conquerors of Wraeclast**（詞綴機率來自 0.5 的社群數據）
 > **狀態：祭祀碑牌（Ritual Tablet）有一套用實測驗證過的估算模型，賺不賺要用現價代入重算；其他碑牌沒有機率數據，只能先自己試做、記錄命中率。**
 > 價格一律當場重查：全部後綴的價格底線用本 skill 的 `scripts/poe2/tablet_suffix_scan.py`，通貨用 `poe-currency-price`。
 > 2026-12-22 的快照報告：<https://kilbc634.github.io/web-report-publish/reports/poe2_tablet_suffix_price_report.html>（只供對照，價格已過時）
@@ -142,6 +142,21 @@ python .claude/skills/poe-how-to-make-currency/scripts/poe2/tablet_suffix_scan.p
 - **新聯盟或改版後**：
   - 先用 `poedb-mods` 讀各碑牌頁（`Abyss_Tablet` 等，`--game poe2`），核對後綴清單有沒有變。
   - 有變就更新 JSON；新的條件編號要用真實掛單上的對過。
+
+### 把掃描快取整理成摘要
+
+`scripts/poe2/tablet_scan_summary.py` 把掃描的 JSON 快取（原始掛單）整理成一份小的摘要 JSON：每種碑牌的白底、每條後綴的價格底線、當時的匯率，單位都是 ex。要比較不同次掃描、或把結果交給別的地方使用時用它。
+
+```bash
+# 從專案根目錄執行，掃描一跑完就接著跑（匯率是執行當下讀的）
+python .claude/skills/poe-how-to-make-currency/scripts/poe2/tablet_scan_summary.py \
+    --cache <掃描的 JSON 快取> --out <摘要 JSON>
+```
+
+- 價格底線的算法：最便宜 10 筆換算成 ex 後排序，取第 5 筆；白底取最便宜 10 筆的中位數。
+- 掃描沒跑完（快取裡缺項）會拒絕輸出；先把掃描補完。
+- 掃描結束已經超過一小時才整理時，用 `--rates` 給掃描當時的匯率（一個 JSON，單位是 ex，至少要有 `divine` 與 `chaos`，以及掛單用到的其他通貨），不要用執行當下的匯率。
+- 不給 `--out` 只會印出各碑牌的表。摘要的欄位寫在腳本開頭的說明裡。
 
 ## 資料來源
 
