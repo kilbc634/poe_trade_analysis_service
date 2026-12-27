@@ -138,6 +138,7 @@ python auto_run.py
   cd script && python wholesalers.py
   ```
   本地解碼 `QUERY_IDS[0]` 得到 payload → 輪詢一般搜尋 → 找到掛單 → whisper 傳送 → 影像辨識購買 → 回藏身處。
+  - **防呆**：啟動後第一次搜尋若符合 9000 筆以上，會印出原因並直接結束（結束碼 1），`auto_run.py` 的循環也會跟著停。交易站一次最多只排序一萬筆，筆數逼近上限時排在最前面的不一定是全站最便宜的；請把查詢的價格上限調低再執行。
 
 - **B. Live Search 搶快版 — `scavenger.py`**
   ```bash

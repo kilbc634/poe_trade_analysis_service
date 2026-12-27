@@ -20,6 +20,10 @@ QUERY_ID = QUERY_IDS[0]
 ROUNDS = 40           # 總共輪詢幾輪
 POLL_INTERVAL = 2.0   # 每輪一般搜尋的間隔秒數（不求快；注意 trade API 有速率限制）
 MAX_FETCH = 10        # 一次 fetch 最多批次幾筆 listing（官方上限就是 10）
+RESULT_CAP_GUARD = 9000   # 啟動後第一次搜尋的符合筆數達到這個數字就不信任排序、直接結束（見 check_first_search）
+
+# 整個程序只檢查一次：auto_run.py 會重複呼叫 main()，第二次循環起不再檢查
+_first_search_checked = False
 
 # === Realm 設定（poe1 / poe2），沿用 setting.py ===
 # POE1: /api/trade/...            search/live URL 不含 realm 段、fetch 不帶 realm 參數
@@ -66,12 +70,48 @@ def get_payload():
     return {"query": query, "sort": {"price": "asc"}}
 
 
-# === 一般搜尋：POST 完整 payload，回傳 (query_id, [result hashes]) ===
+# === 一般搜尋：POST 完整 payload，回傳 (query_id, [result hashes], 符合的總筆數) ===
 def search(client, payload):
     resp = client.post(SEARCH_URL, headers=HEADERS_XHR, json=payload, timeout=30.0)
     resp.raise_for_status()
     data = resp.json()
-    return data.get("id"), (data.get("result") or [])
+    return data.get("id"), (data.get("result") or []), data.get("total")
+
+
+# === 防呆：啟動後第一次搜尋的筆數逼近一萬筆上限，就不買、直接結束 ===
+def check_first_search(total):
+    """只在程序啟動後第一次成功的搜尋檢查一次；筆數達 RESULT_CAP_GUARD 就印出原因並結束程式。
+
+    交易站符合條件的掛單超過一萬筆時，只會拿其中一萬筆來排序，`price: asc` 排在最前面的
+    不一定是全站最便宜的（POE1、POE2 的端點都實測過，2026-12-27）。本腳本只買 `rows[0]`，
+    排序不可信就等於買貴，所以寧可不跑。
+    細節見 `.claude/skills/poe-trade-query/common/tricks.md` 的「`total` 是 10000 時，價格排序不可信」。
+
+    - 門檻是 9000 而不是 10000：只檢查這一次，之後每一輪的掛單數還會變動，所以留一成餘裕。
+    - 用 SystemExit 結束：主迴圈的 `except Exception` 攔不到它，auto_run.py 的循環也會跟著停下來。
+    """
+    global _first_search_checked
+    if _first_search_checked:
+        return
+    _first_search_checked = True
+
+    if total is None:
+        print("[WARN] 搜尋回應沒有 total 欄位，無法檢查結果筆數是否逼近一萬筆上限")
+        return
+    if total < RESULT_CAP_GUARD:
+        print(f"[OK] 第一次搜尋符合 {total} 筆（低於 {RESULT_CAP_GUARD}），價格排序可信")
+        return
+
+    shown = f"{total} 筆以上" if total >= 10000 else f"{total} 筆"
+    print("=" * 78)
+    print(f"[ERR] 查詢結果不可信，已停止執行：符合條件的掛單有 {shown}（門檻 {RESULT_CAP_GUARD}）")
+    print("      ── 交易站一次最多只排序一萬筆。筆數逼近這個上限時，排在最前面的不一定是")
+    print("         全站最便宜的，照這個結果買會買貴。")
+    print("      ── 請收緊查詢的價格上限（把最高價調低），讓符合筆數降到 "
+          f"{RESULT_CAP_GUARD} 以下，")
+    print("         再用新的 QUERY_ID 重新執行。")
+    print("=" * 78)
+    raise SystemExit(1)
 
 
 # === Fetch：批次取得 listing 詳情，回傳 result 陣列 ===
@@ -93,7 +133,8 @@ def pick_cheapest(rows, seen):
     """回傳 (row, hideout_token)；最便宜那筆不能買就回 (None, None)，讓上層重新搜尋。
 
     **不往下找第二便宜的。** payload 的 sort 是 `price: asc`，`rows[0]` 就是這一秒
-    全站最低價；往下找等於買貴（極端情況前 10 筆都被買走，第 11 筆可能已從 6c 變 8c）。
+    全站最低價（前提是符合筆數沒有逼近一萬筆上限，由 check_first_search 在啟動時把關）；
+    往下找等於買貴（極端情況前 10 筆都被買走，第 11 筆可能已從 6c 變 8c）。
     所以第一筆不能買就直接結束本輪、重新 search + fetch，確保每次出手都是當下最低價。
 
     本腳本的前提是查詢條件設為 **Instant Buyout（`status.option = "securable"`）**，
@@ -147,7 +188,8 @@ def main():
         # 2) 持續輪詢一般搜尋
         for times in range(ROUNDS):
             try:
-                query_id, hashes = search(client, payload)
+                query_id, hashes, total = search(client, payload)
+                check_first_search(total)   # 只有啟動後第一次搜尋會真的檢查；不通過就結束程式
                 if not hashes:
                     continue
                 rows = fetch(client, query_id, hashes)
