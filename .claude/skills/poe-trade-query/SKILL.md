@@ -52,7 +52,8 @@ Every file under `poe1/` and `poe2/` opens with a banner naming its game, game v
 2. Consult the KB **before** building a query whenever the request involves a specific mod+slot combination, or any "how much is X worth" judgement. Grep `<realm>/knowledge/INDEX.md` and `common/INDEX.md` with keywords from the request — **try both 中文 and English terms** — and read only the files that hit. Don't preload the whole KB.
 3. If the KB says a combo is impossible, tell the user instead of running a doomed search.
 4. About to send requests yourself? [`common/rate-limits.md`](common/rate-limits.md) first — see "The rate-limit rule" above.
-5. Prereqs for actually running things: **`open-poe-trade`** (gets the site open & logged in, and holds the realm→URL routing table), **`playwright-cli`** (browser mechanics).
+5. **Read `total` on every search response.** `10000` means more than ten thousand listings matched and the server sorted only ten thousand of them, so the "cheapest" rows are **not** the cheapest on the site. This matters most when you buy or read cheapest-first — bulk-buying consumables or bases, or quoting the floor price of a whole class of item: narrow the query (usually with a price cap) until `total` drops below 10000 before trusting any price. Gear hunting that probes the ceiling narrows on its own and needs no extra step. Method: [`common/tricks.md`](common/tricks.md) → "`total` 是 10000 時，價格排序不可信".
+6. Prereqs for actually running things: **`open-poe-trade`** (gets the site open & logged in, and holds the realm→URL routing table), **`playwright-cli`** (browser mechanics).
 
 ## Writing new facts back
 

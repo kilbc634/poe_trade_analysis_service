@@ -37,6 +37,42 @@ Everything about rate-limit headers, the anonymous hidden quota, pacing, 429 han
 
 A search response stores a **result-hash window** of up to **100** (confirmed on both POE1 and POE2). Since results sort by price asc, the later hashes (`[40:100]`) are the *more expensive tranche* of the same query — fetch them directly with the same `query_id`, no new search POST needed. Ideal when the cheap end is exhausted and you want to see what more budget buys (the price/quality frontier) without spending search-rate budget.
 
+## `total` 是 10000 時，價格排序不可信（結果被截斷在一萬筆）
+
+搜尋回應的 `total` 最多只到 **10000**。出現這個數字，代表符合條件的掛單超過一萬筆，伺服器只拿其中一萬筆來排序。`sort: {"price": "asc"}` 排出來的「最便宜」是那一萬筆裡最便宜的，**不是全站最便宜的**。它怎麼挑這一萬筆沒有文件，不要假設是隨機或依時間。
+
+**把 `total: 10000` 當成警訊：這次搜尋的價格排序無效。** 這和查的是什麼物品無關，兩款遊戲都一樣。
+
+**什麼時候要特別在意（使用者 2026-12-27）**
+
+- **最要緊的是「照價格排序、從最便宜的買起或讀起」的用法**：批量採購消耗品或底材、查一整類物品的底價。這類查詢條件寬、符合的掛單多，又直接拿排在最前面的來用，一被截斷就會買貴或報錯價。`script/wholesalers.py` 就是這種用法，已經內建防呆：啟動後第一次搜尋符合 9000 筆以上就停止，並提示收緊價格上限。
+- **配裝採購比較不受影響**：探頂（下一節）遇到筆數過多，本來就會提高條件去找更好的裝備，自然會收窄到一萬筆以下，不必為了這個警訊另外處理。但 `total` 是 10000 的那一次，仍然不要把它的價格當成底價。
+
+**實測（2026-12-27，POE1 與 POE2 的端點各做一次，登入、`securable`）**：同一個查詢連續送兩次，第二次只多加一個條件「價格上限 = 第一次最便宜價的八成」。如果第一次回的真的是全站最便宜，第二次應該是 0 筆。
+
+- 兩款遊戲的第一次都回 `total: 10000`。
+- 第二次都查到更便宜的掛單：一邊是 1,180 筆，另一邊多到仍然是 10000。
+- 這些掛單的 `listing.indexed`（上架時間）在第一次搜尋的數小時到數週之前，所以不是剛好在兩次之間才掛出來的。
+- 同一天另有一個對照：某一類物品不限稀有度查到的最便宜價，比只查其中「普通稀有度」那個子集合還貴。子集合不可能比全體便宜，矛盾的來源就是全體那次被截斷。
+
+**規則**
+
+1. **每一次 search 都看 `total`。** 等於 10000，這次的價格排序就不能用；小於 10000 才可信。同一個查詢上次沒破萬，不代表這次沒有（實測遇過 9,997 筆的）。
+2. **收窄到 `total` 小於 10000 再讀價格。** 要找最低價時用價格上限來收窄：
+   - 起始上限用「被截斷結果裡第 5 便宜的價格」，或任何已知比底價高的參考價（例如同類物品裡較貴的子集合的價格、上一次量到的底價）。
+   - `total` 仍是 10000，就把上限**砍半**再查。
+   - `total` 掉到 0 或只剩幾筆，代表砍過頭，往回調高。
+   - **加了上限但 `total` 仍是 10000 的那一次，查到的最便宜價同樣不可信**，只能當下一次的起點。
+3. **先把多出來的 search 算進預算**（配速規則見 [rate-limits.md](rate-limits.md)）。實測 19 個破萬的查詢總共多花 29 次 search：
+   - 帶有詞綴條件的查詢，通常收窄 1 次就低於一萬。
+   - 完全不挑詞綴、要查一整類物品最低價的，要 2 到 4 次。
+   - 起始上限抓得準可以省掉大部分重查。
+4. **價格上限不指定通貨時是等值模式**，用的是站方的內部匯率（見下方「The price cap's "equivalent" mode」）。拿來收窄沒有問題；讀價格仍以 fetch 回來的實際標價為準。
+5. **只讀 `total` 來探數量時**（見下一節），10000 的意思是「至少一萬」，不是實際數量。
+6. **回報時**：引用了 `total: 10000` 的結果，要標明那個價格只是上限，不是底價。
+
+教訓的來源：一次批次掃描每個條件只查一次、沒有看 `total`，117 個條件裡有 67 個破萬，量到的「底價」有的比實際高出一倍以上，而且已經寫進對外的報告。
+
 ## Probe the ceiling BEFORE building pools (先探頂再撈池, user-taught 2026-07)
 
 Don't jump straight to the pooling script with guessed thresholds — cheap-end-sorted pools make every budget tier collapse to the same cheap answer (sampling bias), which under-serves a "best within budget X" request. First run a few **interactive probe searches** per slot to learn what the top end looks like:
