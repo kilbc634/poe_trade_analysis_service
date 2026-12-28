@@ -90,7 +90,7 @@ allowed-tools: Bash(python:*) Bash(py:*) Read Write Edit Grep Glob
 ### 0. 建立實驗室與隔離檢查
 
 ```bash
-cp -r <這個 skill>/kit  <lab>          # 例如 Desktop\project\<流派>-study；不要放在專案 repo 裡
+cp -r <這個 skill>/kit  <lab>          # <lab> 是專案 repo 之外的一個新資料夾，例如專案資料夾旁邊的 <流派>-study
 cd <lab>/_control && python smoke_test.py   # 在暫存複本上自我測試，ALL PASS 才往下
 python gate_selftest.py                     # 排隊系統的併發測試，約 40 秒
 python drive_selftest.py                    # 驅動腳本的實機測試：會啟動幾個最小模型的工作階段，約 1 分鐘
