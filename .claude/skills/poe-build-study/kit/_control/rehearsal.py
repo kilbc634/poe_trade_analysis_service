@@ -111,7 +111,7 @@ def main():
 
     units = ["maple", "willow"]
     out = run("setup.py", "--realm", "poe2", "--skills", a.skills, "--pob-entry", a.pob_entry,
-              "--units", ",".join(units))
+              "--units", ",".join(units), "--launch-gap", "0")
     launch = dict(lines(out, "LAUNCH"))
     check("setup prints one launch line per unit", sorted(launch) == units, out)
 

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """agent.py -- start or message this lab's researchers through drive.py, with the right flags.
 
-    python agent.py say <unit> "<the LAUNCH / SEND line, as printed by the other scripts>"
+    python agent.py say <unit> "<the LAUNCH / SEND line, as printed by the other scripts>" [--force]
     python agent.py bee <unit> <1|2|3> "<the LAUNCH beeN line printed by swarm.py open>"
     python agent.py flags <unit>          # show what a researcher of this unit is launched with
     python agent.py open-seminar          # discussion stage: open seminar\\ and the other units' workspaces
@@ -11,6 +11,11 @@
 Models: researchers run on RESEARCHER_MODEL, reviewers on BEE_MODEL (edit below, or set the
 environment variable AGENT_MODEL to force one model for everything, e.g. for a rehearsal).
 A reviewer's session is named bee-<unit>-w<wave>-b<k>; that is the name drive.py reports.
+
+Researchers are started one at a time: the first `say` to a unit is refused (exit 3, "WAIT <seconds>")
+when the previous researcher was started less than the lab's launch gap ago (setup.py --launch-gap,
+300 s by default). The first minutes of a researcher are its busiest on the wiki and poe.ninja, so
+starting them together makes them queue on each other. --force skips the check. Reviewers are not held.
 
 The first `say` to a unit starts its researcher as an independent Claude Code process:
   - working folder = the unit's workspace (outside the project: no git status, project CLAUDE.md or
@@ -25,6 +30,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 import common as c
 
@@ -58,7 +64,7 @@ def researcher_flags(st, unit):
     deny.append(os.path.join(HOME_PROJECTS, transcript_key(os.path.join(ws, "review")) + "*", "**"))
     deny += shared_deny(proj)
     return {"cwd": ws, "model": RESEARCHER_MODEL, "add_dir": [proj], "watch": [os.path.join(ws, "outbox")],
-            "deny": deny, "deny_write": [proj], "env": {"GIT_DIR": empty_git_dir()}}
+            "deny": deny, "deny_write": [proj], "env": {"GIT_DIR": empty_git_dir(), "GATE_ID": unit}}
 
 
 def shared_deny(proj):
@@ -105,7 +111,7 @@ def bee_flags(st, unit, wave, k):
              for j in (1, 2, 3) if j != k]
     deny += shared_deny(proj)
     return {"cwd": cwd, "model": BEE_MODEL, "add_dir": [proj], "watch": [], "deny": deny, "deny_write": [proj],
-            "env": {"GIT_DIR": empty_git_dir()}}
+            "env": {"GIT_DIR": empty_git_dir(), "GATE_ID": bee_name(unit, wave, k)}}
 
 
 def start_args(f):
@@ -138,10 +144,22 @@ def main():
         c.need_unit(st, a[1])
         print(json.dumps(researcher_flags(st, a[1]), ensure_ascii=False, indent=1))
     elif a[0] == "say":
+        force = "--force" in a
+        a = [x for x in a if x != "--force"]
         unit, text = a[1], a[2]
         c.need_unit(st, unit)
         args = ["say", unit, "--text", text]
         if is_new(unit):
+            gap = st.get("launch_gap", 300)
+            log = c.load("launches.json", {}) or {}
+            last = max(log.values()) if log else 0
+            left = last + gap - time.time()
+            if left > 0 and not force:
+                print("WAIT %d :: the previous researcher was started %d s ago; researchers start %d s apart. "
+                      "Try again then (or --force)." % (left + 1, time.time() - last, gap))
+                sys.exit(3)
+            log[unit] = time.time()
+            c.save("launches.json", log)
             f = researcher_flags(st, unit)
             if not os.path.isdir(f["watch"][0]):
                 os.makedirs(f["watch"][0])

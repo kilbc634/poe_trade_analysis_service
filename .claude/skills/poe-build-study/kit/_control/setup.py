@@ -1,7 +1,8 @@
 """Controller: create the unit workspaces and stamp each researcher's brief. Python 3.8+.
 
     python setup.py --realm poe2 --skills "<project>\\.claude\\skills" --pob-entry "<...>\\pob2-headless"
-                    --units alpha,bravo,charlie [--premise PREMISE.md] [--slot-limit 16] [--max-waves 10]
+                    --units alpha,bravo,charlie [--premise PREMISE.md] [--slot-limit 12] [--max-waves 3]
+                    [--launch-gap 300]
     python setup.py --rebrief            # rewrite only the BRIEF.md files, after editing the template or premise
 
 One unit = one sample character = one researcher. Unit names are lower-case ASCII (they become folder and
@@ -20,8 +21,10 @@ def main():
     ap.add_argument("--pob-entry", help="absolute path of the headless PoB entry folder for this realm")
     ap.add_argument("--units", help="comma-separated unit names")
     ap.add_argument("--premise", default=os.path.join(HERE, "PREMISE.md"))
-    ap.add_argument("--slot-limit", type=int, default=16, help="PoB slots allowed to run at the same time")
-    ap.add_argument("--max-waves", type=int, default=10)
+    ap.add_argument("--slot-limit", type=int, default=12, help="PoB slots allowed to run at the same time")
+    ap.add_argument("--max-waves", type=int, default=3)
+    ap.add_argument("--launch-gap", type=int, default=300,
+                    help="seconds that must pass between starting one researcher and the next")
     ap.add_argument("--rebrief", action="store_true")
     a = ap.parse_args()
 
@@ -44,7 +47,8 @@ def main():
         if not os.path.isfile(os.path.join(a.pob_entry, "slot.py")):
             sys.exit("no slot.py in the PoB entry folder: %s" % a.pob_entry)
         st = {"realm": a.realm, "skills": os.path.abspath(a.skills), "pob_entry": os.path.abspath(a.pob_entry),
-              "units": units, "slot_limit": a.slot_limit, "max_waves": a.max_waves, "created": time.time()}
+              "units": units, "slot_limit": a.slot_limit, "max_waves": a.max_waves, "launch_gap": a.launch_gap,
+              "created": time.time()}
 
     premise = re.sub(r"(?s)<!--.*?-->", "", read(a.premise)).strip()
     left = re.findall(r"<<[^>]*>>", premise)
@@ -65,7 +69,8 @@ def main():
         save("state.json", st)
         save("swarm.json", {u: {"stage": "researching", "wave": 0, "alive": [1, 2, 3], "ended": {}, "history": []} for u in st["units"]})
     print("units ready: %s" % ", ".join(st["units"]))
-    print("next: put each character at units\\<unit>\\pob\\original.xml, then launch each researcher with")
+    print("next: put each character at units\\<unit>\\pob\\original.xml, then launch the researchers ONE AT A TIME,")
+    print("      %d s apart (agent.py refuses to start the next one earlier), each with" % st.get("launch_gap", 300))
     print("      python agent.py say <unit> \"<the text after ::>\"")
     for u in st["units"]:
         print("LAUNCH %s :: 你是一位研究員。請先完整閱讀 %s 再開始。" % (u, unit_dir(u, "BRIEF.md")))

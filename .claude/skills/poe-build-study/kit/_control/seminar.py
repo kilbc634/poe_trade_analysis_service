@@ -1,6 +1,9 @@
 """Controller: run the discussion phase (report round, then the seminar) through files. Python 3.8+.
 
-Report round, one researcher at a time, in the order their documents were delivered:
+Report round, one researcher at a time. Order: whoever spent the most time working goes first (the sum of
+the durations of the researcher's own turns so far; its reviewers' time is not counted). Researchers are
+started minutes apart, so the order in which they finished says little.
+    python seminar.py order              show the order `start` would use, with each researcher's work time
     python seminar.py start              fix the order (needs every unit delivered; --force to go without)
     python seminar.py next               write the report-round message for the next researcher
     python seminar.py publish <unit>     read what it wrote: publish its new findings, or (none new) ask for the
@@ -11,7 +14,7 @@ Report round, one researcher at a time, in the order their documents were delive
 Seminar, all remaining members at once, one step per call:
     python seminar.py picks              ask every member which findings of others it wants to discuss (max 5)
     python seminar.py advance            collect the step just finished, publish it, write the next step's messages
-                                         (picks -> proposal -> position -> rebuttal -> final -> ledger)
+                                         (picks -> proposal -> position -> rebuttal -> final -> conclusion -> ledger)
     python seminar.py newround           ask for new proposals (max 2 each); then `advance` again through the steps
     python seminar.py revise             ask every member to revise its document
     python seminar.py finalcheck         ask every member to check the compiled document
@@ -21,14 +24,15 @@ Members write in their own workspace (units\\<unit>\\seminar\\); this script cop
 area (<lab>\\seminar\\) only when everyone has handed in, so positions are written blind. The controller
 never needs to read the content: it passes on the SEND lines and reads the counts printed here.
 """
-import os, re, shutil, sys, time
-from common import LAB, base_values, inbox, load, need_unit, read, render, save, send, stamp, state, unit_dir, utf8, write
+import glob, json, os, re, shutil, sys, time
+from common import HERE, LAB, base_values, inbox, load, need_unit, read, render, save, send, stamp, state, unit_dir, utf8, write
 
 PUB = os.path.join(LAB, "seminar")
 FIND = re.compile(r"(?m)^#{1,4}\s*\[(F-([a-z\-]+)-(\d+))\]\s*(.*)$")
 NEWP = re.compile(r"(?m)^#{1,4}\s*\[(N-([a-z\-]+)-(\d+))\]\s*(.*)$")
 REF = re.compile(r"\[(F-[a-z\-]+-\d+)\]")
 STANCE = re.compile(r"(?m)^\W*立場\s*[:：]\s*(.+)$")
+OUTCOME = re.compile(r"(?m)^\W*結論\s*[:：]\s*(.+)$")
 MAX_PICKS, MAX_NEW = 5, 2
 
 
@@ -41,6 +45,24 @@ def blocks(text, pattern):
         body = text[m.end():m.end() + nxt.start()] if nxt else text[m.end():end]
         out[m.group(1)] = (m.group(4).strip(), body.strip())
     return out
+
+
+def work_minutes(unit):
+    """Time the researcher itself has worked so far: the durations of all its turns, in minutes."""
+    total = 0
+    for f in glob.glob(os.path.join(HERE, "run", unit, "results", "turn_*.json")):
+        try:
+            total += json.loads(read(f)).get("duration_ms") or 0
+        except ValueError:
+            pass
+    return total / 60000.0
+
+
+def report_order(st, sw):
+    """Longest total work time first; equal (or unknown) times fall back to who delivered first."""
+    done = [u for u in st["units"] if sw[u].get("delivered_at")]
+    mins = {u: work_minutes(u) for u in done}
+    return sorted(done, key=lambda u: (-round(mins[u], 2), sw[u]["delivered_at"])), mins
 
 
 def members(sm):
@@ -56,22 +78,41 @@ def stance(path):
     return m.group(1).strip() if m else ("(沒有寫立場)" if os.path.isfile(path) else None)
 
 
+def conclusion(t):
+    """(outcome, statement) the proposer wrote when a topic closed, or (None, "") when there is none yet."""
+    text = read(os.path.join(topic_dir(t), "conclusion.md"))
+    m = OUTCOME.search(text)
+    if not m:
+        return (None, "") if not text.strip() else ("（沒有寫結論類別）", text.strip())
+    return m.group(1).strip(), (text[:m.start()] + text[m.end():]).strip()
+
+
 def write_index(sm):
-    lines = ["# 已報告的成果索引", "", "編號｜提出者｜標題｜同樣具備（相同理由）", ""]
+    lines = ["# 已報告的成果索引", "", "編號｜提出者｜標題｜同樣具備（相同理由）｜研討後的結論", "",
+             "最後一欄有內容的成果，**以研討後的結論為準**，原本的說法可能已經被修正或收回；結論全文在 `ledger.md`。", ""]
+    closed = {}
+    for t in sm.get("topics", []):
+        out, _ = conclusion(t)
+        if t.get("finding") and out:
+            closed[t["finding"]] = "%s（%s）" % (out, t["id"])
     for fid, f in sm["findings"].items():
         if f.get("dropped"):
             continue
-        lines.append("- [%s]｜%s｜%s｜%s" % (fid, f["unit"], f["title"], "、".join(sm["holders"].get(fid, [])) or "—"))
+        lines.append("- [%s]｜%s｜%s｜%s｜%s" % (fid, f["unit"], f["title"], "、".join(sm["holders"].get(fid, [])) or "—", closed.get(fid, "—")))
     lines += ["", "全文在同一個資料夾的各檔案裡，依報告順序編號。"]
     write(os.path.join(PUB, "findings", "INDEX.md"), "\n".join(lines) + "\n")
 
 
 def write_ledger(sm):
-    L = ["# 研討紀錄", "", "每個議題：提出者的提案、參與者的表態與定稿立場。全文在 `topics\\<議題>\\`。", ""]
+    L = ["# 研討紀錄", "", "每個議題先列**結論**（提出者在議題結束時寫的定稿說法，取代原本的說法），再列參與者的立場。",
+         "提案、表態、答辯的全文在 `topics\\<議題>\\`。", ""]
     discussed = set()
     for t in sm["topics"]:
         d = topic_dir(t); discussed.add(t.get("finding"))
         L += ["## %s　%s" % (t["id"], t["title"]), "", "- 來源：%s｜提出者：%s" % (t.get("finding") or "新提案 " + t["ref"], t["owner"])]
+        out, statement = conclusion(t)
+        if out:
+            L += ["- **結論：%s**" % out, ""] + ["  " + x for x in statement.splitlines()] + [""]
         got = False
         for u in t["participants"]:
             first = stance(os.path.join(d, "positions", u + ".md"))
@@ -82,7 +123,8 @@ def write_ledger(sm):
             L.append("- %s：%s%s" % (u, first, "　→　定稿：" + last if last else "　（定稿未改）"))
         if not got:
             L.append("- **未經研討**：沒有人表態")
-        L.append("- 答辯：%s" % ("有" if os.path.isfile(os.path.join(d, "rebuttal.md")) else "無"))
+        elif not out:
+            L.append("- 結論：（提出者還沒有寫）")
         L.append("")
     rest = [(fid, f) for fid, f in sm["findings"].items() if fid not in discussed and not f.get("dropped")]
     L += ["## 未經研討的成果", "", "以下成果沒有被選為議題，只有提出者單方面的說法：", ""]
@@ -104,11 +146,19 @@ def main():
     utf8()
     args = [x for x in sys.argv[1:] if not x.startswith("--")]
     force = "--force" in sys.argv
-    cmds = ("start", "next", "publish", "drop", "signal", "picks", "advance", "newround", "revise", "finalcheck", "status")
+    cmds = ("order", "start", "next", "publish", "drop", "signal", "picks", "advance", "newround", "revise", "finalcheck", "status")
     if not args or args[0] not in cmds:
         sys.exit(__doc__)
     cmd = args[0]; st = state(); sw = load("swarm.json")
     sm = load("seminar.json")
+    if cmd == "order":
+        order, mins = report_order(st, sw)
+        for i, u in enumerate(order, 1):
+            print("  %2d. %-14s worked %6.1f min" % (i, u, mins[u]))
+        late = [u for u in st["units"] if not sw[u].get("delivered_at")]
+        if late:
+            print("not delivered yet (not in the order): %s" % ", ".join(late))
+        return
     if cmd != "start" and not sm:
         sys.exit("run `python seminar.py start` first")
 
@@ -118,12 +168,13 @@ def main():
         late = [u for u in st["units"] if not sw[u].get("delivered_at")]
         if late and not force:
             sys.exit("not delivered yet: %s. Wait for their swarms to end, or pass --force to go without them." % ", ".join(late))
-        order = sorted((u for u in st["units"] if sw[u].get("delivered_at")), key=lambda u: sw[u]["delivered_at"])
-        sm = {"order": order, "reported": [], "exited": {}, "findings": {}, "holders": {}, "new_counts": {},
+        order, mins = report_order(st, sw)
+        sm = {"order": order, "work_minutes": {u: round(mins[u], 1) for u in order}, "reported": [], "exited": {}, "findings": {}, "holders": {}, "new_counts": {},
               "awaiting_coverage": [], "stage": "report", "round": 1, "topics": []}
         os.makedirs(os.path.join(PUB, "findings"), exist_ok=True)
         write_index(sm)
-        print("report order (first delivered first): %s" % " -> ".join(order))
+        print("report order (longest work time first): %s" % " -> ".join(order))
+        print("work time in minutes: %s" % ", ".join("%s %.1f" % (u, mins[u]) for u in order))
 
     elif cmd == "next":
         todo = [u for u in sm["order"] if u not in sm["reported"]]
@@ -336,8 +387,33 @@ def main():
                     if os.path.isfile(src):
                         os.makedirs(os.path.join(topic_dir(t), "final"), exist_ok=True)
                         shutil.copyfile(src, os.path.join(topic_dir(t), "final", u + ".md")); n += 1
-            write_ledger(sm)
-            print("%d final position(s) recorded; ledger written to %s" % (n, os.path.join(PUB, "ledger.md")))
+            print("%d final position(s) recorded" % n)
+            # Last step of a topic: its proposer writes what the finding should now say. Without it the
+            # outcome lives only in the rebuttal text and everybody downstream keeps reading the old claim.
+            need = [t for t in live if os.path.isdir(os.path.join(topic_dir(t), "positions"))]
+            for u in sorted(set(t["owner"] for t in need)):
+                ts = [t for t in need if t["owner"] == u]
+                send(u, inbox(u, "conclusion", render("MSG_CONCLUSION.md", dict(base_values(st, u), PUB=PUB, TOPICS=topic_list(ts)))))
+            if need:
+                sm["stage"] = "conclusion"
+            else:
+                write_ledger(sm); write_index(sm)
+                sm["stage"] = "round_done" if rnd == 1 else "done"
+                print("nothing was discussed in this round. next: python seminar.py %s" % ("newround" if rnd == 1 else "revise"))
+
+        elif stage == "conclusion":
+            need = [t for t in live if os.path.isdir(os.path.join(topic_dir(t), "positions"))]
+            stop([unit_dir(t["owner"], "seminar", t["id"] + "_conclusion.md") for t in need
+                  if not os.path.isfile(unit_dir(t["owner"], "seminar", t["id"] + "_conclusion.md"))])
+            n = 0
+            for t in need:
+                src = unit_dir(t["owner"], "seminar", t["id"] + "_conclusion.md")
+                if os.path.isfile(src):
+                    shutil.copyfile(src, os.path.join(topic_dir(t), "conclusion.md")); n += 1
+                    if not OUTCOME.search(read(src)):
+                        print("note: %s has no '結論：' line; ask %s to add one, or leave it" % (src, t["owner"]))
+            write_ledger(sm); write_index(sm)
+            print("%d conclusion(s) recorded; ledger written to %s" % (n, os.path.join(PUB, "ledger.md")))
             if rnd == 1:
                 sm["stage"] = "round_done"; print("next: python seminar.py newround")
             else:

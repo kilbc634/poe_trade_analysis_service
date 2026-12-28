@@ -594,7 +594,14 @@ class Driver(object):
         u = ev.get("usage") or {}
         for k in self.state["usage"]:
             self.state["usage"][k] += int(u.get(k) or 0)
-        self.state["cost_usd"] += float(ev.get("total_cost_usd") or 0.0)
+        # total_cost_usd is the session's running total, carried across resumes (first real run: every
+        # one of 106 sessions only ever went up, and the last value matched modelUsage). Adding each
+        # reply's value counted the same money again and again (reported 3,692 for a real 530).
+        # So add only the increase; if the counter ever starts over, the new value is all new.
+        cost = float(ev.get("total_cost_usd") or 0.0)
+        last = float(self.state.get("cost_reported") or 0.0)
+        self.state["cost_usd"] += (cost - last) if cost >= last else cost
+        self.state["cost_reported"] = cost
         denials = ev.get("permission_denials") or []
         self.state["denials"] += len(denials)
         text = ev.get("result")
