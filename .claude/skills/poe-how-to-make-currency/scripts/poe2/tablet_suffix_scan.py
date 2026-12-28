@@ -220,9 +220,7 @@ def main():
         if r["error"]:
             md.append(f"| {r['base']} | {r['text']} | ERROR | | | | |")
             continue
-        # x is None when the base has no white listings at all (seen: Overseer, 2026-12-23)
-        x = f"{r['x']:.1f}" if r["x"] is not None else "-"
-        md.append(f"| {r['base']} | {r['text']} | {r['floor']:.0f} | {x} | "
+        md.append(f"| {r['base']} | {r['text']} | {r['floor']:.0f} | {r['x']:.1f} | "
                   f"{', '.join(str(round(p)) for p in r['cheapest5'])} | {r['total']} | [open]({r['url']}) |"
                   if r["floor"] is not None else f"| {r['base']} | {r['text']} | - | - | - | 0 | [open]({r['url']}) |")
     md_path = os.path.splitext(args.out)[0] + ".md"
