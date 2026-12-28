@@ -79,15 +79,17 @@ QUERY_ID_RE = re.compile(r"[A-Za-z0-9_-]+")
 # 搶單途中（收到推播 → whisper 回應）不做任何輸出：print 是同步 I/O，會卡住整個 event loop。
 # 這段期間 log 只存進記憶體（時間戳仍是當下的），等 whisper 回來才一次印出。
 # 其他工作（別條 live search 重連、保溫）剛好在這時寫 log 也一樣被擋下來。
-_held_logs = None  # None＝直接印；list＝暫存中
+_held_logs = None  # None＝直接印；list＝暫存中的 (epoch 秒, 那一行)
 
 
-def log(msg):
-    line = f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
+def log(msg, at=None):
+    """at＝這件事實際發生的時間（epoch 秒）；不給就是現在。暫存的 log 印出時會依它排序。"""
+    at = time.time() if at is None else at
+    line = f"[{datetime.fromtimestamp(at).strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
     if _held_logs is None:
         print(line, flush=True)
     else:
-        _held_logs.append(line)
+        _held_logs.append((at, line))
 
 
 def hold_logs():
@@ -100,7 +102,13 @@ def release_logs():
     global _held_logs
     lines, _held_logs = _held_logs, None
     if lines:
-        print("\n".join(lines), flush=True)
+        lines.sort(key=lambda entry: entry[0])
+        print("\n".join(line for _, line in lines), flush=True)
+
+
+def clock_ms(epoch):
+    """epoch 秒 → 本機時間 HH:MM:SS.mmm"""
+    return datetime.fromtimestamp(epoch).strftime("%H:%M:%S.%f")[:-3]
 
 
 def parse_indexed(value):
@@ -285,8 +293,12 @@ class Session:
                             if '"debug"' in raw:
                                 log(f"[WS {tag}] 收到 debug 旗標：{str(raw)[:120]}")
                             continue
-                        # 非待命期間的掛單直接丟掉，不排隊：等輪到時早就被買走了
+                        # 非待命期間的掛單直接丟掉，不排隊：等輪到時早就被買走了。
+                        # 但每一則推播的到達時間都留下毫秒級紀錄（出手的那些由 attempt 補記），
+                        # 用來觀察 GGG 推播的節拍：同一條連線的到達時間，
+                        # 小數點後的部分是否總是落在相近的位置。
                         if not self.armed:
+                            log(f"[PUSH {tag}] 到達 {clock_ms(received[1])} → 略過（未待命）", at=received[1])
                             continue
                         item_token = json.loads(raw).get("result")
                         if not item_token:
@@ -326,6 +338,14 @@ class Session:
         entry = None
         t_fetch = t_fetched = t_whisper = t_whispered = None
         won = False
+        push_logged = False
+
+        def log_push():
+            """這則推播的到達時間（毫秒級）。只在熱路徑結束後呼叫。"""
+            nonlocal push_logged
+            if not push_logged:
+                push_logged = True
+                log(f"[PUSH {tag}] 到達 {clock_ms(received[1])} → 出手", at=received[1])
 
         def describe():
             """whisper 回來後才呼叫：回傳 (摘要, 耗時說明)。"""
@@ -390,6 +410,7 @@ class Session:
                 body = await resp.text()
             t_whispered = time.perf_counter()
             # ---------- 熱路徑結束 ----------
+            log_push()
 
             # 404「Item no longer available」＝已經被買走或下架
             if status != 200:
@@ -426,6 +447,7 @@ class Session:
                 log(f"[HIT {tag}] 通知本地失敗：{type(e).__name__}: {e}")
                 return
             self.armed = True  # 沒搶到：先重新待命，再整理訊息
+            log_push()
             try:
                 summary, timing = describe()
             except Exception:

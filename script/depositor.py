@@ -40,6 +40,8 @@ MODES = (MODE_ALL, MODE_FIRST)
 
 # === MODE_FIRST 的物品紀錄 ===
 # 存入前先對第一格按 Ctrl+C 複製物品資訊，寫進 log 當作「確實買到」的紀錄。
+# 物品資訊本身不含價格，所以呼叫端可以另外給 price（scavenger 給的是雲端回報的掛單標價），
+# 會寫在該筆紀錄的標題列。
 # 每次啟動一個新檔，檔名帶啟動時間；第一次寫入時才建立（沒買到東西就不會有檔案）
 PURCHASE_LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scavenger_logs")
 PURCHASE_LOG = os.path.join(
@@ -116,36 +118,39 @@ def _append_log(entry):
         f.write(entry)
 
 
-def _record_item(text):
-    """把複製到的物品資訊寫進 PURCHASE_LOG；與上一次一模一樣就丟 DepositFailed。"""
+def _record_item(text, price=None):
+    """把複製到的物品資訊寫進 PURCHASE_LOG；與上一次一模一樣就丟 DepositFailed。
+    price：這一單的標價（例 "3 exalted"），有給就寫在標題列。"""
     global _last_copied
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    priced = f" | 標價 {price}" if price else ""
 
     if not text:
         print("[STASH] 第一格複製不到物品資訊（格子是空的？），照常點擊")
-        _append_log(f"===== {stamp} 第一格複製不到物品資訊 =====\n\n")
+        _append_log(f"===== {stamp}{priced} | 第一格複製不到物品資訊 =====\n\n")
         return
 
     if text == _last_copied:
-        _append_log(f"===== {stamp} 存倉失敗：第一格的物品與上一次相同 =====\n\n")
+        _append_log(f"===== {stamp}{priced} | 存倉失敗：第一格的物品與上一次相同 =====\n\n")
         raise DepositFailed("第一格的物品資訊與上一次一模一樣：上一單沒有存進倉庫，東西還留在背包")
 
-    _append_log(f"===== {stamp} =====\n{text}\n\n")
+    _append_log(f"===== {stamp}{priced} =====\n{text}\n\n")
     _last_copied = text
-    print("[STASH] 買到：" + " | ".join(text.split("\n")[:4]))
+    print(f"[STASH] 買到{'（' + price + '）' if price else ''}：" + " | ".join(text.split("\n")[:4]))
 
 
-def deposit(mode=MODE_ALL):
+def deposit(mode=MODE_ALL, price=None):
     """ctrl 全程按住，逐格 ctrl+左鍵把背包的格子丟進倉庫。
     MODE_ALL：前 40 格，由最左 col 起、每 col 由上至下點 5 格，再往右換下一 col。
     MODE_FIRST：只點左上角第一格；點之前先複製物品資訊寫 log，
                 並與上一次比對，一模一樣就丟 DepositFailed（上一單沒存進去）。
+                price 有給就一併寫進那筆紀錄。
     每格點該格中心，格間平滑移動約 0.5 秒，每點完一格停頓 0.5 秒；最後放開 ctrl。"""
     if mode == MODE_FIRST:
         cells = [(0, 0)]
         # 先把游標停到第一格、複製並檢查，通過了才按 ctrl 點下去
         smooth_move_to(*_cell_center(0, 0), duration=0.5)
-        _record_item(_copy_hovered_item())
+        _record_item(_copy_hovered_item(), price)
     else:
         cells = [(col, row) for col in range(INV_COLS) for row in range(INV_ROWS)]
 
@@ -162,8 +167,9 @@ def deposit(mode=MODE_ALL):
     print("[STASH] 已存入背包" + ("左上角第一格" if mode == MODE_FIRST else "前 40 格"))
 
 
-def main(mode=MODE_ALL):
+def main(mode=MODE_ALL, price=None):
     """mode：MODE_ALL（預設，前 40 格全部點一遍）或 MODE_FIRST（只點左上角第一格）。
+    price：MODE_FIRST 時寫進購買紀錄的標價（例 "3 exalted"）。
     回傳是否有做存入（倉庫/背包 UI 沒開起來時為 False）。"""
     if mode not in MODES:
         raise ValueError(f"mode 必須是 {MODES} 其中之一，收到 {mode!r}")
@@ -176,7 +182,7 @@ def main(mode=MODE_ALL):
         print("[ABORT] 倉庫/背包 UI 未開啟，中止存倉")
         return False
     # 5. 依模式把背包的格子 ctrl+左鍵存入倉庫
-    deposit(mode)
+    deposit(mode, price)
     print("[DONE] 存倉完成")
     return True
 
