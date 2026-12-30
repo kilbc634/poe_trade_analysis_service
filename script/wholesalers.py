@@ -21,7 +21,7 @@ ROUNDS = 40           # 目標購買件數：買到一件才算完成一輪，�
 MAX_ATTEMPTS = 5      # 同一輪最多嘗試幾次（含第 1 次）；連續這麼多次都沒買到就中斷整輪
 POLL_INTERVAL = 2.0   # 每輪一般搜尋的間隔秒數（不求快；注意 trade API 有速率限制）
 MAX_FETCH = 10        # 一次 fetch 最多批次幾筆 listing（官方上限就是 10）
-RESULT_CAP_GUARD = 9000   # 啟動後第一次搜尋的符合筆數達到這個數字就不信任排序、直接結束（見 check_first_search）
+RESULT_CAP = 100000   # 交易站一次搜尋最多回報、排序的筆數；啟動後第一次搜尋撞到它就不信任排序（見 check_first_search）
 
 # 整個程序只檢查一次：auto_run.py 會重複呼叫 main()，第二次循環起不再檢查
 _first_search_checked = False
@@ -71,45 +71,54 @@ def get_payload():
     return {"query": query, "sort": {"price": "asc"}}
 
 
-# === 一般搜尋：POST 完整 payload，回傳 (query_id, [result hashes], 符合的總筆數) ===
+# === 一般搜尋：POST 完整 payload，回傳 (query_id, [result hashes], 符合的總筆數, inexact 旗標) ===
 def search(client, payload):
     resp = client.post(SEARCH_URL, headers=HEADERS_XHR, json=payload, timeout=30.0)
     resp.raise_for_status()
     data = resp.json()
-    return data.get("id"), (data.get("result") or []), data.get("total")
+    return data.get("id"), (data.get("result") or []), data.get("total"), data.get("inexact")
 
 
-# === 防呆：啟動後第一次搜尋的筆數逼近一萬筆上限，就不買、直接結束 ===
-def check_first_search(total):
-    """只在程序啟動後第一次成功的搜尋檢查一次；筆數達 RESULT_CAP_GUARD 就印出原因並結束程式。
+# === 防呆：啟動後第一次搜尋的結果被截斷，就不買、直接結束 ===
+def check_first_search(total, inexact):
+    """只在程序啟動後第一次成功的搜尋檢查一次；結果被截斷就印出原因並結束程式。
 
-    交易站符合條件的掛單超過一萬筆時，只會拿其中一萬筆來排序，`price: asc` 排在最前面的
-    不一定是全站最便宜的（POE1、POE2 的端點都實測過，2026-12-27）。本腳本只買 `rows[0]`，
-    排序不可信就等於買貴，所以寧可不跑。
-    細節見 `.claude/skills/poe-trade-query/common/tricks.md` 的「`total` 是 10000 時，價格排序不可信」。
+    符合條件的掛單超過交易站的上限時，伺服器只拿其中一部分來排序，`price: asc` 排在最前面的
+    不一定是全站最便宜的。本腳本只買 `rows[0]`，排序不可信就等於買貴，所以寧可不跑。
+    細節見 `.claude/skills/poe-trade-query/common/tricks.md` 的「結果筆數撞到上限時，價格排序不可信」。
 
-    - 門檻是 9000 而不是 10000：只檢查這一次，之後每一輪的掛單數還會變動，所以留一成餘裕。
-    - 用 SystemExit 結束：主迴圈的 `except Exception` 攔不到它，auto_run.py 的循環也會跟著停下來。
+    下面兩個特徵只要出現一個就當作不可信（使用者 2026-12-30 指定兩個都判斷）：
+    - `total` 達到 RESULT_CAP。上限在 2026-12-27 之前是 10000，2026-12-30 實測已是 100000（POE1、POE2 皆同）。
+    - 回應帶有 `inexact` 旗標。這是上限改成 100000 之後才出現的欄位，只在結果被截斷時為 true。
+    兩個都看，是為了站方之後再調整上限或拿掉其中一個時，另一個還擋得住。
+
+    用 SystemExit 結束：主迴圈的 `except Exception` 攔不到它，auto_run.py 的循環也會跟著停下來。
     """
     global _first_search_checked
     if _first_search_checked:
         return
     _first_search_checked = True
 
-    if total is None:
-        print("[WARN] 搜尋回應沒有 total 欄位，無法檢查結果筆數是否逼近一萬筆上限")
-        return
-    if total < RESULT_CAP_GUARD:
-        print(f"[OK] 第一次搜尋符合 {total} 筆（低於 {RESULT_CAP_GUARD}），價格排序可信")
+    reasons = []
+    if total is not None and total >= RESULT_CAP:
+        reasons.append(f"符合筆數達到上限（total = {total}，上限 {RESULT_CAP}）")
+    if inexact:
+        reasons.append("回應帶有 inexact 旗標（交易站自己標示這個結果不精確）")
+
+    if not reasons:
+        if total is None:
+            print("[WARN] 搜尋回應沒有 total 欄位，只能靠 inexact 旗標判斷結果有沒有被截斷（這次沒有旗標）")
+        else:
+            print(f"[OK] 第一次搜尋符合 {total} 筆，沒有撞到上限（{RESULT_CAP}），也沒有 inexact 旗標，價格排序可信")
         return
 
-    shown = f"{total} 筆以上" if total >= 10000 else f"{total} 筆"
     print("=" * 78)
-    print(f"[ERR] 查詢結果不可信，已停止執行：符合條件的掛單有 {shown}（門檻 {RESULT_CAP_GUARD}）")
-    print("      ── 交易站一次最多只排序一萬筆。筆數逼近這個上限時，排在最前面的不一定是")
+    print("[ERR] 查詢結果不可信，已停止執行：")
+    for r in reasons:
+        print(f"      ・{r}")
+    print("      ── 符合的掛單太多時，交易站只拿其中一部分來排序，排在最前面的不一定是")
     print("         全站最便宜的，照這個結果買會買貴。")
-    print("      ── 請收緊查詢的價格上限（把最高價調低），讓符合筆數降到 "
-          f"{RESULT_CAP_GUARD} 以下，")
+    print("      ── 請收緊查詢的價格上限（把最高價調低），讓符合筆數降到上限以下，")
     print("         再用新的 QUERY_ID 重新執行。")
     print("=" * 78)
     raise SystemExit(1)
@@ -134,7 +143,7 @@ def pick_cheapest(rows, seen):
     """回傳 (row, hideout_token)；最便宜那筆不能買就回 (None, None)，讓上層重新搜尋。
 
     **不往下找第二便宜的。** payload 的 sort 是 `price: asc`，`rows[0]` 就是這一秒
-    全站最低價（前提是符合筆數沒有逼近一萬筆上限，由 check_first_search 在啟動時把關）；
+    全站最低價（前提是結果沒有被截斷，由 check_first_search 在啟動時把關）；
     往下找等於買貴（極端情況前 10 筆都被買走，第 11 筆可能已從 6c 變 8c）。
     所以第一筆不能買就直接結束本輪、重新 search + fetch，確保每次出手都是當下最低價。
 
@@ -195,8 +204,8 @@ def main():
                 print(f"[RETRY] 第 {bought + 1}/{ROUNDS} 輪還沒買到 → "
                       f"第 {attempts}/{MAX_ATTEMPTS} 次嘗試")
             try:
-                query_id, hashes, total = search(client, payload)
-                check_first_search(total)   # 只有啟動後第一次搜尋會真的檢查；不通過就結束程式
+                query_id, hashes, total, inexact = search(client, payload)
+                check_first_search(total, inexact)   # 只有啟動後第一次搜尋會真的檢查；不通過就結束程式
                 if not hashes:
                     continue
                 rows = fetch(client, query_id, hashes)
