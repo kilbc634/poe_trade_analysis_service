@@ -1,7 +1,9 @@
 import time
 import sys, os
+import re
 import traceback
 import urllib.parse
+from datetime import datetime
 import httpx
 
 # 取得根目錄路徑
@@ -25,6 +27,16 @@ RESULT_CAP = 100000   # 交易站一次搜尋最多回報、排序的筆數；�
 
 # 整個程序只檢查一次：auto_run.py 會重複呼叫 main()，第二次循環起不再檢查
 _first_search_checked = False
+
+# === 購買紀錄 ===
+# 每買到一件就寫一筆：標題列是時間、標價、賣家，下面是那一件的物品資訊（做法比照 depositor.py 的 scavenger_logs）。
+# 物品資訊取自 fetch 回來的掛單資料，不是從遊戲裡複製的，所以文字是交易站 API 的語言（英文），
+# 內容也只有掛單資料裡有的欄位（名稱、屬性、需求、物品等級、各類詞綴、汙染等狀態）。
+# 每次啟動一個新檔，檔名帶啟動時間；auto_run.py 重複呼叫 main() 時都寫進同一個檔。
+# 第一次寫入時才建立（沒買到東西就不會有檔案）。*.log 已在 .gitignore。
+PURCHASE_LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wholesalers_logs")
+PURCHASE_LOG = os.path.join(
+    PURCHASE_LOG_DIR, f"purchases_{datetime.now().strftime('%Y%m%d-%H%M%S')}.log")
 
 # === Realm 設定（poe1 / poe2），沿用 setting.py ===
 # POE1: /api/trade/...            search/live URL 不含 realm 段、fetch 不帶 realm 參數
@@ -180,9 +192,99 @@ def buy_flow(stash_x, stash_y):
     return True
 
 
+# === 購買紀錄：把 fetch 回來的掛單整理成文字，寫進 PURCHASE_LOG ===
+def format_price(listing):
+    """掛單標價，例 "3 chaos"；掛單沒有標價就回空字串。"""
+    price = listing.get("price") or {}
+    if price.get("amount") is None:
+        return ""
+    return f"{price['amount']} {price.get('currency')}"
+
+
+def _format_property(prop):
+    """把 properties / requirements 的一項轉成一行文字。
+
+    一般是「名稱: 值」；displayMode 3 的名稱本身是帶 {0}、{1} 的句型，值要填進去；沒有值的只有名稱。
+    """
+    name = prop.get("name") or ""
+    values = [str(v[0]) for v in (prop.get("values") or [])]
+    if prop.get("displayMode") == 3:
+        for i, v in enumerate(values):
+            name = name.replace("{%d}" % i, v)
+        return name
+    if not values:
+        return name
+    return f"{name}: {', '.join(values)}"
+
+
+def _mod_text(mod):
+    """把一條詞綴轉成文字。
+
+    詞綴有兩種長相：純字串，或是物件（文字在 description 裡；2026-12-30 POE2 實測是這種）。
+    文字裡的 `[ContainsIncursion|Vaal Beacons]`、`[Critical]` 是交易站的標記，只留要顯示的那一段。
+    """
+    text = (mod.get("description") or "") if isinstance(mod, dict) else str(mod)
+    return re.sub(r"\[([^\[\]|]*\|)?([^\[\]]*)\]", r"\2", text)
+
+
+def format_item(item):
+    """把 fetch 回來的 item 整理成多行文字，各區塊之間用 -------- 分隔。
+
+    詞綴不寫死欄位名：item 裡所有以 Mods 結尾的清單都列出來（implicitMods、explicitMods、
+    craftedMods、enchantMods、POE2 的 runeMods…），這樣 POE1 與 POE2 共用，之後多出新的類別也不會漏。
+    """
+    blocks = []
+
+    head = [s for s in (item.get("name"), item.get("typeLine")) if s]
+    if item.get("rarity"):
+        head.append(f"Rarity: {item['rarity']}")
+    blocks.append(head)
+
+    blocks.append([_format_property(p) for p in item.get("properties") or []])
+
+    reqs = [_format_property(p) for p in item.get("requirements") or []]
+    if reqs:
+        blocks.append(["Requirements: " + ", ".join(reqs)])
+
+    if item.get("ilvl"):
+        blocks.append([f"Item Level: {item['ilvl']}"])
+
+    for key, mods in item.items():
+        if key.endswith("Mods") and isinstance(mods, list) and mods:
+            blocks.append([f"{{ {key} }}"] + [_mod_text(m) for m in mods])
+
+    flags = [label for field, label in (("corrupted", "Corrupted"), ("duplicated", "Mirrored"),
+                                        ("split", "Split"), ("synthesised", "Synthesised"),
+                                        ("fractured", "Fractured")) if item.get(field)]
+    if item.get("identified") is False:
+        flags.append("Unidentified")
+    blocks.append(flags)
+
+    return "\n--------\n".join("\n".join(b) for b in blocks if b)
+
+
+def log_purchase(row):
+    """把買到的這一筆掛單寫進 PURCHASE_LOG。
+
+    「買到」指的是傳送成功、也點完賣家倉庫那一格（buy_flow 回傳 True）；
+    本腳本不會檢查物品有沒有真的進背包，所以紀錄的是「出手買了這一件」。
+    """
+    listing = row["listing"]
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    title = [stamp, f"標價 {format_price(listing) or '（無標價）'}",
+             f"賣家 {listing['account']['name']}"]
+    if listing.get("fee") is not None:
+        title.append(f"手續費 {listing['fee']}")
+
+    os.makedirs(PURCHASE_LOG_DIR, exist_ok=True)
+    with open(PURCHASE_LOG, "a", encoding="utf-8") as f:
+        f.write(f"===== {' | '.join(title)} =====\n{format_item(row.get('item') or {})}\n\n")
+
+
 def main():
     print(f"[CFG] REALM={REALM} LEAGUE={LEAGUE} QUERY_ID={QUERY_ID}")
     print(f"[CFG] SEARCH_URL={SEARCH_URL}")
+    print(f"[CFG] 購買紀錄寫在：{PURCHASE_LOG}")
 
     seen = set()  # 已處理過的 listing id，避免每輪重複密語／重複判斷同一筆
 
@@ -246,6 +348,7 @@ def main():
                         bought += 1
                         attempts = 0   # 這一輪完成，下一輪的嘗試次數重新算
                         print(f"[BUY] 完成一次購買（第 {bought}/{ROUNDS} 輪）")
+                        log_purchase(target)
 
             except Exception:
                 traceback.print_exc()
