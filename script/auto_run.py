@@ -38,7 +38,7 @@ def main():
 
     for i in range(n):
         print(f"\n========== 第 {i + 1}/{n} 次循環開始 ==========")
-        wholesalers_main()   # 一般搜尋輪詢購買（內部跑固定輪數）
+        wholesalers_main()   # 一般搜尋輪詢購買（買滿 ROUNDS 件，或同一輪連續失敗達上限就結束）
         depositor_main()     # 把背包前 40 格存入倉庫
         print(f"========== 第 {i + 1}/{n} 次循環完成 ==========")
 

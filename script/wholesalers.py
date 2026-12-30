@@ -17,7 +17,8 @@ from stash_click import click_slot, go_hideout
 if not QUERY_IDS:
     raise RuntimeError("QUERY_IDS 為空，請於環境變數設定（本腳本只取第一個）")
 QUERY_ID = QUERY_IDS[0]
-ROUNDS = 40           # 總共輪詢幾輪
+ROUNDS = 40           # 目標購買件數：買到一件才算完成一輪，沒買到的嘗試不計入
+MAX_ATTEMPTS = 5      # 同一輪最多嘗試幾次（含第 1 次）；連續這麼多次都沒買到就中斷整輪
 POLL_INTERVAL = 2.0   # 每輪一般搜尋的間隔秒數（不求快；注意 trade API 有速率限制）
 MAX_FETCH = 10        # 一次 fetch 最多批次幾筆 listing（官方上限就是 10）
 RESULT_CAP_GUARD = 9000   # 啟動後第一次搜尋的符合筆數達到這個數字就不信任排序、直接結束（見 check_first_search）
@@ -162,7 +163,7 @@ def pick_cheapest(rows, seen):
 def buy_flow(stash_x, stash_y):
     # 影像辨識等商店 UI；逾時(非 loading 階段 >30s)則強制返回藏身處，進下一輪
     if not wait_until_stash_visible():
-        print("[BUY] 等待商店 UI 逾時 → 強制 go_hideout，進入下一輪")
+        print("[BUY] 等待商店 UI 逾時 → 強制 go_hideout，這一輪重試")
         go_hideout()
         return False
     click_slot(stash_x, stash_y)
@@ -184,9 +185,15 @@ def main():
 
     with httpx.Client(timeout=30.0) as client:
 
-        bought = 0
-        # 2) 持續輪詢一般搜尋
-        for times in range(ROUNDS):
+        bought = 0     # 已買到幾件，也就是已完成幾輪
+        attempts = 0   # 目前這一輪已經嘗試幾次；買到就歸零
+        # 2) 持續輪詢一般搜尋。只有買到才算完成一輪；沒買到（查無結果、跳過、傳送失敗、
+        #    購買流程逾時、出錯）就留在同一輪，重新搜尋 → 傳送 → 購買，不沿用上一次的掛單。
+        while bought < ROUNDS and attempts < MAX_ATTEMPTS:
+            attempts += 1
+            if attempts > 1:
+                print(f"[RETRY] 第 {bought + 1}/{ROUNDS} 輪還沒買到 → "
+                      f"第 {attempts}/{MAX_ATTEMPTS} 次嘗試")
             try:
                 query_id, hashes, total = search(client, payload)
                 check_first_search(total)   # 只有啟動後第一次搜尋會真的檢查；不通過就結束程式
@@ -228,15 +235,18 @@ def main():
                     print("[BUY] 傳送成功 → 執行影像辨識購買流程...")
                     if buy_flow(stash_x, stash_y):
                         bought += 1
-                        print(f"[BUY] 完成一次購買（累計 {bought} 件，第 {times+1} 輪）")
+                        attempts = 0   # 這一輪完成，下一輪的嘗試次數重新算
+                        print(f"[BUY] 完成一次購買（第 {bought}/{ROUNDS} 輪）")
 
             except Exception:
                 traceback.print_exc()
             finally:
-                # 不論這輪是買到、跳過還是出錯，都固定間隔再進下一輪
+                # 不論這次是買到、跳過還是出錯，都固定間隔再進下一次
                 time.sleep(POLL_INTERVAL)
 
-        print(f"[DONE] 共 {ROUNDS} 輪，成功購買 {bought} 件")
+        if bought < ROUNDS:
+            print(f"[ABORT] 第 {bought + 1}/{ROUNDS} 輪連續 {MAX_ATTEMPTS} 次都沒買到 → 中斷整輪")
+        print(f"[DONE] 目標 {ROUNDS} 輪，成功購買 {bought} 件")
 
 
 if __name__ == "__main__":
