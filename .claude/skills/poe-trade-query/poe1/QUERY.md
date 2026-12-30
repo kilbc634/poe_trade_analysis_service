@@ -21,7 +21,7 @@ POE1 lives under `/trade/` on the same site as POE2's `/trade2/`. The transport 
 
 | 用途 | 路徑 | 備註 |
 |---|---|---|
-| 搜尋 POST | `/api/trade/search/{league}` | 回 `{id, complexity, result[], total}`。**`total` 最多 10000；到 10000 時價格排序不是全站最便宜**，要先收窄，見 `../common/tricks.md` 的「`total` 是 10000 時，價格排序不可信」 |
+| 搜尋 POST | `/api/trade/search/{league}` | 回 `{id, complexity, result[], total}`，結果被截斷時多一個 `inexact: true`。**`total` 最多 100000（2026-12-30；2026-12-27 以前是 10000）；`total` 到頂或帶 `inexact` 時，價格排序不是全站最便宜**，要先收窄，見 `../common/tricks.md` 的「結果筆數撞到上限時，價格排序不可信」 |
 | 取回已存查詢 | `/api/trade/search/{league}/{query_id}` | 回 `{id, query}` |
 | fetch | `/api/trade/fetch/{ids}?query={query_id}` | **一次上限 10 個 hash**；11 個回 `400 {"error":{"code":2,"message":"Invalid query"}}` |
 | live websocket | `wss://www.pathofexile.com/api/trade/live/{league}/{query_id}` | 實測 OPEN；加 `/pc/` 的變體 ERROR |
