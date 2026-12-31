@@ -236,3 +236,7 @@ gear_pools*/
 # jewel_crafter 的點擊位置與參數（每台機器不同）
 script/jewel_crafter.ini
 script/jewel_crafter_logs/
+
+# lister 的上架清單與上架紀錄（每次執行的暫存檔）
+script/lister_lists/
+script/lister_logs/
