@@ -146,6 +146,7 @@ POE1 lives under `/trade/` on the same site as POE2's `/trade2/`. The transport 
   - **`hideout_token`**（JWT `tok:"hideout"`）：Instant Buyout 掛單，也就是 `status.option = "securable"` 搜得到的那些。送出後**直接把你傳送到賣家藏身處自助購買**，賣家 `account.online` 為 `null`（離線）照樣成立 —— 這就是「離線交易」。這類掛單另有 `fee` 欄位（6c 的 T16 地圖 fee=810）。JWT 效期 300 秒（`exp - iat`），但正常流程 fetch 完馬上就送出，碰不到。
   - **`whisper_token`**：非 Instant Buyout 的舊式掛單。這支只是**發密語給賣家**，不會傳送，所以沒有自動購買的觸發點。**使用者說明（2026-08）：自從 Instant Buyout 上線後，實務上已經沒有玩家在用舊的密語模式了**，所以自動化腳本只要把查詢設成 `securable`，就可以當作 `hideout_token` 必定存在（`listing["hideout_token"]` 直接取值即可）。
   - POE2 則一律是 `hideout_token`（且沒有 `whisper_token`）。
+- **whisper 回 `200 {"success":false,"continue":<N>}` ＝ 這筆「in demand」**：已經有別人對它發動傳送、但商品還沒被買下，這一次**沒有**把你傳送過去（交易站 UI 會把按鈕換成「In demand. Teleport anyway?」）。要硬傳過去，就對同一個端點再送一次，body 用**同一個 token** 加上回應給的值：`{"token":"<JWT>","continue":<N>}`，回 `{"success":true}`（使用者 2026-12-31 在 `/api/trade2/whisper` 實測；POE1 的端點沒有另外測）。對方佔著藏身處不買的話，這筆會一直停在 in demand、也一直排在搜尋結果裡。`script/wholesalers.py` 的做法：第一次遇到先不跟，重新搜尋後還是同一筆且仍然 in demand 才帶 `continue` 硬傳。
 - **Instant Buyout 掛單的倉庫座標一定落在 12×12 一般倉庫頁內**（實測 40 筆 securable 掛單，`stash.x`/`stash.y` 最大值都是 11，零例外）—— 四倍頁那類版面不支援 Instant Buyout，所以自動點格的腳本不必為它們做特例。反之若查詢沒設 securable，撈到的一般掛單就會出現 `(182,0)`、`(16,20)` 這種命運卡片頁/四倍頁座標。
 
 ### UI 送出的實際請求（攔截 `window.fetch` / `XHR` 實測）

@@ -21,6 +21,7 @@ if not QUERY_IDS:
 QUERY_ID = QUERY_IDS[0]
 ROUNDS = 40           # 目標購買件數：買到一件才算完成一輪，沒買到的嘗試不計入
 MAX_ATTEMPTS = 5      # 同一輪最多嘗試幾次（含第 1 次）；連續這麼多次都沒買到就中斷整輪
+IN_DEMAND_PATIENCE = 2   # 同一筆連續第幾次遇到「已有人發動傳送」時才硬傳過去（見 whisper）；調大＝等久一點再跟
 POLL_INTERVAL = 2.0   # 每輪一般搜尋的間隔秒數（不求快；注意 trade API 有速率限制）
 MAX_FETCH = 10        # 一次 fetch 最多批次幾筆 listing（官方上限就是 10）
 RESULT_CAP = 100000   # 交易站一次搜尋最多回報、排序的筆數；啟動後第一次搜尋撞到它就不信任排序（見 check_first_search）
@@ -146,8 +147,27 @@ def fetch(client, query_id, hashes):
 
 
 # === Whisper：發送 hideout_token 觸發傳送到賣家藏身處 ===
-def whisper(client, hideout_token):
-    return client.post(WHISPER_URL, headers=HEADERS_XHR, json={"token": hideout_token}, timeout=30.0)
+def whisper(client, hideout_token, cont=None):
+    """一般情況只送 token。回應是 `{"success":false,"continue":N}` 代表這筆「in demand」：
+    已經有別人發動傳送、但還沒把商品買下，這時並不會傳送。要硬傳過去，就用同一個 token
+    加上回應給的 continue 值再送一次（`{"token":..., "continue":N}`），會回 `{"success":true}`
+    （使用者 2026-12-31 在交易站實測）。交易站 UI 上就是「In demand. Teleport anyway?」那顆按鈕。
+    """
+    body = {"token": hideout_token}
+    if cont is not None:
+        body["continue"] = cont
+    return client.post(WHISPER_URL, headers=HEADERS_XHR, json=body, timeout=30.0)
+
+
+def whisper_result(wresp):
+    """把 whisper 回應解成 (是否已發動傳送, continue 值)；continue 只在 in demand 時有值。"""
+    if wresp.status_code != 200:
+        return False, None
+    try:
+        data = wresp.json()
+    except Exception:
+        return False, None
+    return data.get("success") is True, data.get("continue")
 
 
 # === 只鎖定最便宜的那一筆 ===
@@ -298,6 +318,8 @@ def main():
 
         bought = 0     # 已買到幾件，也就是已完成幾輪
         attempts = 0   # 目前這一輪已經嘗試幾次；買到就歸零
+        in_demand_id = None   # 上一次遇到「已有人發動傳送」的那筆 listing id
+        in_demand_hits = 0    # 同一筆已經連續遇到幾次
         # 2) 持續輪詢一般搜尋。只有買到才算完成一輪；沒買到（查無結果、跳過、傳送失敗、
         #    購買流程逾時、出錯）就留在同一輪，重新搜尋 → 傳送 → 購買，不沿用上一次的掛單。
         while bought < ROUNDS and attempts < MAX_ATTEMPTS:
@@ -335,12 +357,28 @@ def main():
                     return
 
                 # 判定傳送是否成功
-                success = False
-                if wresp.status_code == 200:
-                    try:
-                        success = wresp.json().get("success") is True
-                    except Exception:
-                        success = False
+                success, cont = whisper_result(wresp)
+
+                # in demand：已經有別人發動傳送、但商品還沒被買下。通常對方幾秒內就會買走，
+                # 所以先不跟、當作這次沒買到，並把這筆從 seen 拿掉，讓下一次搜尋還能再看它。
+                # 重新搜尋後最便宜的還是這一筆、而且仍然 in demand，連續達到 IN_DEMAND_PATIENCE 次
+                # 就當作對方佔著不買，帶 continue 硬傳過去。硬傳只做一次：這筆會留在 seen 裡。
+                if not success and cont is not None:
+                    if target["id"] != in_demand_id:
+                        in_demand_id, in_demand_hits = target["id"], 0
+                    in_demand_hits += 1
+                    if in_demand_hits < IN_DEMAND_PATIENCE:
+                        seen.discard(target["id"])
+                        print(f"[IN-DEMAND] 已有人發動傳送，先不跟（第 {in_demand_hits}/{IN_DEMAND_PATIENCE} 次）"
+                              " → 重新搜尋，還是這一筆才硬傳")
+                    else:
+                        print(f"[IN-DEMAND] 連續 {in_demand_hits} 次都是這一筆、仍然有人佔著 → 帶 continue 硬傳")
+                        wresp = whisper(client, token, cont)
+                        print(f"[WHISPER] <{wresp.status_code}> {(wresp.text or '')[:120]} | continue={cont}")
+                        success, _ = whisper_result(wresp)
+                        in_demand_id, in_demand_hits = None, 0
+                else:
+                    in_demand_id, in_demand_hits = None, 0
 
                 if success:
                     print("[BUY] 傳送成功 → 執行影像辨識購買流程...")
