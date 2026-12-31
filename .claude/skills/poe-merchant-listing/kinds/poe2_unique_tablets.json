@@ -1,0 +1,20 @@
+{
+ "realm": "poe2",
+ "note": "POE2 的 9 種傳奇碑牌。主宰領地依地形拆成 6 種（價差很大）。match 是繁中客戶端 Ctrl+C 文字裡會出現的字，2026-12-31 在遊戲內逐一確認過；stat 是交易站的地形詞綴 id，對 poe-trade-query/poe2/references/stats.tsv 驗證過；uses 是滿使用次數。有 mod 的種類要排在同名、沒有 mod 的種類前面。",
+ "kinds": [
+  {"key": "Wraeclast Besieged", "name": "Wraeclast Besieged", "rarity": "unique", "uses": 5, "match": "被圍攻的瓦爾克拉斯"},
+  {"key": "Clear Skies", "name": "Clear Skies", "rarity": "unique", "uses": 5, "match": "蒼空"},
+  {"key": "Cruel Hegemony", "name": "Cruel Hegemony", "rarity": "unique", "uses": 5, "match": "殘暴霸權"},
+  {"key": "Season of the Hunt", "name": "Season of the Hunt", "rarity": "unique", "uses": 5, "match": "狩獵季節"},
+  {"key": "Freedom of Faith", "name": "Freedom of Faith", "rarity": "unique", "uses": 5, "match": "信仰的自由"},
+  {"key": "Unforeseen Consequences", "name": "Unforeseen Consequences", "rarity": "unique", "uses": 1, "match": "始料未及的後果"},
+  {"key": "Visions of Paradise", "name": "Visions of Paradise", "rarity": "unique", "uses": 1, "match": "天堂異象"},
+  {"key": "The Grand Project", "name": "The Grand Project", "rarity": "unique", "uses": 1, "match": "偉大計劃"},
+  {"key": "Mastered Domain (Forest)", "name": "Mastered Domain", "rarity": "unique", "uses": 1, "mod": "counts as a Forest Map", "stat": "explicit.stat_864099561", "match": "主宰領地&森林地圖"},
+  {"key": "Mastered Domain (Desert)", "name": "Mastered Domain", "rarity": "unique", "uses": 1, "mod": "counts as a Desert Map", "stat": "explicit.stat_3517228691", "match": "主宰領地&沙漠地圖"},
+  {"key": "Mastered Domain (Grass)", "name": "Mastered Domain", "rarity": "unique", "uses": 1, "mod": "counts as a Grass Map", "stat": "explicit.stat_3160511599", "match": "主宰領地&草原地圖"},
+  {"key": "Mastered Domain (Water)", "name": "Mastered Domain", "rarity": "unique", "uses": 1, "mod": "counts as a Water Map", "stat": "explicit.stat_3271982291", "match": "主宰領地&水域地圖"},
+  {"key": "Mastered Domain (Mountain)", "name": "Mastered Domain", "rarity": "unique", "uses": 1, "mod": "counts as a Mountain Map", "stat": "explicit.stat_1583884108", "match": "主宰領地&山地地圖"},
+  {"key": "Mastered Domain (Swamp)", "name": "Mastered Domain", "rarity": "unique", "uses": 1, "mod": "counts as a Swamp Map", "stat": "explicit.stat_3755999954", "match": "主宰領地&沼澤地圖"}
+ ]
+}
