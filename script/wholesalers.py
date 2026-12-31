@@ -97,7 +97,7 @@ def check_first_search(total, inexact):
     """只在程序啟動後第一次成功的搜尋檢查一次；結果被截斷就印出原因並結束程式。
 
     符合條件的掛單超過交易站的上限時，伺服器只拿其中一部分來排序，`price: asc` 排在最前面的
-    不一定是全站最便宜的。本腳本只買 `rows[0]`，排序不可信就等於買貴，所以寧可不跑。
+    不一定是全站最便宜的。本腳本只買排在最前面、還在架上的那一筆，排序不可信就等於買貴，所以寧可不跑。
     細節見 `.claude/skills/poe-trade-query/common/tricks.md` 的「結果筆數撞到上限時，價格排序不可信」。
 
     下面兩個特徵只要出現一個就當作不可信（使用者 2026-12-30 指定兩個都判斷）：
@@ -170,34 +170,42 @@ def whisper_result(wresp):
     return data.get("success") is True, data.get("continue")
 
 
-# === 只鎖定最便宜的那一筆 ===
+# === 只鎖定還在架上的最便宜那一筆 ===
 def pick_cheapest(rows, seen):
-    """回傳 (row, hideout_token)；最便宜那筆不能買就回 (None, None)，讓上層重新搜尋。
+    """回傳 (row, hideout_token)；沒有可以出手的就回 (None, None)，讓上層重新搜尋。
 
-    **不往下找第二便宜的。** payload 的 sort 是 `price: asc`，`rows[0]` 就是這一秒
-    全站最低價（前提是結果沒有被截斷，由 check_first_search 在啟動時把關）；
-    往下找等於買貴（極端情況前 10 筆都被買走，第 11 筆可能已從 6c 變 8c）。
-    所以第一筆不能買就直接結束本輪、重新 search + fetch，確保每次出手都是當下最低價。
+    **只買還在架上的最便宜那一筆，不往下找第二便宜的。** payload 的 sort 是 `price: asc`，
+    所以由前往後第一筆還在架上的，就是這一秒買得到的最低價（前提是結果沒有被截斷，
+    由 check_first_search 在啟動時把關）。
+
+    - **已被買走／已消失的掛單直接略過，往下看。** 搜尋索引更新得比較慢，剛被買走的掛單
+      還會留在結果最前面一陣子（2026-12-31 實跑：一筆 whisper 回 404 之後，連續 4 次重新搜尋
+      它都還排在第一筆、fetch 標成 gone，整輪因此中斷）。fetch 回來的狀態是即時的，
+      它標成 gone 就是買不到，略過它不算買貴。
+    - **還在架上、但這次執行已經出手過的掛單（seen）不略過**，直接結束這次嘗試、重新搜尋。
+      它可能還買得到，往下找就真的是買貴了。
+    - 這批全部都被買走就回 (None, None)；只看 fetch 回來的這一批（最多 MAX_FETCH 筆），不再往後抓。
 
     本腳本的前提是查詢條件設為 **Instant Buyout（`status.option = "securable"`）**，
     這種掛單一定帶 `hideout_token`（可直接傳送過去自助購買，賣家離線也能買），
     所以這裡直接取值不做退路。若查詢沒設成 securable，可能撈到只有 `whisper_token`
     的掛單（例如通貨頁那類，那支 API 只是發密語給賣家、不會傳送），會在這裡 KeyError。
     """
-    row = rows[0] if rows else None
-    if not row or not row.get("listing"):
-        print("[SKIP] 最便宜的那筆已消失 → 重新搜尋")
-        return None, None
+    skipped = 0   # 排在前面、已經被買走或消失的筆數
+    for row in rows:
+        # 已消失（fetch 回 null／沒有 listing）或已被買走（gone，trade 網頁呈 disable 狀態）
+        if not row or not row.get("listing") or row.get("gone"):
+            skipped += 1
+            continue
+        if row.get("id") in seen:   # 還在架上，但這次執行已經出手過
+            print("[SKIP] 最便宜的那筆已經試過 → 重新搜尋")
+            return None, None
+        if skipped:
+            print(f"[PICK] 前面 {skipped} 筆已被買走（索引還沒更新）→ 取還在架上的最便宜那筆")
+        return row, row["listing"]["hideout_token"]
 
-    listing = row["listing"]
-    if row.get("gone"):         # 已被買走/失效（trade 網頁呈 disable 狀態）
-        print("[SKIP] 最便宜的那筆已被買走 → 重新搜尋")
-        return None, None
-    if row.get("id") in seen:   # 這一輪剛處理過，索引還沒更新
-        print("[SKIP] 最便宜的那筆已經試過 → 重新搜尋")
-        return None, None
-
-    return row, listing["hideout_token"]
+    print(f"[SKIP] 這批 {skipped} 筆都已被買走 → 重新搜尋")
+    return None, None
 
 
 # === 傳送成功後的影像辨識 + 自動購買（與 scavenger.py 相同）===
