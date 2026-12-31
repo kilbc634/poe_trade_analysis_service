@@ -11,7 +11,7 @@ root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(root_dir)
 from setting import REALM
 from util_config import load_rect_from_ini
-from util_image import grab_region
+from util_image import grab_region, sct
 from stash_click import ahk, smooth_move_to   # 沿用同一個 AHK 實例與平滑移動
 
 # =====================================================================================
@@ -56,6 +56,7 @@ stash_grid_rect     = _rect("lister_stash_grid")       # 自己倉庫頁的 12×
 inventory_rect      = _rect("inventory_grid")          # 背包前 40 格（與 depositor 共用）
 ange_label_rect     = _rect("lister_ange_label")       # 站在倉庫旁時，安潔名牌的位置
 stash_label_rect    = _rect("lister_stash_label")      # 站在安潔旁時，倉庫名牌的位置
+world_view_rect     = _rect("lister_world_view")       # 左右兩個面板之間看得到場景的範圍（名牌不在預期位置時的搜尋範圍）
 merchant_ui_rect    = _rect("lister_merchant_ui")      # 商人頁的「商店」頁籤
 merchant_grid_rect  = _rect("lister_merchant_grid")    # 商人頁的 12×12 格
 # 商人頁的分頁（只取位置，用來點擊）。目前那一頁放不下這一批時，依序換到這幾頁找空位
@@ -82,6 +83,7 @@ THRESH_MARKER   = 0.90   # 目前所在分頁的箭頭：對的 0.997~1.00，沒
 THRESH_LABEL    = 0.93   # 場景裡的名牌：對的 0.99~1.00；「公會倉庫」對「倉庫」是 0.90，所以另外限制搜尋範圍
 THRESH_CURRENCY = 0.90   # 通貨：對的 0.95~1.00（含滑鼠停在上面的反白），別的通貨 0.73 以下
 LABEL_PAD       = 60     # 名牌的搜尋範圍往外擴幾個像素（角色站位差幾步，名牌會跟著偏）
+THRESH_LABEL_WIDE = 0.95 # 在整個場景範圍找名牌時用的門檻：要高過「公會倉庫」的 0.90
 
 # === 格子 ===
 STASH_ROWS = 12
@@ -95,6 +97,7 @@ CELL_OCCUPIED_MAX = 60
 
 # === 等待秒數 ===
 UI_TIMEOUT     = 15    # 走過去開倉庫／商人頁
+LABEL_TIMEOUT  = 5     # 名牌暫時被擋住（對話、提示）時，等它出現的秒數
 POPUP_TIMEOUT  = 5     # 定價彈窗出現／消失
 CELL_TIMEOUT   = 3     # 點了之後等那一格變空
 FIELD_TIMEOUT  = 3     # 下拉選單、數量欄的反應
@@ -111,6 +114,18 @@ LIST_LOG = os.path.join(LIST_LOG_DIR, f"listed_{datetime.now().strftime('%Y%m%d-
 
 class ListerAbort(RuntimeError):
     """某一步的檢查沒過：停止整個流程，畫面留在出事的那一步。"""
+
+
+def _save_abort_screenshot():
+    """中止的當下把整個螢幕存成圖，放在紀錄檔旁邊，事後才看得出是哪一步、畫面長什麼樣。"""
+    try:
+        img = np.array(sct.grab(sct.monitors[1]))[:, :, :3]
+        path = LIST_LOG[:-4] + "_abort.png"
+        os.makedirs(LIST_LOG_DIR, exist_ok=True)
+        cv2.imwrite(path, img)
+        print(f"[ABORT] 中止當下的畫面存在：{path}")
+    except Exception as e:   # 存不了圖不能蓋掉原本的中止原因
+        print(f"[ABORT] 中止當下的畫面沒有存成功：{e}")
 
 
 def _log(text):
@@ -345,12 +360,30 @@ def take_from_stash(batch):
     return taken
 
 
+def _locate_label(rect, tmpl, name):
+    """找場景裡的名牌，回傳它中心的螢幕座標。
+    先在預期位置附近（rect 外擴 LABEL_PAD）找，最多等 LABEL_TIMEOUT 秒；
+    都沒有的話，改在整個場景範圍內找一次，門檻用比較高的 THRESH_LABEL_WIDE。兩邊都沒有就中止。"""
+    seen = {}
+
+    def nearby():
+        seen["score"], seen["pos"] = _find(rect, tmpl, LABEL_PAD)
+        return seen["score"] >= THRESH_LABEL
+
+    if _wait(nearby, LABEL_TIMEOUT):
+        return seen["pos"]
+    score, pos = _find(world_view_rect, tmpl, pad=0)
+    if score >= THRESH_LABEL_WIDE:
+        print(f"[WARN] {name}的名牌不在預期位置附近（那裡最高 {seen['score']:.2f}），改用在 {pos} 找到的（{score:.2f}）")
+        return pos
+    raise ListerAbort(f"找不到{name}的名牌（預期位置附近最高 {seen['score']:.2f}，整個場景最高 {score:.2f}）："
+                      "角色站的位置和取樣時差太多，或名牌被擋住")
+
+
 def open_merchant():
     """Ctrl+Alt+左鍵點安潔 → 等商人頁打開。"""
     _park_mouse()
-    score, pos = _find(ange_label_rect, ange_label_tmpl, LABEL_PAD)
-    if score < THRESH_LABEL:
-        raise ListerAbort(f"找不到安潔的名牌（最高分 {score:.2f}）：角色不在倉庫旁，或名牌被擋住")
+    pos = _locate_label(ange_label_rect, ange_label_tmpl, "安潔")
     _move(pos)
     _click("LButton", ("Ctrl", "Alt"))
     print(f"[MERCHANT] Ctrl+Alt+點擊安潔 {pos}，等待商人頁...")
@@ -452,9 +485,7 @@ def list_same_price(index):
 def back_to_stash():
     """左鍵點場景裡的「倉庫」名牌 → 等倉庫頁回到來源那一頁。"""
     _park_mouse()
-    score, pos = _find(stash_label_rect, stash_label_tmpl, LABEL_PAD)
-    if score < THRESH_LABEL:
-        raise ListerAbort(f"找不到倉庫的名牌（最高分 {score:.2f}）")
+    pos = _locate_label(stash_label_rect, stash_label_tmpl, "倉庫")
     _move(pos)
     _click()
     print(f"[STASH] 點擊倉庫 {pos}，等待倉庫頁...")
@@ -511,6 +542,9 @@ def main(list_path, max_batches=None):
     try:
         for no, batch in enumerate(batches, 1):
             listed += run_batch(batch, no, len(batches))
+    except ListerAbort:
+        _save_abort_screenshot()
+        raise
     finally:
         # 不論成功或中止，都確定放開修飾鍵
         ahk.key_up("Ctrl")

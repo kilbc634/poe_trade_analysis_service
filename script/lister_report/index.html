@@ -193,7 +193,7 @@
 <p><code>open_merchant()</code>：</p>
 <ol>
   <li>游標移到安全位置。</li>
-  <li><b>模板定位</b>安潔的名牌。分數低於 0.93 就中止。</li>
+  <li><b>模板定位</b>安潔的名牌。先在預期位置附近（取樣位置外擴 60 像素）找，門檻 0.93，最多等 5 秒；都沒有就改在整個場景範圍（<code>lister_world_view.ini</code>）找一次，門檻提高到 0.95。兩邊都沒有才中止。</li>
   <li>游標移到命中位置的中心，Ctrl+Alt+左鍵。</li>
   <li>游標移回安全位置，<b>模板比對</b>商人頁的「商店」頁籤，15 秒內要出現。</li>
 </ol>
@@ -320,7 +320,7 @@
 <h2 id="s8">步驟 8：回倉庫頁復位</h2>
 <ol>
   <li><code>ensure_inventory(0)</code>：背包前 40 格必須全空。有東西留著就中止，不會走開。</li>
-  <li><b>模板定位</b>場景裡的「倉庫」名牌，分數低於 0.93 就中止。</li>
+  <li><b>模板定位</b>場景裡的「倉庫」名牌。先在預期位置附近（取樣位置外擴 60 像素）找，門檻 0.93，最多等 5 秒；都沒有就改在整個場景範圍（<code>lister_world_view.ini</code>）找一次，門檻提高到 0.95。兩邊都沒有才中止。</li>
   <li>左鍵點命中位置的中心。</li>
   <li>回到步驟 1 的三項檢查：15 秒內倉庫要回到來源那一頁。倉庫如果開在別頁，這裡就會中止。</li>
 </ol>
@@ -336,7 +336,8 @@
   <tr><td><img class="tpl h2" src="img/tpl/lister_stash_label.png" alt=""><br><code>lister_stash_label.png</code></td>
       <td>場景裡「倉庫」名牌的文字，左邊留了 8 像素的底色</td><td>x953 y144，53×23，外擴 60</td><td class="num">0.93</td><td>同一站位的 9 張截圖都是 0.999–1.000，位置都是 (953, 144)；腳本實跑 4 次點的都是同一點</td></tr>
 </table>
-<p>「公會倉庫」是這張圖唯一接近門檻的相似物（全畫面搜尋時 0.88–0.90）。它被兩件事擋住：門檻 0.93 比它高，而且它整個在搜尋範圍的右邊之外，離範圍邊緣約 50 像素。特徵圖左邊留的底色也是為了這個：「公會倉庫」的「倉」左邊緊接著「會」字。</p>
+<div class="note"><b>2026-12-31 的中止。</b>正式執行時，第 6 批（25 件）全部上架完、要走回倉庫的這一步找不到名牌而中止，預期位置附近最高只有 0.43，和「名牌完全不在那裡」時的分數相同。當時的做法是只在預期位置附近找一次，也沒有留下畫面，所以原因查不出來：可能是名牌被暫時擋住，也可能是角色站的位置偏了。沒有物品卡在背包，前面 114 件都已上架。<br>之後改成上面的做法（等 5 秒、再找整個場景），並且在任何中止發生時把整個螢幕存成 <code>lister_logs/listed_&lt;時間&gt;_abort.png</code>。新做法只用截圖離線驗證過（把場景平移來模擬站位偏移），還沒有實際遇到同樣的狀況。</div>
+<p>「公會倉庫」是這張圖唯一接近門檻的相似物（全畫面搜尋時 0.88–0.90）。它被兩件事擋住：兩個門檻（0.93、全場景時 0.95）都比它高，而且它整個在搜尋範圍的右邊之外，離範圍邊緣約 50 像素。特徵圖左邊留的底色也是為了這個：「公會倉庫」的「倉」左邊緊接著「會」字。</p>
 <figure>
   <img src="img/f10_inventory_empty.jpg" alt="全部上架後背包 40 格都是空的">
   <figcaption><b>圖 11</b>　全部上架後，背包前 40 格的探測結果都是空格。</figcaption>
@@ -358,6 +359,7 @@
   <tr><td><code>lister_currency_D</code></td><td><img class="tpl h2" src="img/tpl/lister_currency_D.png" alt=""></td><td>84×28</td><td>無</td><td>定位＋比對</td><td><code>_select_currency</code></td></tr>
   <tr><td><code>lister_currency_C</code></td><td><img class="tpl h2" src="img/tpl/lister_currency_C.png" alt=""></td><td>84×27</td><td>無</td><td>定位＋比對</td><td><code>_select_currency</code></td></tr>
   <tr><td><code>lister_stash_label</code></td><td><img class="tpl h2" src="img/tpl/lister_stash_label.png" alt=""></td><td>53×23</td><td>953, 144, 53×23</td><td>定位用</td><td><code>back_to_stash</code></td></tr>
+  <tr><td><code>lister_world_view</code></td><td><img class="tpl ref" src="img/tpl/lister_world_view.png" alt=""></td><td>590×900</td><td>665, 0, 590×900</td><td>只用位置：名牌不在預期位置時的搜尋範圍</td><td><code>_locate_label</code></td></tr>
   <tr><td><code>lister_stash_grid</code></td><td><img class="tpl ref" src="img/tpl/lister_stash_grid.png" alt=""></td><td>632×632</td><td>17, 126, 632×632</td><td>只用位置：倉庫 12×12 格</td><td><code>stash_cell</code></td></tr>
   <tr><td><code>inventory_grid</code>（既有）</td><td><img class="tpl ref" src="img/tpl/inventory_grid.png" alt=""></td><td>418×270</td><td>1275, 588, 418×270</td><td>只用位置：背包 8×5 格</td><td><code>inv_cell</code></td></tr>
   <tr><td><code>lister_merchant_grid</code></td><td><img class="tpl ref" src="img/tpl/lister_merchant_grid.png" alt=""></td><td>632×632</td><td>17, 161, 632×632</td><td>只用位置：商人頁 12×12 格</td><td><code>_merchant_free</code></td></tr>
@@ -368,14 +370,15 @@
   <tr><td><code>lister_currency_list</code></td><td><img class="tpl ref" src="img/tpl/lister_currency_list.png" alt=""></td><td>255×330</td><td>790, 662, 255×330</td><td>只用位置：選項的搜尋範圍</td><td><code>_select_currency</code></td></tr>
 </table>
 </div>
-<p>合計：比對或定位用的圖 9 張（6 張 UI、3 張通貨），加上既有的 <code>inventory_ui</code>；只用位置的區域 9 個。</p>
+<p>合計：比對或定位用的圖 9 張（6 張 UI、3 張通貨），加上既有的 <code>inventory_ui</code>；只用位置的區域 10 個。</p>
 
 <h2 id="scores">門檻與實測分數</h2>
 <table>
   <tr><th>常數</th><th>值</th><th>用在</th><th>正確時的分數</th><th>最接近的錯誤對象</th></tr>
   <tr><td><code>THRESH_UI</code></td><td class="num">0.95</td><td>分頁清單裡來源那一列、背包標題、商店頁籤、彈窗標題</td><td class="num">1.000</td><td>0.21–0.56（別的列、別的畫面）</td></tr>
   <tr><td><code>THRESH_MARKER</code></td><td class="num">0.90</td><td>目前所在分頁的箭頭</td><td class="num">0.997–1.000</td><td>0.40（清單裡沒有箭頭的列）</td></tr>
-  <tr><td><code>THRESH_LABEL</code></td><td class="num">0.93</td><td>安潔、倉庫名牌</td><td class="num">0.999–1.000</td><td>0.88–0.90（公會倉庫，且在搜尋範圍外）</td></tr>
+  <tr><td><code>THRESH_LABEL</code></td><td class="num">0.93</td><td>安潔、倉庫名牌（預期位置附近）</td><td class="num">0.999–1.000</td><td>0.88–0.90（公會倉庫，且在搜尋範圍外）</td></tr>
+  <tr><td><code>THRESH_LABEL_WIDE</code></td><td class="num">0.95</td><td>安潔、倉庫名牌（整個場景）</td><td class="num">1.00（平移後的合成畫面）</td><td>0.88–0.90（公會倉庫，在搜尋範圍內）</td></tr>
   <tr><td><code>THRESH_CURRENCY</code></td><td class="num">0.90</td><td>三種通貨</td><td class="num">0.95–1.00</td><td>0.73（清單裡別的列）</td></tr>
   <tr><td><code>CELL_OCCUPIED_MAX</code></td><td class="num">60</td><td>格子探測</td><td class="num">255（有物品）</td><td>24（空格）</td></tr>
   <tr><td><code>LABEL_PAD</code></td><td class="num">60 px</td><td>名牌的搜尋外擴</td><td colspan="2">兩個名牌在所有測試裡的位置都沒有偏移</td></tr>
@@ -383,6 +386,7 @@
 <table>
   <tr><th>等待</th><th>秒數</th><th>用在</th></tr>
   <tr><td><code>UI_TIMEOUT</code></td><td class="num">15</td><td>走過去開倉庫、開商人頁</td></tr>
+  <tr><td><code>LABEL_TIMEOUT</code></td><td class="num">5</td><td>名牌暫時被擋住時，等它出現</td></tr>
   <tr><td><code>POPUP_TIMEOUT</code></td><td class="num">5</td><td>定價彈窗出現、消失</td></tr>
   <tr><td><code>CELL_TIMEOUT</code></td><td class="num">3</td><td>點擊後等那一格變空</td></tr>
   <tr><td><code>FIELD_TIMEOUT</code></td><td class="num">3</td><td>下拉選項出現、通貨欄更新、數量欄讀數</td></tr>
@@ -391,7 +395,7 @@
 <p>所有等待都是每 0.1 秒檢查一次、條件成立就往下走，不是固定睡到時間到。</p>
 
 <h2 id="aborts">中止與跳過的條件</h2>
-<p>中止是丟出 <code>ListerAbort</code>：印出原因、寫進紀錄檔、放開 Ctrl 和 Alt，畫面停在出事的那一步，不會自動收拾。</p>
+<p>中止是丟出 <code>ListerAbort</code>：印出原因、寫進紀錄檔、把當下的整個螢幕存成 <code>lister_logs/listed_&lt;時間&gt;_abort.png</code>、放開 Ctrl 和 Alt，畫面停在出事的那一步，不會自動收拾。</p>
 <table>
   <tr><th>步驟</th><th>條件</th><th>結果</th><th>當下物品在哪裡</th></tr>
   <tr><td>0</td><td>最上層視窗不是遊戲</td><td>中止</td><td>全部在倉庫</td></tr>
@@ -413,15 +417,15 @@
 <table>
   <tr><th>項目</th><th>狀態</th><th>說明</th></tr>
   <tr><td>倉庫頁的判斷（右側分頁清單＋箭頭）</td><td>實跑通過</td><td>改寫後執行了 3 次、共 3 批，檢查做了 6 次都通過；真正選到別頁的畫面沒看過，那種情況只用合成畫面驗證</td></tr>
-  <tr><td>完整一批（取物→商人頁→定價→Ctrl+右鍵→復位）</td><td>實跑通過</td><td>腳本跑了 6 批，共 13 件；另外手動或半手動走了 3 輪，共 5 件</td></tr>
+  <tr><td>完整一批（取物→商人頁→定價→Ctrl+右鍵→復位）</td><td>實跑通過</td><td>測試階段腳本跑了 6 批共 13 件。正式執行兩次：第一次 6 批共 114 件（約 6.5 分鐘），第 6 批上架完才在復位那一步中止；改過名牌定位後第二次 4 批共 10 件，全部完成</td></tr>
   <tr><td>崇高石、混沌石送出</td><td>實跑通過</td><td>4 E、2 E、20 E、1 C</td></tr>
   <tr><td>神聖石</td><td>只驗到選取</td><td>在彈窗裡選過、確認過欄位比對分數，沒有用它送出上架</td></tr>
   <tr><td>連續兩批（復位後接下一批）</td><td>實跑通過</td><td>4 E 接 1 C</td></tr>
   <tr><td>跳過空格、跳過名稱不符</td><td>實跑通過</td><td>測試清單裡各放了一筆</td></tr>
   <tr><td>商人頁換分頁</td><td>實跑通過</td><td>把空格數假裝成 0 來觸發，實際換到分頁 10 並上架 2 件</td></tr>
-  <tr><td>數量的輸入與剪貼簿讀回</td><td>實跑通過</td><td>在彈窗裡試過 1234、85、1990、21、2；腳本自己完整跑過的標價是 2 和 20。三位數、四位數還沒有由腳本送出過</td></tr>
-  <tr><td>一批滿 40 件</td><td>未測</td><td>測過最多 3 件；背包第 4 格以後的座標只用探測框確認過位置</td></tr>
-  <tr><td>各種中止</td><td>未觸發</td><td>除了上面兩種跳過，其餘中止條件在測試裡都沒有發生過</td></tr>
+  <tr><td>數量的輸入與剪貼簿讀回</td><td>實跑通過</td><td>腳本送出過的標價：2、3、4、7、20、65、85、500、1200、1990，一位數到四位數都有</td></tr>
+  <tr><td>一批滿 40 件</td><td>未測</td><td>實跑過最大的一批是 27 件（背包前 6 行），第 28–40 格還沒有實際用到</td></tr>
+  <tr><td>各種中止</td><td>發生過一次</td><td>正式執行時在復位那一步找不到倉庫名牌（見步驟 8）。其餘中止條件除了兩種跳過，都沒有發生過</td></tr>
 </table>
 <p>已知的限制：</p>
 <ul>
